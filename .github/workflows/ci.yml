@@ -556,18 +556,31 @@ jobs:
             exit 0
           fi
           pr_json="${RUNNER_TEMP}/pull-request.json"
-          gh api "repos/$GH_REPO/pulls/$PR_NUMBER" > "${pr_json}"
           # Assigned apart from `export`, which would hide a failed read behind its own
           # exit status. A null body becomes an empty string here, deliberately.
           pr_field() {
             python3 -c 'import json,sys;sys.stdout.write(json.load(open(sys.argv[1]))[sys.argv[2]] or "")' \
               "${pr_json}" "$1"
           }
-          PR_TITLE=$(pr_field title)
-          PR_BODY=$(pr_field body)
-          export PR_TITLE PR_BODY
-          PYTHONPATH=src python scripts/check_attribution.py . \
+          # Commit and branch failures cannot be fixed by editing the PR body.
+          PR_TITLE='' PR_BODY='' PYTHONPATH=src python scripts/check_attribution.py . \
             --range "origin/${GITHUB_BASE_REF}..HEAD"
+          for attempt in 1 2 3; do
+            gh api "repos/$GH_REPO/pulls/$PR_NUMBER" > "${pr_json}"
+            PR_TITLE=$(pr_field title)
+            PR_BODY=$(pr_field body)
+            export PR_TITLE PR_BODY
+            if PYTHONPATH=src python scripts/check_attribution.py . \
+              --range "origin/${GITHUB_BASE_REF}..HEAD"; then
+              exit 0
+            else
+              status=$?
+            fi
+            if [[ "$status" != 1 || "$attempt" == 3 ]]; then
+              exit "$status"
+            fi
+            sleep 20
+          done
 
   naming:
     name: naming
