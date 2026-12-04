@@ -9,10 +9,10 @@
 
 Markdown procedures that an AI coding agent loads when your task matches, with the subagents, commands and project kits that go with them.
 
-535 agent skills, 52 subagents, eleven slash commands and 30 project kits, in
+536 agent skills, 52 subagents, eleven slash commands and 30 project kits, in
 thirty plugins you install separately.
 
-[![Skills](https://img.shields.io/badge/skills-535-7c3aed)](#plugins)
+[![Skills](https://img.shields.io/badge/skills-536-7c3aed)](#plugins)
 [![CI](https://github.com/greenblacked/AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/ci.yml)
 [![Security](https://github.com/greenblacked/AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/security.yml)
 [![Scheduled checks](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml)
@@ -78,7 +78,7 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`personal`](#personal) | Money, travel, admin, habits, health and family history | 8 skills, 2 subagents | 1 |
 | [`career`](#career) | Applications, negotiation, speaking and writing | 11 skills, 1 subagent | 1 |
 | [`design`](#design) | Usability, accessibility and design systems | 16 skills, 1 subagent, 1 command | 1 |
-| [`llm`](#llm) | Building features on language models: retrieval, structured output, MCP servers, extraction, model migration, agents, latency, batch processing and resilience | 15 skills, 1 subagent | 1 |
+| [`llm`](#llm) | Building features on language models: retrieval, structured output, MCP servers, extraction, model migration, agents, latency, batch processing and resilience | 16 skills, 1 subagent | 1 |
 | [`data`](#data) | Analytics data and classical ML: wrong numbers, warehouse cost, metrics, history, experiments and models in production | 22 skills, 1 subagent | 1 |
 | [`techdocs`](#techdocs) | Developer documentation: tested tutorials and samples, drift, stable URLs, API and CLI reference | 12 skills, 1 subagent | 1 |
 | [`assurance`](#assurance) | Quality engineering and compliance: order-dependent, mutation, property and fuzz testing, replay and load, DPIAs, licences, audit evidence | 11 skills, 1 subagent | 1 |
@@ -928,7 +928,7 @@ example.
 #### Skills
 
 <details>
-<summary>llm skills (15)</summary>
+<summary>llm skills (16)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -947,6 +947,7 @@ example.
 | [`output-filter-calibration`](plugins/llm/skills/output-filter-calibration/SKILL.md) | Design and tune input and output checks on an end-user-facing LLM feature (policy, topic, PII, brand, unsafe content) against measured false-block and miss rates: define each class with examples and severity, build a labelled violating set and real benign traffic, measure miss rate and benign false-block rate per layer, order layers cheap to expensive (patterns, classifier, judge), set thresholds per class by severity, decide the streaming interaction, measure p95 latency added, and rerun both sets on every change. |
 | [`source-grounded-prompts`](plugins/llm/skills/source-grounded-prompts/SKILL.md) | Write, check and revise the prompt that makes a source-grounded notebook assistant produce a slide deck, memo, study guide, audio script or mind map from uploaded sources: a structured style spec, a grounding block, a checker that lists figures and quotes found in no source, and a one-variable revision loop. |
 | [`tool-result-shaping`](plugins/llm/skills/tool-result-shaping/SKILL.md) | Reshape what tools return to a model so results are small, decisive and recoverable: measure token size per result from real traces and cap each tool, return only the fields the next decision needs with readable ids, a count and total so the model knows what it did not see, and a continuation handle instead of silent truncation, rank before cutting, write errors as instructions, put bulky payloads behind a handle the model can slice, and verify by replaying tasks on old and new shapes. |
+| [`model-council`](plugins/llm/skills/model-council/SKILL.md) | Run several models on one high-stakes question and trust the result for what it is: independent parallel answers from diverse seats, an anonymised review with labels shuffled per reviewer and the reviewer's own answer left out, strictly parsed rankings aggregated as mean rank with spread, a chairman that synthesises one answer and keeps the dissent, a quorum rule, cost of two calls per seat plus one, and the load-bearing claims checked outside the council. |
 
 </details>
 
