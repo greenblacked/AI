@@ -74,8 +74,8 @@ Differentiate three cases: never used, used and now empty after a filter, and em
 ## Permissions and questions in context
 
 - Ask at the moment the user starts the feature that needs the permission, after they have chosen to start it.
-- Pair the request with one line stating what they get. Use the product's own pre-prompt before the system prompt where the system one can be refused once and not asked again.
-- If the user declines, the feature degrades and says how to turn it on later; it does not block.
+- Pair the request with one line stating what they get. Use the product's own pre-prompt before the system prompt where the system one can be refused once and not asked again. On iOS, Apple's Human Interface Guidelines (Privacy, pre-alert screens) say the pre-prompt carries a single button labelled "Continue" or "Next", never "Allow", that always opens the system alert, with no cancel or close.
+- If the user declines the system alert, the feature degrades and says how to turn it on later; it does not block.
 - Profile and preference questions follow the same rule: ask when the answer changes what the user sees, and say so.
 
 ## Resume, skip and return

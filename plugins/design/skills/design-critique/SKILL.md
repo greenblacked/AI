@@ -32,7 +32,7 @@ The designer shows the work in a few minutes: the user, their goal, what the des
 
 ### 4. Take turns, seniors last
 
-Go round the room one person at a time, the most senior or the most invested last. Give people a minute of silent writing first when the group is large. A round-robin is what lets the quietest observation reach the table before it is overruled.
+Go round the room one person at a time, the most senior or the most invested last. After the presentation, give everyone three minutes of silent writing in the three-part form before the first turn. A round-robin is what lets the quietest observation reach the table before it is overruled.
 
 ### 5. Phrase feedback as observation, effect, question
 
@@ -44,7 +44,7 @@ Critique improves the work. Approval is a different decision, made by a named pe
 
 ### 7. Keep to the time box
 
-Set the time and keep it: ten minutes of silent or async reading, five presenting, the rest in turns, and a last three to read back what was heard. If the question is unanswered when time ends, record that rather than extending.
+Set the time and keep it: for a 30-minute session, three to frame, five presenting, three of silent writing after the presentation, fifteen in turns, three to read back what was heard and one to close; for 45 minutes, add the time to the turns. If the question is unanswered when time ends, record that rather than extending.
 
 ### 8. Write the record
 

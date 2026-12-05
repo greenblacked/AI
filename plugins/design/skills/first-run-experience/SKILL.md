@@ -20,7 +20,7 @@ Do not use for: onboarding and lifecycle emails, which is `lifecycle-sequence-de
 
 ### 1. Name the aha action and its time budget
 
-Write one sentence: "A new user has succeeded when they have done X within Y minutes of first sign-in." X is a single action that makes the value visible, such as sending the first message, seeing their own data on a chart or inviting nobody and still finishing a task. Y is a number the team can measure. If X cannot be named, stop; no screen design fixes that, and `activation-analysis` is the way to find it from data. Every later step is judged by whether it moves the user towards X or delays it.
+Write one sentence: "A new user has succeeded when they have done X within Y minutes of first sign-in." X is a single action that makes the value visible, such as sending the first message, seeing their own data on a chart or creating the first project or saving the first file. Y is a number the team can measure. If X cannot be named, stop; no screen design fixes that, and `activation-analysis` is the way to find it from data. Every later step is judged by whether it moves the user towards X or delays it.
 
 ### 2. Cut setup to what blocks the action
 

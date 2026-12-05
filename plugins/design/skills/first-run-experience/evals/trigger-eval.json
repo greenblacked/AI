@@ -4,7 +4,7 @@
   {"query": "the dashboard is empty when people first log in, what do we show", "should_trigger": true},
   {"query": "should we add a product tour or a setup checklist", "should_trigger": true},
   {"query": "cut our onboarding flow down to what really blocks first value", "should_trigger": true},
-  {"query": "how do we get new users to the aha moment faster in the product", "should_trigger": true},
+  {"query": "what should new users do first so they reach value in one session", "should_trigger": true},
   {"query": "when should we ask for notification permission in the app", "should_trigger": true},
   {"query": "design the path for a teammate who was invited to an existing workspace", "should_trigger": true},
   {"query": "users who skip onboarding come back and see nothing, how should it resume", "should_trigger": true},
