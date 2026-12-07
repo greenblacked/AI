@@ -1,0 +1,92 @@
+[
+  {
+    "query": "users can paste a URL and our server fetches it to import data, how do we stop it reaching internal services",
+    "should_trigger": true
+  },
+  {
+    "query": "is our link preview unfurler safe from SSRF",
+    "should_trigger": true
+  },
+  {
+    "query": "how do we block requests to 169.254.169.254 from our image proxy",
+    "should_trigger": true
+  },
+  {
+    "query": "we validate the hostname then fetch it, can DNS rebinding get around that",
+    "should_trigger": true
+  },
+  {
+    "query": "a public URL redirects to localhost and our fetcher followed it, how do we stop that",
+    "should_trigger": true
+  },
+  {
+    "query": "harden the code that calls customer-supplied webhook URLs against internal addresses",
+    "should_trigger": true
+  },
+  {
+    "query": "write tests proving our URL fetcher refuses private ranges and IPv6-mapped addresses",
+    "should_trigger": true
+  },
+  {
+    "query": "our avatar-from-URL feature returns the fetched body, make sure it cannot read cloud metadata",
+    "should_trigger": true
+  },
+  {
+    "query": "should we use an allow-list or deny-list of IP ranges for outbound fetches",
+    "should_trigger": true
+  },
+  {
+    "query": "find every place our service makes an HTTP request with a user-controlled URL and fix them",
+    "should_trigger": true
+  },
+  {
+    "query": "security review this pull request that adds a fetch call to the importer",
+    "should_trigger": false,
+    "expected": "security-review"
+  },
+  {
+    "query": "audit our whole codebase for injection, auth and SSRF issues",
+    "should_trigger": false,
+    "expected": "security-audit"
+  },
+  {
+    "query": "design signature verification and retries for incoming webhooks",
+    "should_trigger": false,
+    "expected": "webhook-integration"
+  },
+  {
+    "query": "write a Kubernetes NetworkPolicy that limits pod egress to the database only",
+    "should_trigger": false,
+    "expected": "k8s-network-policy"
+  },
+  {
+    "query": "how do pods get cloud credentials without static keys",
+    "should_trigger": false,
+    "expected": "workload-identity"
+  },
+  {
+    "query": "threat model our new import-from-URL feature before we build it",
+    "should_trigger": false,
+    "expected": "threat-model"
+  },
+  {
+    "query": "tune timeouts and retry budgets for our outbound HTTP client",
+    "should_trigger": false,
+    "expected": "timeout-and-retry-budget"
+  },
+  {
+    "query": "design our outbound webhook delivery with retries and signing",
+    "should_trigger": false,
+    "expected": "webhook-integration"
+  },
+  {
+    "query": "scan our repo for committed API keys",
+    "should_trigger": false,
+    "expected": "secret-scanning-rollout"
+  },
+  {
+    "query": "review our terraform for public buckets and open security groups",
+    "should_trigger": false,
+    "expected": "iac-review"
+  }
+]

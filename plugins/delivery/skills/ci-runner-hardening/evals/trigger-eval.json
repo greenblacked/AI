@@ -1,0 +1,22 @@
+[
+  {"query": "we want self-hosted runners for our public GitHub repo, is that safe", "should_trigger": true},
+  {"query": "can one CI job read the files the previous job left on the same runner", "should_trigger": true},
+  {"query": "how do we make our GitLab runners ephemeral so each job gets a fresh VM", "should_trigger": true},
+  {"query": "separate the runners that deploy to prod from the ones that build merge requests", "should_trigger": true},
+  {"query": "our shell executor is shared by twenty projects, how bad is that", "should_trigger": true},
+  {"query": "restrict outbound network access from our CI runners and block the metadata endpoint", "should_trigger": true},
+  {"query": "we mount the docker socket into build jobs, what should we do instead", "should_trigger": true},
+  {"query": "audit our Jenkins agents, the controller still runs builds", "should_trigger": true},
+  {"query": "design a canary job that proves a fork pipeline cannot reach deploy credentials on our runner pool", "should_trigger": true},
+  {"query": "should the GitLab runner be marked protected for release tags", "should_trigger": true},
+  {"query": "is our workflow vulnerable to injection from a pull request title", "should_trigger": false, "expected": "pipeline-hardening"},
+  {"query": "should we pin our github actions to a commit sha", "should_trigger": false, "expected": "pipeline-hardening"},
+  {"query": "our CI takes 40 minutes, how do we make it faster", "should_trigger": false, "expected": "ci-pipeline-design"},
+  {"query": "the pipeline is red on main since this morning", "should_trigger": false, "expected": "ci-triage"},
+  {"query": "set up GitHub OIDC trust to assume a cloud role from CI", "should_trigger": false, "expected": "workload-identity"},
+  {"query": "harden the Dockerfile, it runs as root and has a big base image", "should_trigger": false, "expected": "image-hardening"},
+  {"query": "we leaked a token in a build log, what now", "should_trigger": false, "expected": "secret-rotation"},
+  {"query": "write a Jenkinsfile with a declarative pipeline and parallel stages", "should_trigger": false, "expected": "jenkins-pipelines"},
+  {"query": "how do I use rules and needs in .gitlab-ci.yml to skip jobs", "should_trigger": false, "expected": "gitlab-ci-pipelines"},
+  {"query": "write a network policy that blocks egress from the payments namespace", "should_trigger": false, "expected": "k8s-network-policy"}
+]
