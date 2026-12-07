@@ -9,10 +9,10 @@
 
 Markdown procedures that an AI coding agent loads when your task matches, with the subagents, commands and project kits that go with them.
 
-536 agent skills, 52 subagents, eleven slash commands and 30 project kits, in
+539 agent skills, 52 subagents, eleven slash commands and 30 project kits, in
 thirty plugins you install separately.
 
-[![Skills](https://img.shields.io/badge/skills-536-7c3aed)](#plugins)
+[![Skills](https://img.shields.io/badge/skills-539-7c3aed)](#plugins)
 [![CI](https://github.com/greenblacked/AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/ci.yml)
 [![Security](https://github.com/greenblacked/AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/security.yml)
 [![Scheduled checks](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml)
@@ -77,7 +77,7 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`manager`](#manager) | Engineering leadership | 22 skills, 2 subagents, 2 commands | 1 |
 | [`personal`](#personal) | Money, travel, admin, habits, health and family history | 8 skills, 2 subagents | 1 |
 | [`career`](#career) | Applications, negotiation, speaking and writing | 11 skills, 1 subagent | 1 |
-| [`design`](#design) | Usability, accessibility and design systems | 16 skills, 1 subagent, 1 command | 1 |
+| [`design`](#design) | Usability, accessibility and design systems | 19 skills, 1 subagent, 1 command | 1 |
 | [`llm`](#llm) | Building features on language models: retrieval, structured output, MCP servers, extraction, model migration, agents, latency, batch processing and resilience | 16 skills, 1 subagent | 1 |
 | [`data`](#data) | Analytics data and classical ML: wrong numbers, warehouse cost, metrics, history, experiments and models in production | 22 skills, 1 subagent | 1 |
 | [`techdocs`](#techdocs) | Developer documentation: tested tutorials and samples, drift, stable URLs, API and CLI reference | 12 skills, 1 subagent | 1 |
@@ -876,7 +876,7 @@ establish.
 #### Skills
 
 <details>
-<summary>design skills (16)</summary>
+<summary>design skills (19)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -896,6 +896,9 @@ establish.
 | [`visual-review`](plugins/design/skills/visual-review/SKILL.md) | Review a rendered web UI from screenshots without trusting a vision model for what code can measure: a pinned environment, a viewport and theme matrix, a pixel diff, contrast, overflow and DOM checks, then native-resolution crops with every finding tied to a selector and box or labelled unverified. |
 | [`responsive-design`](plugins/design/skills/responsive-design/SKILL.md) | Make a layout work from 320 px up: breakpoints chosen from where the content breaks, reflow that changes arrangement and never availability, thumb-sized targets, and the widths to verify. |
 | [`form-design`](plugins/design/skills/form-design/SKILL.md) | Design a form people finish: cut the fields, label every one, validate after input rather than on every keystroke, put errors with the field and say how to fix them, and keep the form keyboard-operable. |
+| [`design-critique`](plugins/design/skills/design-critique/SKILL.md) | Run a group design critique that ends in decisions: state the question and the stage first, present without defending, take feedback as observation, effect and question rather than taste, keep critique apart from approval, and record decisions, owners and open questions. |
+| [`first-run-experience`](plugins/design/skills/first-run-experience/SKILL.md) | Design the first minutes of a new user in the product: name the one action that proves value, cut setup to what blocks it, start with a task rather than a tour, ask for permissions in context, and make every step skippable and resumable. |
+| [`dense-data-screen-layout`](plugins/design/skills/dense-data-screen-layout/SKILL.md) | Lay out a data-heavy app screen: columns chosen by what is compared or acted on, filters visible and kept in the URL, bulk actions with a selection count, density as a user setting, sticky headers, and table states for loading, empty and no results. |
 
 </details>
 
