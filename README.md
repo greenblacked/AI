@@ -29,7 +29,7 @@ thirty plugins you install separately.
 - **What it is:** a Claude Code plugin marketplace. Most subagents do the bulky reading (a log, an export, a dump) in their own context, so you get a short report back instead of the bytes; a few produce a stage artefact or review a draft. None has editing tools. Skills are the procedures: an agent loads one when its description matches your task, and it supplies the ordering, the checks and the evidence to collect. Project kits drop a rule, an opt-in hook and a template into your project. Slash commands run only when you invoke them. It is a procedure library, not an application.
 - **Who it is for:** anyone who works with a coding agent and wants it to follow a specific order and gate rather than generic advice. The plugins cover engineering, operations, security, data, product, design, management, and personal and career work.
 - **How it is built:** CI gates every pull request, and every change except a Dependabot patch or minor update is also judged by a reviewer agent with no editing tools. Skills are scanned by two skill scanners (Cisco's skill-scanner and NVIDIA's SkillSpector). Releases move through `dev`, `stage` and `main`. [How quality is enforced](#how-quality-is-enforced) has the detail.
-- **Where to start:** [install](#install) a plugin or two, or browse [ai.szolotov.com](https://ai.szolotov.com), which has a page for every plugin and skill. Using Codex, ChatGPT, Grok or another tool: [other tools](#other-tools).
+- **Where to start:** read [Getting started with AI skills and agents](docs/getting-started.md), then [install](#install) a plugin or two, or browse [ai.szolotov.com](https://ai.szolotov.com), which has a page for every plugin and skill. Using Codex, ChatGPT, Grok or another tool: [other tools](#other-tools).
 
 ## Install
 
@@ -1963,6 +1963,7 @@ preview behind Cloudflare Access. The site is static
 HTML with no analytics and no cookies, built with nothing but Python; a small service worker caches the
 pages you open in your own browser so they can be read offline, and nothing leaves it.
 
+- [Getting started with AI skills and agents](docs/getting-started.md) — what skills, subagents and commands are, what to install first, which model suits which job, and how to verify and stay in charge
 - [Using the skills](docs/using.md) — installing and using them in Claude Code, ChatGPT, Grok and terminal agents
 - [The repository workflow in ChatGPT](docs/chatgpt-agents.md) — adapted coordinator and role prompts for the survey, write and review loop, and where actual delegation depends on the session's tools
 - [DeepSeek via OpenRouter](docs/deepseek.md) — routing Claude Code to a DeepSeek model through OpenRouter, and what that costs you

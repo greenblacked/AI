@@ -987,14 +987,16 @@ def render_start(catalogue: Catalogue, version: str) -> str:
         "each one. It works wherever you can attach files or put text in an instructions "
         "file.</p>",
     ]
-    guide = catalogue.root / "docs" / "using.md"
-    if guide.is_file():
-        try:
-            text = guide.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            text = ""
-        if text.strip():
-            parts.append(site_markdown.render(text, source_dir="docs", offset=1, slugs=slugs))
+    # The orientation guide comes first, then the longer usage guide.
+    for name in ("getting-started.md", "using.md"):
+        guide = catalogue.root / "docs" / name
+        if guide.is_file():
+            try:
+                text = guide.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                text = ""
+            if text.strip():
+                parts.append(site_markdown.render(text, source_dir="docs", offset=1, slugs=slugs))
     main = _narrow(
         _back("/")
         + "\n"
