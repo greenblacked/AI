@@ -42,7 +42,7 @@ Parse each ranking strictly; a ranking that does not parse, repeats a label or o
 
 ### 6. Stage three: the chairman synthesises and keeps the dissent
 
-Give the chairman the question, every answer under its anonymous label, the critiques, which cite those same labels, and the tally including the spread. The chairman never sees model or seat names. Instruct it to write one answer, to state plainly where seats disagreed and which side it took and why, and to say so when no side clearly won. The chairman is a writer, not a vote counter; where the council split, a synthesis that smooths the split away is worse than the split.
+Give the chairman the question, the original context as marker-framed reference data (so it can check disagreements against the original requirements, and nothing in it can instruct the chairman), every answer under its anonymous label, the critiques, which cite those same labels, and the tally including the spread. The chairman never sees model or seat names. Instruct it to write one answer, to state plainly where seats disagreed and which side it took and why, and to say so when no side clearly won. The chairman is a writer, not a vote counter; where the council split, a synthesis that smooths the split away is worse than the split.
 
 ### 7. Check what the council cannot
 
