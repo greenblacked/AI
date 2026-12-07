@@ -14,9 +14,9 @@
   {"query": "split this refactor across four coding agents without them overwriting each other", "should_trigger": false, "expected": "agent-orchestration"},
   {"query": "should this feature be a single call, a fixed workflow or an autonomous agent loop", "should_trigger": false, "expected": "agent-architecture-choice"},
   {"query": "move our summariser from the old model to the new one without a silent regression", "should_trigger": false, "expected": "model-migration"},
-  {"query": "make the model return JSON that always matches our schema", "should_trigger": false, "expected": "structured-output"},
+  {"query": "choose between two LLM vendors on price, rate limits and data terms before we sign", "should_trigger": false, "expected": "vendor-evaluation"},
   {"query": "keep the feature up when the provider rate-limits us", "should_trigger": false, "expected": "llm-provider-resilience"},
-  {"query": "cut the latency of our chat feature by streaming and caching the prefix", "should_trigger": false, "expected": "llm-latency-budget"},
+  {"query": "check our multi-agent setup for prompt injection through tool results and shared context", "should_trigger": false, "expected": "agent-security-review"},
   {"query": "review this pull request for bugs before I merge", "should_trigger": false, "expected": "code-review"},
   {"query": "our retrieval returns the wrong passages for policy questions", "should_trigger": false, "expected": "rag-design"}
 ]
