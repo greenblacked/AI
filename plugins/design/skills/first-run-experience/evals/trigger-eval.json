@@ -1,0 +1,22 @@
+[
+  {"query": "design the first-run experience for new users of our app", "should_trigger": true},
+  {"query": "what should a new user see right after signup", "should_trigger": true},
+  {"query": "the dashboard is empty when people first log in, what do we show", "should_trigger": true},
+  {"query": "should we add a product tour or a setup checklist", "should_trigger": true},
+  {"query": "cut our onboarding flow down to what really blocks first value", "should_trigger": true},
+  {"query": "what should new users do first so they reach value in one session", "should_trigger": true},
+  {"query": "when should we ask for notification permission in the app", "should_trigger": true},
+  {"query": "design the path for a teammate who was invited to an existing workspace", "should_trigger": true},
+  {"query": "users who skip onboarding come back and see nothing, how should it resume", "should_trigger": true},
+  {"query": "is sample data better than an empty state for a new account", "should_trigger": true},
+  {"query": "design the welcome email series for new trial users", "should_trigger": false, "expected": "lifecycle-sequence-design"},
+  {"query": "define our activation metric and find where new users drop off", "should_trigger": false, "expected": "activation-analysis"},
+  {"query": "rewrite the button labels and empty-state copy in onboarding", "should_trigger": false, "expected": "content-design"},
+  {"query": "design the signup form fields and validation", "should_trigger": false, "expected": "form-design"},
+  {"query": "reorganise the navigation and sitemap of the app", "should_trigger": false, "expected": "information-architecture"},
+  {"query": "review the usability of this settings screen", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "which first-week action predicts retention", "should_trigger": false, "expected": "activation-analysis"},
+  {"query": "plan the first 30 days for the engineer who joins our team next month", "should_trigger": false, "expected": "onboarding-plan"},
+  {"query": "audit this onboarding screen against WCAG", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "build the marketing landing page", "should_trigger": false, "expected": "website-builder"}
+]
