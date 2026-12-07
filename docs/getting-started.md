@@ -24,8 +24,8 @@ describes how this repository works, so every repository path below exists in it
 Install one plugin, not all of them. Every description a plugin ships stays in your agent's
 context for the whole session. The runtime caps that listing at about 1% of the context
 window and, past the cap, silently drops the descriptions of the skills you use least.
-`coding` is already over the default budget on its own: only `personal`, `iac` and
-`toolchain` fit it, so raise the budget before your first task, not after.
+`coding` is already over the default budget on its own, so raise the budget before
+your first task, not after.
 
 ```shell
 /plugin marketplace add greenblacked/AI
@@ -33,16 +33,17 @@ window and, past the cap, silently drops the descriptions of the skills you use 
 /reload-plugins
 ```
 
-Then add this to `~/.claude/settings.json` and restart the session:
+Then merge this key into the object already in `~/.claude/settings.json`, keeping your
+other settings, rather than pasting over the file:
 
 ```json
 { "skillListingBudgetFraction": 0.55 }
 ```
 
-The figure covers the whole marketplace with a little headroom, and anything smaller
-silently drops the difference. Run `/doctor` to see what the listing costs in your session
-and confirm nothing is dropped. The [README's Install section](../README.md#install) holds
-the current figure, and `scripts/check_listing_budget.py` fails when it goes stale.
+The figure covers every plugin in the marketplace, so it keeps holding as you install
+more. Run `/doctor` to see whether the setting took effect and what the listing costs in
+your session. The [README's Install section](../README.md#install) holds the current
+figure.
 
 Now describe a real situation, such as "review this diff" or "this test fails only in
 CI", and watch which skill loads.
