@@ -1,0 +1,22 @@
+[
+  {"query": "i think our mikrotik got hacked, there's a scheduler entry i don't recognise fetching something every minute", "should_trigger": true},
+  {"query": "we upgraded routeros after the advisory, does that mean the router is clean now or could they still be on it", "should_trigger": true},
+  {"query": "weird extra user showed up in /user print on the routerboard, how do i tell if someone got in", "should_trigger": true},
+  {"query": "the router has a socks proxy enabled that nobody set up and nat rules i didn't write, what do i do first", "should_trigger": true},
+  {"query": "what should i export and save from a mikrotik before i reset it, we think it was compromised", "should_trigger": true},
+  {"query": "our ccr had winbox open to the internet for months, how do we check whether it was breached", "should_trigger": true},
+  {"query": "after a routeros compromise which passwords and keys do i have to rotate, wireguard and snmp too", "should_trigger": true},
+  {"query": "dns static entries on the mikrotik send users to an address we don't own, was the router tampered with", "should_trigger": true},
+  {"query": "is one unknown script on a routeros box enough to say it was compromised or do i need more", "should_trigger": true},
+  {"query": "isp says our mikrotik is part of a botnet, how do i look at the device without wrecking the evidence", "should_trigger": true},
+  {"query": "upgrade routeros on our CRS to the latest and then the bootloader, what order do the steps go in", "should_trigger": false, "expected": "routeros-config"},
+  {"query": "locked myself out of the hex after adding a drop rule to the input chain, how do i get back in", "should_trigger": false, "expected": "routeros-config"},
+  {"query": "harden the ubuntu bastion, sshd, sudo and auditd, before it takes traffic", "should_trigger": false, "expected": "host-hardening"},
+  {"query": "an api token leaked in a public gist, walk me through rotating it without downtime", "should_trigger": false, "expected": "secret-rotation"},
+  {"query": "build the timeline of what the intruder did from the cloudtrail logs and tell me how far they got", "should_trigger": false, "expected": "intrusion-timeline"},
+  {"query": "an ec2 instance looks compromised, should i shut it down or snapshot it first, legal wants the evidence kept", "should_trigger": false, "expected": "compromise-evidence-preservation"},
+  {"query": "i extracted a vendor firmware image for a router, how do i find the hardcoded credentials and services in it", "should_trigger": false, "expected": "firmware-analysis"},
+  {"query": "which iptables rule is dropping this packet on the linux gateway, trace it for me", "should_trigger": false, "expected": "firewall-rule-tracing"},
+  {"query": "review my mikrotik config export for weak settings and open management services before we deploy it", "should_trigger": false, "expected": "routeros-security-audit"},
+  {"query": "our cisco router shows an unknown local user and an odd embedded event manager applet, is it compromised", "should_trigger": false}
+]
