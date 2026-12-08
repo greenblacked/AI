@@ -1,7 +1,9 @@
 ---
 name: Strip PR attribution
 on:
-  pull_request_target:
+  # The target branch supplies the only code run with the write token. This job
+  # has no checkout or action and sends PR body text only as JSON to the PR API.
+  pull_request_target:  # zizmor: ignore[dangerous-triggers]
     types: [opened, edited, reopened, synchronize]
     branches: [dev, stage, main]
 permissions: {}
@@ -18,7 +20,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - name: Remove exact terminal client footer
+      - name: Remove exact client attribution blocks
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -28,19 +30,49 @@ jobs:
           python3 - <<'PY'
           import json, os, re, subprocess
 
-          def strip(body):
-              # Only the known standalone linked footer; never remove other lines.
+          def strip(body, author):
+              # Keep standalone comments and session links outside the exact hosted pair.
               tool = 'Cla' + 'ude Code'
               url = 'https://cla' + 'ude.ai/code'
-              footer = r'Generated (?:by|with) \[' + tool + r'\]\(' + re.escape(url) + r'\)'
-              pattern = r'(?:\A|(?<=\n))' + footer + r'[ \t]*(?:\r?\n)*\Z'
-              match = re.search(pattern, body)
+              linked = re.escape(url)
+              key = 'cla' + 'ude-projects-attribution'
+              header = (
+                  r'\A<!-- ' + key + r': \{"github_login":"' + re.escape(author) + r'"\} -->\r?\n'
+                  r'_Requested by \*\*[^*\[\]\r\n]+\*\* · \[project thread\]\(' + linked
+                  + r'/project/chan_[A-Za-z0-9]+\?thread=cmsg_[A-Za-z0-9]+\)_\r?\n\r?\n'
+              )
+              body = re.sub(header, '', body, count=1)
+
+              footer = r'Generated (?:by|with) \[' + tool + r'\]\(' + linked + r'\)'
+              bare = r'(?:\A|(?<=\n))' + footer + r'[ \t]*'
+              wrapped = r'(?:\A|\r?\n\r?\n)---\r?\n_' + footer + r'_'
+              match = re.search(r'(?:' + bare + '|' + wrapped + r')(?:\r?\n)*\Z', body)
               if not match:
                   return body
-              # Ambiguous fenced examples are left for human review.
-              if re.search(r'(?m)^ {0,3}(?:`{3,}|~{3,})', body[:match.start()]):
+              prefix = body[:match.start()]
+              if prefix.rfind('<!--') > prefix.rfind('-->'):
                   return body
-              return body[:match.start()]
+              # Accept closed top-level fences. Leave ambiguous container fences and
+              # open examples alone to avoid removing their terminal example text.
+              opened = None
+              for line in prefix.splitlines():
+                  fence = re.fullmatch(r'( {0,3})(`{3,}|~{3,})(.*)', line)
+                  if fence:
+                      marker, rest = fence.group(2, 3)
+                      if opened:
+                          if marker.startswith(opened) and not rest.strip(' \t'):
+                              opened = None
+                      elif marker[0] == '`' and '`' in rest:
+                          return body
+                      else:
+                          opened = marker
+                  elif not opened and re.match(
+                      r'^[ \t>]*(?:(?:[-+*]|[0-9]+[.)])[ \t]+)?(?:`{3,}|~{3,})', line
+                  ):
+                      return body
+              if opened:
+                  return body
+              return prefix
 
           def api(*args, payload=None):
               return subprocess.run(['gh', 'api', *args], input=payload,
@@ -60,7 +92,7 @@ jobs:
                           before['user']['login'] == 'dependabot[bot]'):
                       return
                   body = before['body'] or ''
-                  revised = strip(body)
+                  revised = strip(body, before['user']['login'])
                   if revised == body:
                       return
                   latest = json.loads(api(path))

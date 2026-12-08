@@ -556,20 +556,33 @@ jobs:
             exit 0
           fi
           pr_json="${RUNNER_TEMP}/pull-request.json"
-          # Assigned apart from `export`, which would hide a failed read behind its own
-          # exit status. A null body becomes an empty string here, deliberately.
-          pr_field() {
-            python3 -c 'import json,sys;sys.stdout.write(json.load(open(sys.argv[1]))[sys.argv[2]] or "")' \
-              "${pr_json}" "$1"
-          }
-          # Commit and branch failures cannot be fixed by editing the PR body.
-          PR_TITLE='' PR_BODY='' PYTHONPATH=src python scripts/check_attribution.py . \
-            --range "origin/${GITHUB_BASE_REF}..HEAD"
-          for attempt in 1 2 3; do
+          read_pr_text() {
             gh api "repos/$GH_REPO/pulls/$PR_NUMBER" > "${pr_json}"
+            # Assign apart from export so a failed extraction stops the job.
             PR_TITLE=$(pr_field title)
             PR_BODY=$(pr_field body)
             export PR_TITLE PR_BODY
+          }
+          pr_field() {
+            python3 - "${pr_json}" "$1" <<'PY'
+          import json, sys
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              field = sys.argv[2]
+              value = json.load(source)[field]
+          if field == "body" and value is None:
+              value = ""
+          if not isinstance(value, str) or "\0" in value:
+              raise ValueError(f"Invalid pull request {field}")
+          sys.stdout.write(value)
+          PY
+          }
+          read_pr_text
+          # Commit and branch failures cannot be fixed by editing the PR body. Check
+          # them before the retries, after the initial metadata read has succeeded.
+          PR_TITLE='' PR_BODY='' PYTHONPATH=src python scripts/check_attribution.py . \
+            --range "origin/${GITHUB_BASE_REF}..HEAD"
+          for attempt in 1 2 3; do
             if PYTHONPATH=src python scripts/check_attribution.py . \
               --range "origin/${GITHUB_BASE_REF}..HEAD"; then
               exit 0
@@ -580,6 +593,7 @@ jobs:
               exit "$status"
             fi
             sleep 20
+            read_pr_text
           done
 
   naming:
