@@ -16,6 +16,18 @@ promotion has merged, and `deploy.yml` dry-runs that upload on a pull request an
 the same Worker on a push to `stage`. None of `dependabot-auto-merge.yml`, `ci-triage.yml`, `cut-release.yml`, `prune-branches.yml`,
 `back-merge.yml`, `release.yml` or `deploy.yml` is a required check.
 
+`strip-pr-attribution.yml` cleans only the exact terminal client footer on same-repository
+PRs to `dev`, `stage` or `main`; it is not a required check.
+
+## `.github/workflows/strip-pr-attribution.yml`
+
+| Job | Purpose |
+| --- | --- |
+| `strip` | Compare the live PR body and remove the exact footer without checkout. |
+
+CI retries attribution against fresh PR text; commit and branch checks remain mandatory.
+The PR API has no documented atomic body update, so avoid simultaneous manual edits.
+
 ## Execution flow
 
 Validation, lint, compatibility tests and security scans run in parallel. Packaging
