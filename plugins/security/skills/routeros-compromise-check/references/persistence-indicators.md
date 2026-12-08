@@ -291,7 +291,7 @@ Remember that the capture login and its source address will be in the table. Sub
 | Address lists | `/ip firewall address-list print` | Lists referenced by accepts, with entries nobody owns | Moderate |
 | IPv6 | `/ipv6 firewall filter print detail` | Gaps that IPv4 rules do not cover | Moderate |
 
-Rules marked with the default-configuration comment are the factory set; rules without it on a device that was never customised need an owner. A disabled rule is not safe: it is a rule someone can enable with one command, and it may be there to make the list look quiet. The counters show which rules have actually matched traffic.
+A default-configuration comment does not show that a rule is factory-provided: an intruder can keep the comment on a modified rule, or copy it onto a new rule that admits management access. Compare each rule's actual match, action and position against a known-good configuration for the same model and version, whatever the comments say, and require an owner's explanation for every deviation. A rule on a device that was never customised that has no counterpart in the known-good set needs an owner too. A disabled rule is not safe: it is a rule someone can enable with one command, and it may be there to make the list look quiet. The counters show which rules have actually matched traffic.
 
 ## Proxy, SOCKS and UPnP
 

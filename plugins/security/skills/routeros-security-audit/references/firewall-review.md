@@ -136,7 +136,7 @@ A published service is reachable only if the forward chain permits it. Pair each
 
 ## Raw and mangle
 
-`/ip firewall raw` rules run before connection tracking and are used for cheap drops. A raw drop above everything is effective and does not appear in the filter chain, so an audit that reads only filter misses it. A raw rule that accepts, or that `notrack`s traffic, takes that traffic out of connection tracking, so the established and related rules no longer apply to it. Read raw whenever it is not empty.
+`/ip firewall raw` rules run before connection tracking and are used for cheap drops. A raw drop above everything is effective and does not appear in the filter chain, so an audit that reads only filter misses it. In the raw table `action=accept` only ends raw-chain evaluation: the packet still goes through connection tracking, so trace accepted packets through connection tracking and the filter rules as usual. Only `action=notrack` takes traffic out of connection tracking, and then the established and related rules no longer apply to it, so it needs its own matching accept in the filter chain. Read raw whenever it is not empty.
 
 Mangle marks and routing marks do not filter traffic. Note them only when a mark feeds a filter rule or a route.
 

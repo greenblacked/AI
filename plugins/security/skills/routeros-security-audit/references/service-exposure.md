@@ -137,7 +137,7 @@ Read `/system logging print`, `/system logging action print`, `/system ntp clien
 
 | Check | Good looks like | Fix | Revert |
 | --- | --- | --- | --- |
-| Remote log target | An action with `target=remote` pointing at a syslog host the owner runs, attached to the topics that matter | `/system logging action add name=syslog target=remote remote=192.0.2.50` then `/system logging add action=syslog topics=critical,error,warning,info` (confirm on the device) | `/system logging remove` the added rule, then the action |
+| Remote log target | An action with `target=remote` pointing at a syslog host the owner runs, attached to the topics that matter | `/system logging action add name=syslog target=remote remote=192.0.2.50` then one rule per topic, `/system logging add action=syslog topics=critical`, and the same for `error`, `warning` and `info` (confirm the exact syntax on the device). A rule matches only entries that carry all of its topics, so a single rule listing several of them selects almost nothing. Test receipt on the collector by provoking a known entry, such as a failed login | `/system logging remove` the added rules, then the action |
 | Local only | Memory logging only is a finding: a reboot or a compromise leaves nothing | As above | As above |
 | NTP client | Enabled, two or more servers, a sane clock | Version 7: `/system ntp client set enabled=yes servers=0.pool.ntp.org,1.pool.ntp.org`. Version 6 takes `primary-ntp` and `secondary-ntp` instead. Confirm on the device | `/system ntp client set enabled=no` |
 | NTP server | Disabled, or reachable only from the LAN | `/system ntp server set enabled=no` (confirm on the device) | `/system ntp server set enabled=yes` |
