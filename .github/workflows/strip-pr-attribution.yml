@@ -1,0 +1,79 @@
+---
+name: Strip PR attribution
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+    branches: [dev, stage, main]
+permissions: {}
+concurrency:
+  group: strip-pr-attribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  strip:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove exact terminal client footer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+
+          def strip(body):
+              # Only the known standalone linked footer; never remove other lines.
+              tool = 'Cla' + 'ude Code'
+              url = 'https://cla' + 'ude.ai/code'
+              footer = r'Generated (?:by|with) \[' + tool + r'\]\(' + re.escape(url) + r'\)'
+              pattern = r'(?:\A|(?<=\n))' + footer + r'[ \t]*(?:\r?\n)*\Z'
+              match = re.search(pattern, body)
+              if not match:
+                  return body
+              # Ambiguous fenced examples are left for human review.
+              if re.search(r'(?m)^ {0,3}(?:`{3,}|~{3,})', body[:match.start()]):
+                  return body
+              return body[:match.start()]
+
+          def api(*args, payload=None):
+              return subprocess.run(['gh', 'api', *args], input=payload,
+                                    text=True, capture_output=True, check=True).stdout
+
+          def clean():
+              number = os.environ['PR_NUMBER']
+              if not re.fullmatch(r'[0-9]+', number):
+                  raise ValueError('Invalid PR number')
+              repo = os.environ['GH_REPO']
+              path = f'repos/{repo}/pulls/{number}'
+              for _ in range(3):
+                  before = json.loads(api(path))
+                  if (before['state'] != 'open' or before['base']['ref'] not in
+                          ('dev', 'stage', 'main') or
+                          (before['head']['repo'] or {}).get('full_name') != repo or
+                          before['user']['login'] == 'dependabot[bot]'):
+                      return
+                  body = before['body'] or ''
+                  revised = strip(body)
+                  if revised == body:
+                      return
+                  latest = json.loads(api(path))
+                  if any(latest[k] != before[k] for k in
+                         ('body', 'updated_at', 'state', 'base', 'head')):
+                      continue
+                  # REST does not document an atomic compare-and-swap for PR bodies.
+                  api('-X', 'PATCH', path, '--input', '-',
+                      payload=json.dumps({'body': revised}))
+                  if json.loads(api(path))['body'] != revised:
+                      raise RuntimeError('PR changed after cleanup; review manually')
+                  return
+              raise RuntimeError('PR changed repeatedly; no edit made')
+
+          clean()
+          PY
