@@ -1,6 +1,6 @@
 ---
 name: routeros-config
-description: Change, upgrade or recover a MikroTik RouterOS device without locking yourself out of it. Establish the version and a second way in, export the config as text, make the change in safe mode so a dropped session reverts it, verify with a connection opened after it, then release. Covers the changes that actually strand people — firewall input rules, bridge VLAN filtering, addresses, routes, users and services — the package and RouterBOOT upgrade order, and the recovery ladder. Use whenever someone configures, upgrades, backs up or is locked out of a MikroTik router or switch, or mentions RouterOS, WinBox, hEX, CRS, CCR, /export or safe mode. Not for reviewing a written Ansible or Terraform diff (iac-review), rotating a credential (secret-rotation), an access review (access-review), or another vendor's router or firewall, which nothing here covers.
+description: Change, upgrade, back up or recover a MikroTik RouterOS device without locking yourself out. Establish the version and a second way in, export the config as text, change in safe mode so a dropped session reverts it, verify with a new connection, then release. Covers the changes that strand people (firewall input rules, bridge VLAN filtering, addresses, routes, users, services), the package and RouterBOOT upgrade order, and recovery. Use when changing, upgrading, backing up or locked out of a MikroTik router (RouterOS, WinBox, hEX, CRS, CCR, /export, safe mode). Not for a read-only audit (routeros-security-audit), signs of compromise (routeros-compromise-check), a VPN review (routeros-vpn-review), an Ansible or Terraform diff (iac-review), rotating a credential (secret-rotation), an access review (access-review) or another vendor's device.
 allowed-tools: Read, Grep, Glob, Bash(diff:*)
 ---
 
@@ -23,17 +23,21 @@ device can run a current RouterOS on firmware years behind it.
 
 ## Scope
 
-Use for: configuring, hardening, upgrading, backing up or recovering a MikroTik router or
-switch; any change to firewall, VLANs, addressing, routing, users or management services;
-planning a change you suspect could strand you.
+Use for: changing, upgrading, backing up or recovering a MikroTik router or switch; any
+change to firewall, VLANs, addressing, routing, users or management services; planning a
+change you suspect could strand you.
 
-Do not use for: reviewing an Ansible or Terraform diff that someone has already written,
-which is `iac-review`; rotating or containing a leaked credential, which is
-`secret-rotation`; an estate-wide least-privilege review, which is `access-review`; a
-live service incident whose cause is not yet known to be the network, which is
-`incident-response`, or `k8s-triage` for a Kubernetes workload; or a network device from
-another vendor, because the commands, the gates and the recovery ladder here are
-RouterOS-specific and following them elsewhere produces confident nonsense.
+Do not use for: a read-only security audit of a device or its export, which is
+`routeros-security-audit`; checking a device for signs of compromise, which is
+`routeros-compromise-check` and must run before anything is changed on that device; a
+review of its VPN configuration, which is `routeros-vpn-review`; reviewing an Ansible or
+Terraform diff that someone has already written, which is `iac-review`; rotating or
+containing a leaked credential, which is `secret-rotation`; an estate-wide
+least-privilege review, which is `access-review`; a live service incident whose cause is
+not yet known to be the network, which is `incident-response`, or `k8s-triage` for a
+Kubernetes workload; or a network device from another vendor, because the commands, the
+gates and the recovery ladder here are RouterOS-specific and following them elsewhere
+produces confident nonsense.
 
 ## Hard gates
 

@@ -9,10 +9,10 @@
 
 Markdown procedures that an AI coding agent loads when your task matches, with the subagents, commands and project kits that go with them.
 
-538 agent skills, 52 subagents, eleven slash commands and 30 project kits, in
+541 agent skills, 52 subagents, thirteen slash commands and 30 project kits, in
 thirty plugins you install separately.
 
-[![Skills](https://img.shields.io/badge/skills-538-7c3aed)](#plugins)
+[![Skills](https://img.shields.io/badge/skills-541-7c3aed)](#plugins)
 [![CI](https://github.com/greenblacked/AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/ci.yml)
 [![Security](https://github.com/greenblacked/AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/security.yml)
 [![Scheduled checks](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml)
@@ -73,7 +73,7 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`gamedev`](#gamedev) | Making games, and shipping them | 39 skills, 2 subagents, 2 commands | 1 |
 | [`operations`](#operations) | Keeping a running system alive | 19 skills, 7 subagents, 2 commands | 1 |
 | [`delivery`](#delivery) | Getting a change into production | 12 skills, 1 subagent | 1 |
-| [`security`](#security) | The defensive side of shipping software | 32 skills, 5 subagents, 2 commands | 1 |
+| [`security`](#security) | The defensive side of shipping software | 35 skills, 5 subagents, 4 commands | 1 |
 | [`manager`](#manager) | Engineering leadership | 22 skills, 2 subagents, 2 commands | 1 |
 | [`personal`](#personal) | Money, travel, admin, habits, health and family history | 8 skills, 2 subagents | 1 |
 | [`career`](#career) | Applications, negotiation, speaking and writing | 11 skills, 1 subagent | 1 |
@@ -663,7 +663,7 @@ resolved or executed a bad version, with the secrets each job could reach.
 #### Skills
 
 <details>
-<summary>security skills (32)</summary>
+<summary>security skills (35)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -682,6 +682,9 @@ resolved or executed a bad version, with the secrets each job could reach.
 | [`iac-review`](plugins/security/skills/iac-review/SKILL.md) | Review a Terraform change against the plan JSON rather than the plan text, so replacements and destroys surface first instead of being skimmed past. |
 | [`image-hardening`](plugins/security/skills/image-hardening/SKILL.md) | Build or audit a container image: minimal base, digest pinning, numeric non-root UID, no secrets in layers, SBOM, a scan gate that will not get bypassed, signing that is actually verified. |
 | [`reverse-engineering`](plugins/security/skills/reverse-engineering/SKILL.md) | Reverse engineer a binary, packaged mobile app, JVM class file or a web app's shipped bundle you are authorised to examine: identify its format, read its static structure before running it, then confirm a hypothesis dynamically in an isolated environment — for malware triage, vulnerability research, CTFs and coursework. |
+| [`routeros-compromise-check`](plugins/security/skills/routeros-compromise-check/SKILL.md) | Decide whether a MikroTik router shows signs of compromise: capture evidence before any change, read scheduler, script, user, NAT and proxy persistence, then rotate credentials and rebuild or clean in that order. |
+| [`routeros-security-audit`](plugins/security/skills/routeros-security-audit/SKILL.md) | Audit a MikroTik RouterOS configuration read-only against MikroTik's own hardening guidance: service exposure, firewall order, users and keys, discovery and legacy services, ranked findings with the fix and its risk. |
+| [`routeros-vpn-review`](plugins/security/skills/routeros-vpn-review/SKILL.md) | Review WireGuard, IPsec, L2TP, PPTP and SSTP configuration on a MikroTik router read-only: peer scope and overlap, key handling, weak proposals, and what a connected VPN client can reach. |
 | [`secret-rotation`](plugins/security/skills/secret-rotation/SKILL.md) | Rotate a credential, or contain one that has leaked. |
 | [`security-audit`](plugins/security/skills/security-audit/SKILL.md) | Audit a whole codebase from source for the flaws that cross a real trust boundary: map the trust boundaries and a coverage ledger, hunt with isolated sub-agents, validate every candidate independently, and report each confirmed finding with evidence, a safe local reproduction and the smallest fix, running target code only in a sandbox with no network. Generic, with no Cloudflare-specific checks; adapted from Cloudflare's security-audit skill at c1c8a8c (MIT). |
 | [`security-review`](plugins/security/skills/security-review/SKILL.md) | Walk a diff through the classes that actually get exploited — object-level authorisation, injection, deserialisation, request forgery, secrets, the supply-chain change — reporting each as reachable path, impact, fix. |
@@ -708,6 +711,8 @@ resolved or executed a bad version, with the secrets each job could reach.
 | --- | --- |
 | `/blast-radius` | Read a Terraform plan as JSON and report destroys first, with the attribute forcing each replacement. |
 | `/image-audit` | Audit a built image for secrets in layers, root execution, base currency and a gate that will not get bypassed. |
+| `/routeros-audit` | Audit a MikroTik /export file read-only and return one ranked findings report with quoted evidence and fix commands. |
+| `/routeros-harden-plan` | Turn a RouterOS findings report into an ordered hardening plan with safe-mode, verification and revert per change, management-path changes last. |
 
 #### Project kit
 
