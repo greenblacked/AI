@@ -1,5 +1,13 @@
 # Inventory commands
 
+## Contents
+
+- Projects in scope, including nested folders
+- Grants, per resource
+- Addresses and forwarding rules
+- Databases and Cloud Run ingress
+- Security Command Center cross-check
+
 Read when the Cloud Asset search is unavailable, returns too little, or you need the address and database half of the inventory. Every command here is read-only. Confirm flags against your gcloud version with `gcloud COMMAND --help`, because output fields differ between releases. Replace `PROJECT_ID` with each project in scope; the next section shows how to list them, including projects under nested folders.
 
 ## Projects in scope, including nested folders
@@ -7,22 +15,36 @@ Read when the Cloud Asset search is unavailable, returns too little, or you need
 A `parent.id` filter on `gcloud projects list` returns only projects whose direct parent is that folder or organisation, so it omits every project under a subfolder. Walk the folder tree instead.
 
 ```bash
-# Ancestry-aware: every project under the scope, at any depth
+# Ancestry-aware: every active project under the scope, at any depth.
+# `project` prints projects/NNN; basename() leaves the number, which --project accepts.
 gcloud asset search-all-resources --scope=folders/FOLDER_ID \
   --asset-types=cloudresourcemanager.googleapis.com/Project \
-  --format="value(project)"
+  --query='state:ACTIVE' --format="value(project.basename())"
 
-# Fallback: recurse folders, then list the projects directly under each
+# Fallback: recurse folders, then list the projects directly under each.
+# A failed call returns non-zero so the caller sees the scope is incomplete.
 walk() {
-  gcloud projects list --filter="parent.id=$1" --format="value(projectId)"
-  for f in $(gcloud resource-manager folders list --folder="$1" --format="value(name.basename())"); do
-    walk "$f"
+  local subs
+  gcloud projects list --filter="parent.type=folder AND parent.id=$1" \
+    --format="value(projectId)" || return 1
+  subs=$(gcloud resource-manager folders list --folder="$1" \
+    --format="value(name.basename())") || return 1
+  for f in $subs; do
+    walk "$f" || return 1
   done
 }
 walk FOLDER_ID
+
+# Organisation entry: projects directly under the organisation, then each top-level folder
+gcloud projects list --filter="parent.type=organization AND parent.id=ORG_ID" \
+  --format="value(projectId)"
+for f in $(gcloud resource-manager folders list --organization=ORG_ID \
+    --format="value(name.basename())"); do
+  walk "$f"
+done
 ```
 
-For an organisation, start from `--scope=organizations/ORG_ID` and list top-level folders with `gcloud resource-manager folders list --organization=ORG_ID`. The recursive function filters by `parent.id` alone, so a folder and an organisation ID that collide would mix; keep scopes to one type per run. The Cloud Asset `--scope`, `--asset-types` and output field names, and the `folders list` flags, are written from memory of the CLI: confirm them with `gcloud asset search-all-resources --help` and the current documentation before relying on the result, and compare the project count with the resource hierarchy shown in the console. Needs `cloudasset.assets.searchAllResources` on the scope, or `resourcemanager.folders.list` on each folder for the fallback. A project the caller cannot see is silently absent, so record the scope as incomplete when access is partial.
+For an organisation, the Cloud Asset form takes `--scope=organizations/ORG_ID`. Any error during a walk, such as a failed `folders list`, makes the scope incomplete: report it as incomplete rather than using the partial list. The flags above were checked against gcloud 570.0.0 help; confirm them with `--help` on your version, and compare the project count with the resource hierarchy shown in the console. Needs `cloudasset.assets.searchAllResources` on the scope, or `resourcemanager.folders.list` on each folder and `resourcemanager.projects.get` on each project for the fallback. A project the caller cannot see is silently absent, so record the scope as incomplete when access is partial.
 
 ## Grants, per resource
 
@@ -53,10 +75,10 @@ gcloud storage buckets list --project=PROJECT_ID --format=json \
 
 # For each bucket where the mode is false or unknown: list objects with their ACLs
 gcloud storage objects list "gs://BUCKET/**" --project=PROJECT_ID --format=json \
-  | jq '.[] | select(.acl[]? | .entity | test("^(allUsers|allAuthenticatedUsers)$")) | .name'
+  | jq -r '.[] | select(any(.acl[]?; .entity | test("^(allUsers|allAuthenticatedUsers)$"))) | .name'
 ```
 
-The bucket JSON field names and whether `objects list` returns the `acl` array vary by gcloud version and output format, so read one full bucket and one full object listing first and adjust the `jq` paths; if no ACL is returned, use `gcloud storage objects describe gs://BUCKET/OBJECT --format=json` per object. Listing every object is slow and costs operations on a large bucket. If you sample instead, state in the report that object-ACL coverage is incomplete for that bucket, name how many objects were checked of the total, and do not call it clean: one object's ACL says nothing about the others. Also check the bucket default object ACL (`gcloud storage buckets describe gs://BUCKET --format=json`, read the default object ACL field), which decides who can read objects written later.
+The bucket JSON field names and whether `objects list` returns the `acl` array vary by gcloud version and output format, so read one full bucket and one full object listing first and adjust the `jq` paths; an object with no `acl` key is unread, not clean, because the caller may lack `storage.objects.getIamPolicy`; use `gcloud storage objects describe gs://BUCKET/OBJECT --format=json` per object. Listing every object is slow and costs operations on a large bucket. If you sample instead, state in the report that object-ACL coverage is incomplete for that bucket, name how many objects were checked of the total, and do not call it clean: one object's ACL says nothing about the others. Enforced public access prevention stops a bucket serving public ACLs, so a bucket with it enforced needs no ACL check. Also check the bucket default object ACL (`gcloud storage buckets describe gs://BUCKET --format=json`, read the default object ACL field), which decides who can read objects written later.
 
 ## Addresses and forwarding rules
 
