@@ -1,0 +1,92 @@
+[
+ {
+  "query": "we found a service account key in a public github repo and the audit logs show calls from an address we do not know",
+  "should_trigger": true
+ },
+ {
+  "query": "someone created service account keys in our gcp project that nobody on the team recognises",
+  "should_trigger": true
+ },
+ {
+  "query": "is deleting the leaked service account key enough or can the attacker still use tokens already issued",
+  "should_trigger": true
+ },
+ {
+  "query": "should we disable the service account or delete it after the credential was stolen",
+  "should_trigger": true
+ },
+ {
+  "query": "an unknown console session is using our cloud project admin account, how do we cut it off and check for backdoors",
+  "should_trigger": true
+ },
+ {
+  "query": "the leaked key is revoked, how do we make sure the attacker did not leave new service accounts or iam bindings behind",
+  "should_trigger": true
+ },
+ {
+  "query": "what order do we replace a compromised service account key without breaking production",
+  "should_trigger": true
+ },
+ {
+  "query": "google emailed us that a service account key was exposed, walk me through the response",
+  "should_trigger": true
+ },
+ {
+  "query": "how long should we wait before deleting a compromised service account",
+  "should_trigger": true
+ },
+ {
+  "query": "our cloud audit logs show setiampolicy changes from an unfamiliar ip after a key leak, what next",
+  "should_trigger": true
+ },
+ {
+  "query": "rotate the database password that is due for its 90 day rotation without downtime",
+  "should_trigger": false,
+  "expected": "secret-rotation"
+ },
+ {
+  "query": "copy the disks and memory from the suspect instance before we shut it down",
+  "should_trigger": false,
+  "expected": "compromise-evidence-preservation"
+ },
+ {
+  "query": "build a timeline of attacker actions from this audit log export",
+  "should_trigger": false,
+  "expected": "intrusion-timeline"
+ },
+ {
+  "query": "reduce the permissions of our ci service accounts to least privilege",
+  "should_trigger": false,
+  "expected": "access-review"
+ },
+ {
+  "query": "triage this queue of security command center findings",
+  "should_trigger": false,
+  "expected": "gcp-scc-posture-triage"
+ },
+ {
+  "query": "check which of our gcp buckets and load balancers are publicly exposed",
+  "should_trigger": false,
+  "expected": "gcp-public-exposure-review"
+ },
+ {
+  "query": "write an alert rule for service account key creation outside change windows",
+  "should_trigger": false,
+  "expected": "detection-engineering"
+ },
+ {
+  "query": "bots are testing leaked passwords against our login page",
+  "should_trigger": false,
+  "expected": "credential-stuffing-response"
+ },
+ {
+  "query": "the whole platform is down, run the incident and set severity",
+  "should_trigger": false,
+  "expected": "incident-response"
+ },
+ {
+  "query": "a gcp service account key was committed to a public repo and there is no sign anyone used it, rotate it",
+  "should_trigger": false,
+  "expected": "secret-rotation"
+ }
+]

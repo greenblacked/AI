@@ -1,0 +1,92 @@
+[
+ {
+  "query": "we want to add gitleaks to our pipelines, where do we start so it does not block everyone on day one",
+  "should_trigger": true
+ },
+ {
+  "query": "first gitleaks scan on our monorepo found 400 findings in history, how do we get CI green without ignoring real ones",
+  "should_trigger": true
+ },
+ {
+  "query": "how do we stop developers committing secrets in the first place, hook or CI or both",
+  "should_trigger": true
+ },
+ {
+  "query": "should we put the old findings in .gitleaksignore or a baseline file",
+  "should_trigger": true
+ },
+ {
+  "query": "set up a pre-commit hook and a required merge request job for secret scanning that use the same version",
+  "should_trigger": true
+ },
+ {
+  "query": "how do we govern allowlist entries so they do not pile up forever",
+  "should_trigger": true
+ },
+ {
+  "query": "is gitleaks still a good choice to roll out across the org, i heard it is in maintenance",
+  "should_trigger": true
+ },
+ {
+  "query": "make the secret scan only fail on new findings in a pull request",
+  "should_trigger": true
+ },
+ {
+  "query": "our secret scan job passes but it is not in the required checks, what are we missing",
+  "should_trigger": true
+ },
+ {
+  "query": "how often should we run the full history secret scan after the gate is on",
+  "should_trigger": true
+ },
+ {
+  "query": "rotate the api key that gitleaks found in our repo, the provider says it is still active",
+  "should_trigger": false,
+  "expected": "secret-rotation"
+ },
+ {
+  "query": "remove the committed .env from every branch and tag in git history",
+  "should_trigger": false,
+  "expected": "git-history-purge"
+ },
+ {
+  "query": "review this pull request, does it leak any credentials or have injection bugs",
+  "should_trigger": false,
+  "expected": "security-review"
+ },
+ {
+  "query": "harden our github actions workflows against injection and pin the actions",
+  "should_trigger": false,
+  "expected": "pipeline-hardening"
+ },
+ {
+  "query": "replace the long-lived cloud key in our deploy job with OIDC federation",
+  "should_trigger": false,
+  "expected": "workload-identity"
+ },
+ {
+  "query": "CI has been red since lunch, work out what broke",
+  "should_trigger": false,
+  "expected": "ci-triage"
+ },
+ {
+  "query": "which vendor should we buy for secrets management, compare three options",
+  "should_trigger": false,
+  "expected": "vendor-evaluation"
+ },
+ {
+  "query": "design the auth for our new customer portal",
+  "should_trigger": false,
+  "expected": "auth-design"
+ },
+ {
+  "query": "review the terraform plan for public buckets and open security groups",
+  "should_trigger": false,
+  "expected": "iac-review"
+ },
+ {
+  "query": "tighten the dockerfile, it runs as root",
+  "should_trigger": false,
+  "expected": "image-hardening"
+ }
+]

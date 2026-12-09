@@ -9,10 +9,10 @@
 
 Markdown procedures that an AI coding agent loads when your task matches, with the subagents, commands and project kits that go with them.
 
-538 agent skills, 52 subagents, eleven slash commands and 30 project kits, in
+545 agent skills, 52 subagents, eleven slash commands and 30 project kits, in
 thirty plugins you install separately.
 
-[![Skills](https://img.shields.io/badge/skills-538-7c3aed)](#plugins)
+[![Skills](https://img.shields.io/badge/skills-545-7c3aed)](#plugins)
 [![CI](https://github.com/greenblacked/AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/ci.yml)
 [![Security](https://github.com/greenblacked/AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/security.yml)
 [![Scheduled checks](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml)
@@ -72,8 +72,8 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`family`](#family) | One development workflow, from a vague request to a measured outcome | 11 skills, 6 subagents, 1 command | 1 |
 | [`gamedev`](#gamedev) | Making games, and shipping them | 39 skills, 2 subagents, 2 commands | 1 |
 | [`operations`](#operations) | Keeping a running system alive | 19 skills, 7 subagents, 2 commands | 1 |
-| [`delivery`](#delivery) | Getting a change into production | 12 skills, 1 subagent | 1 |
-| [`security`](#security) | The defensive side of shipping software | 32 skills, 5 subagents, 2 commands | 1 |
+| [`delivery`](#delivery) | Getting a change into production | 13 skills, 1 subagent | 1 |
+| [`security`](#security) | The defensive side of shipping software | 37 skills, 5 subagents, 2 commands | 1 |
 | [`manager`](#manager) | Engineering leadership | 22 skills, 2 subagents, 2 commands | 1 |
 | [`personal`](#personal) | Money, travel, admin, habits, health and family history | 8 skills, 2 subagents | 1 |
 | [`career`](#career) | Applications, negotiation, speaking and writing | 11 skills, 1 subagent | 1 |
@@ -84,7 +84,7 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`assurance`](#assurance) | Quality engineering and compliance: order-dependent, mutation, property and fuzz testing, replay and load, DPIAs, licences, audit evidence | 11 skills, 1 subagent | 1 |
 | [`client-apps`](#client-apps) | Browser and mobile clients: field performance, hydration, memory, version skew, service workers, crashes, hangs, startup, battery, networks | 22 skills, 1 subagent | 1 |
 | [`product`](#product) | Product and go-to-market: interviews, demand tests, design partners, premortems, pricing, metric diagnosis, activation, churn, win-loss, RFPs | 22 skills, 1 subagent | 1 |
-| [`platform`](#platform) | Cloud and platform engineering: Kubernetes control plane, networking and storage, Terraform estates, cloud networks, identity, databases, the edge, commitments | 22 skills, 1 subagent | 1 |
+| [`platform`](#platform) | Cloud and platform engineering: Kubernetes control plane, networking and storage, Terraform estates, cloud networks, identity, databases, the edge, commitments | 23 skills, 1 subagent | 1 |
 | [`iac`](#iac) | Infrastructure as code: shared module contracts, regression tests and reviewed-plan delivery | 3 skills, 1 subagent | 1 |
 | [`toolchain`](#toolchain) | The DevOps toolchain, tool by tool: GitLab CI, Jenkins, Spinnaker, Artifactory, SonarQube, Chef and Helm | 7 skills, 1 subagent | 1 |
 | [`devtools`](#devtools) | Developer tooling and build systems: git recovery and rebases, monorepos, build caching, dependency conflicts, benchmarks | 10 skills, 1 subagent | 1 |
@@ -604,7 +604,7 @@ an inventory by audience with likely breaking changes flagged and noise collapse
 #### Skills
 
 <details>
-<summary>delivery skills (12)</summary>
+<summary>delivery skills (13)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -616,6 +616,7 @@ an inventory by audience with likely breaking changes flagged and noise collapse
 | [`gitops-operations`](plugins/delivery/skills/gitops-operations/SKILL.md) | Operate GitOps reconciliation safely: identify desired-state ownership, review sync and pruning effects, and recover without fighting the controller. |
 | [`mobile-release`](plugins/delivery/skills/mobile-release/SKILL.md) | Ship a native iOS or Android build through the app store's own phased or staged rollout: a server-side flag for the binary that cannot be recalled, an agreed crash-free halt threshold, and a rejection triaged against the guideline it cites. |
 | [`pipeline-hardening`](plugins/delivery/skills/pipeline-hardening/SKILL.md) | Audit or harden a CI/CD workflow's own definition against what an attacker can reach through it: untrusted input into a `run:` step, `pull_request_target` paired with a checkout of fork code, credential reach per job, and every pin, with zizmor findings judged rather than counted. |
+| [`ci-runner-hardening`](plugins/delivery/skills/ci-runner-hardening/SKILL.md) | Harden the machines that run CI jobs: ephemeral runners, separate pools for deploy credentials, no Docker socket, no workspace reuse, restricted egress, and a canary job that proves isolation. |
 | [`plan-platform-migration`](plugins/delivery/skills/plan-platform-migration/SKILL.md) | Plan a production migration around invariants, state authority, phased evidence gates, rehearsed rollback, controlled cutover, and explicit legacy retirement. |
 | [`release-notes`](plugins/delivery/skills/release-notes/SKILL.md) | Turn a range of merged changes into notes the affected reader can act on, sorted by who is affected rather than by component, every breaking change carrying the migration it demands. |
 | [`release-strategy`](plugins/delivery/skills/release-strategy/SKILL.md) | Separate deploy from release: flags, rings and canaries chosen by how the change fails, with promotion gates, bake times and a flag removal date. |
@@ -663,7 +664,7 @@ resolved or executed a bad version, with the secrets each job could reach.
 #### Skills
 
 <details>
-<summary>security skills (32)</summary>
+<summary>security skills (37)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -683,8 +684,13 @@ resolved or executed a bad version, with the secrets each job could reach.
 | [`image-hardening`](plugins/security/skills/image-hardening/SKILL.md) | Build or audit a container image: minimal base, digest pinning, numeric non-root UID, no secrets in layers, SBOM, a scan gate that will not get bypassed, signing that is actually verified. |
 | [`reverse-engineering`](plugins/security/skills/reverse-engineering/SKILL.md) | Reverse engineer a binary, packaged mobile app, JVM class file or a web app's shipped bundle you are authorised to examine: identify its format, read its static structure before running it, then confirm a hypothesis dynamically in an isolated environment — for malware triage, vulnerability research, CTFs and coursework. |
 | [`secret-rotation`](plugins/security/skills/secret-rotation/SKILL.md) | Rotate a credential, or contain one that has leaked. |
+| [`secret-scanning-rollout`](plugins/security/skills/secret-scanning-rollout/SKILL.md) | Roll secret scanning out across repositories without drowning in noise: baseline the existing findings, block only new ones, then tighten with a governed allowlist, CI and pre-commit gates. |
+| [`cloud-account-takeover-response`](plugins/security/skills/cloud-account-takeover-response/SKILL.md) | Run the first hours of a Google Cloud takeover: disable the identity before scoping it, find what the actor created, remove persistence, replace and rotate in order. |
 | [`security-audit`](plugins/security/skills/security-audit/SKILL.md) | Audit a whole codebase from source for the flaws that cross a real trust boundary: map the trust boundaries and a coverage ledger, hunt with isolated sub-agents, validate every candidate independently, and report each confirmed finding with evidence, a safe local reproduction and the smallest fix, running target code only in a sandbox with no network. Generic, with no Cloudflare-specific checks; adapted from Cloudflare's security-audit skill at c1c8a8c (MIT). |
 | [`security-review`](plugins/security/skills/security-review/SKILL.md) | Walk a diff through the classes that actually get exploited — object-level authorisation, injection, deserialisation, request forgery, secrets, the supply-chain change — reporting each as reachable path, impact, fix. |
+| [`ssrf-outbound-fetch-hardening`](plugins/security/skills/ssrf-outbound-fetch-hardening/SKILL.md) | Harden code that fetches a caller-supplied URL: resolve and validate once, pin the connection, block internal and metadata ranges, handle redirects, and prove it with a denied canary. |
+| [`gcp-public-exposure-review`](plugins/security/skills/gcp-public-exposure-review/SKILL.md) | Inventory everything on Google Cloud reachable from the internet, reconcile it against a dated register of intended-public resources and fix the rest. |
+| [`gcp-scc-posture-triage`](plugins/security/skills/gcp-scc-posture-triage/SKILL.md) | Work Security Command Center findings into a decision each: exposure and attack paths before severity, mutes that expire, and closure that proves the fix. |
 | [`security-test-engagement`](plugins/security/skills/security-test-engagement/SKILL.md) | Commission or run an authorised pentest, red-team or bug-bounty engagement from the asset owner's side: signed authorisation and scope before anything starts, rules of engagement with stop conditions, a reachable emergency contact, rules for test data, and a path from each finding to a confirmed retest. |
 | [`threat-model`](plugins/security/skills/threat-model/SKILL.md) | Model a design before the code exists: draw the flows, mark every trust boundary, apply STRIDE per crossing rather than per component, and write down the threats you chose to accept with a name against each. |
 | [`compromise-evidence-preservation`](plugins/security/skills/compromise-evidence-preservation/SKILL.md) | Preserve evidence from a suspected compromised host, instance, container or account before containment destroys it: record contain-now versus observe-first, follow order of volatility (memory and live connections, processes, disk, then logs), isolate rather than destroy (quarantine group, standby, cordon, never reboot), capture memory with a purpose-built tool, snapshot to a forensics account, hash every artefact at capture and transfer, lock audit logs in a compliance-mode bucket, and keep a chain-of-custody sheet. |
@@ -1214,7 +1220,7 @@ against the relevant limit, with the one destination that dominates.
 #### Skills
 
 <details>
-<summary>platform skills (22)</summary>
+<summary>platform skills (23)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -1234,6 +1240,7 @@ against the relevant limit, with the one destination that dominates.
 | [`intermittent-502-hunt`](plugins/platform/skills/intermittent-502-hunt/SKILL.md) | Find the cause of sporadic 502s and 504s behind a load balancer or proxy, in order: confirm the balancer's idle timeout is shorter than the upstream's keepalive timeout (the reverse makes the backend close a connection the balancer is reusing), then deregistration delay against the longest request, health-check depth, and 502 bursts on deploy from SIGTERM handling; correlate balancer and app logs by request id to prove which side closed. |
 | [`ip-exhaustion-recovery`](plugins/platform/skills/ip-exhaustion-recovery/SKILL.md) | Recover from running out of IP addresses — subnets with no free addresses, pods stuck in ContainerCreating because the CNI cannot assign one, nodes that will not launch, or networks that cannot be peered because their CIDRs overlap — without rebuilding the VPC. |
 | [`k8s-network-policy`](plugins/platform/skills/k8s-network-policy/SKILL.md) | Roll out default-deny Kubernetes NetworkPolicy, or its Cilium or Calico equivalent, without an outage: confirm the CNI enforces policy at all, observe real flows for a full business cycle before writing a rule, generate allows from the observed edges, allow DNS and the API server explicitly, run in audit or log mode until nothing legitimate would be dropped, then enforce one namespace at a time with a one-command rollback that works because policies are additive. |
+| [`k8s-pod-security-rollout`](plugins/platform/skills/k8s-pod-security-rollout/SKILL.md) | Roll out Pod Security Admission in audit and warn before enforce, namespace by namespace, with the violations triaged and a one-label rollback. |
 | [`k8s-storage`](plugins/platform/skills/k8s-storage/SKILL.md) | Run persistent volumes and stateful workloads on Kubernetes without losing data: set reclaimPolicy Retain, allowVolumeExpansion and WaitForFirstConsumer binding before the first claim, treat a zonal volume as a scheduling constraint, grow a PVC or a StatefulSet's claims, snapshot and prove the restore in a scratch namespace, delete a StatefulSet with --cascade=orphan on purpose, and prefer an operator to hand-rolled database manifests. |
 | [`monolith-state-split`](plugins/platform/skills/monolith-state-split/SKILL.md) | Split one oversized Terraform or OpenTofu state, thousands of resources and half-hour plans, into smaller stacks without destroying or recreating anything. |
 | [`resource-decommission`](plugins/platform/skills/resource-decommission/SKILL.md) | Retire an unused service, cloud account or orphaned resource without deleting something still in use: prove no use across a full business cycle including month-end jobs, run a scream test (deny access or scale to zero) for a set window, take a final snapshot, keep deletion protection on until the last step, remove DNS records pointing at it before the address or bucket is released, delete in dependency order through the owning IaC, then clear IAM, monitors and runbooks. |
