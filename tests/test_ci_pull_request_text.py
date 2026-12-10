@@ -101,6 +101,15 @@ if [ -n "${STUB_GH_FAIL:-}" ]; then
   echo "HTTP 502" >&2
   exit 1
 fi
+if [ -n "${STUB_GH_FAIL_NEXT:-}" ] && [ -f "$STUB_GH_JSON.called" ]; then
+  echo "HTTP 503" >&2
+  exit 1
+fi
+if [ -n "${STUB_GH_NEXT:-}" ] && [ -f "$STUB_GH_JSON.called" ]; then
+  cat "$STUB_GH_NEXT"
+  exit $?
+fi
+touch "$STUB_GH_JSON.called"
 cat "$STUB_GH_JSON"
 """
 STUB_CHECK = """import os
@@ -109,10 +118,29 @@ from pathlib import Path
 Path("seen-title").write_bytes(os.environ["PR_TITLE"].encode())
 if "PR_BODY" in os.environ:
     Path("seen-body").write_bytes(os.environ["PR_BODY"].encode())
+record = Path("attribution-attempts")
+with record.open("a", encoding="utf-8") as log:
+    print(repr(os.environ.get("PR_BODY")), file=log)
+if os.environ.get("PR_BODY") == "retry":
+    raise SystemExit(1)
+if os.environ.get("PR_BODY") == "" and os.environ.get("STUB_COMMIT_FAIL"):
+    raise SystemExit(1)
 """
 
 
-def run_step(tmp_path, job, step, script, payload, *, gh_fails=False, event="pull_request"):
+def run_step(
+    tmp_path,
+    job,
+    step,
+    script,
+    payload,
+    *,
+    gh_fails=False,
+    subsequent_read_fails=False,
+    commit_fails=False,
+    subsequent_payload=None,
+    event="pull_request",
+):
     bin_dir = tmp_path / "bin"
     work = tmp_path / "work"
     runner_temp = tmp_path / "runner-temp"
@@ -121,6 +149,9 @@ def run_step(tmp_path, job, step, script, payload, *, gh_fails=False, event="pul
     gh = bin_dir / "gh"
     gh.write_text(STUB_GH, encoding="utf-8")
     gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
+    sleep = bin_dir / "sleep"
+    sleep.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    sleep.chmod(sleep.stat().st_mode | stat.S_IXUSR)
     for name in ("python", "python3"):
         (bin_dir / name).symlink_to(sys.executable)
     (work / "scripts" / script).write_text(STUB_CHECK, encoding="utf-8")
@@ -139,6 +170,14 @@ def run_step(tmp_path, job, step, script, payload, *, gh_fails=False, event="pul
     }
     if gh_fails:
         env["STUB_GH_FAIL"] = "1"
+    if subsequent_read_fails:
+        env["STUB_GH_FAIL_NEXT"] = "1"
+    if commit_fails:
+        env["STUB_COMMIT_FAIL"] = "1"
+    if subsequent_payload is not None:
+        next_json = tmp_path / "next.json"
+        next_json.write_text(subsequent_payload, encoding="utf-8")
+        env["STUB_GH_NEXT"] = str(next_json)
     return subprocess.run(  # noqa: S603
         ["bash", "-c", _extract_run_block(job_text(job), step)],  # noqa: S607
         capture_output=True,
@@ -181,6 +220,43 @@ def test_a_failed_read_fails_the_job_and_never_runs_the_check(tmp_path, job, ste
     result = run_step(tmp_path, job, step, script, json_payload("T", "B"), gh_fails=True)
     assert result.returncode != 0
     assert not (tmp_path / "work" / "seen-title").exists()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ["{", "{}", '{"title":"T"}', '{"title":null,"body":"B"}', '{"title":"T","body":false}'],
+)
+def test_malformed_metadata_stops_attribution_before_any_check(tmp_path, payload):
+    result = run_step(tmp_path, "attribution", ATTRIBUTION_STEP, "check_attribution.py", payload)
+    assert result.returncode != 0
+    assert not (tmp_path / "work" / "seen-title").exists()
+
+
+@pytest.mark.parametrize(
+    ("commit_fails", "subsequent_read_fails", "subsequent_payload", "exit_code", "attempts"),
+    [
+        (False, False, '{"title":"New","body":"clean"}', 0, ["''", "'retry'", "'clean'"]),
+        (False, False, None, 1, ["''", "'retry'", "'retry'", "'retry'"]),
+        (False, True, None, 1, ["''", "'retry'"]),
+        (True, False, '{"title":"New","body":"clean"}', 1, ["''"]),
+    ],
+)
+def test_only_pr_attribution_findings_retry(
+    tmp_path, commit_fails, subsequent_read_fails, subsequent_payload, exit_code, attempts
+):
+    result = run_step(
+        tmp_path,
+        "attribution",
+        ATTRIBUTION_STEP,
+        "check_attribution.py",
+        json_payload("T", "retry"),
+        commit_fails=commit_fails,
+        subsequent_read_fails=subsequent_read_fails,
+        subsequent_payload=subsequent_payload,
+    )
+    assert result.returncode == exit_code, result.stderr
+    record = tmp_path / "work" / "attribution-attempts"
+    assert record.read_text(encoding="utf-8").splitlines() == attempts
 
 
 def test_a_non_pull_request_event_never_calls_the_api(tmp_path):

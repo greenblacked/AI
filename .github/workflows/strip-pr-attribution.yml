@@ -1,0 +1,113 @@
+---
+name: Strip PR attribution
+on:
+  # The target branch supplies the only code run with the write token. This job
+  # has no checkout or action and sends PR body text only as JSON to the PR API.
+  pull_request_target:  # zizmor: ignore[dangerous-triggers]
+    types: [opened, edited, reopened, synchronize]
+    branches: [dev, stage, main]
+permissions: {}
+concurrency:
+  group: strip-pr-attribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  strip:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove exact client attribution blocks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+
+          def strip(body, author):
+              # Keep standalone comments and session links outside the exact hosted pair.
+              tool = 'Cla' + 'ude Code'
+              url = 'https://cla' + 'ude.ai/code'
+              linked = re.escape(url)
+              key = 'cla' + 'ude-projects-attribution'
+              header = (
+                  r'\A<!-- ' + key + r': \{"github_login":"' + re.escape(author) + r'"\} -->\r?\n'
+                  r'_Requested by \*\*[^*\[\]\r\n]+\*\* · \[project thread\]\(' + linked
+                  + r'/project/chan_[A-Za-z0-9]+\?thread=cmsg_[A-Za-z0-9]+\)_\r?\n\r?\n'
+              )
+              body = re.sub(header, '', body, count=1)
+
+              footer = r'Generated (?:by|with) \[' + tool + r'\]\(' + linked + r'\)'
+              bare = r'(?:\A|(?<=\n))' + footer + r'[ \t]*'
+              wrapped = r'(?:\A|\r?\n\r?\n)---\r?\n_' + footer + r'_'
+              match = re.search(r'(?:' + bare + '|' + wrapped + r')(?:\r?\n)*\Z', body)
+              if not match:
+                  return body
+              prefix = body[:match.start()]
+              # A closed comment can hide a fence marker from a reader but not from
+              # the scan below, so any comment opener before the footer means review.
+              if '<!--' in prefix:
+                  return body
+              # Accept closed top-level fences. Leave ambiguous container fences and
+              # open examples alone to avoid removing their terminal example text.
+              opened = None
+              for line in prefix.splitlines():
+                  fence = re.fullmatch(r'( {0,3})(`{3,}|~{3,})(.*)', line)
+                  if fence:
+                      marker, rest = fence.group(2, 3)
+                      if opened:
+                          if marker.startswith(opened) and not rest.strip(' \t'):
+                              opened = None
+                      elif marker[0] == '`' and '`' in rest:
+                          return body
+                      else:
+                          opened = marker
+                  elif not opened and re.match(
+                      r'^[ \t>]*(?:(?:[-+*]|[0-9]+[.)])[ \t]+)?(?:`{3,}|~{3,})', line
+                  ):
+                      return body
+              if opened:
+                  return body
+              return prefix
+
+          def api(*args, payload=None):
+              return subprocess.run(['gh', 'api', *args], input=payload,
+                                    text=True, capture_output=True, check=True).stdout
+
+          def clean():
+              number = os.environ['PR_NUMBER']
+              if not re.fullmatch(r'[0-9]+', number):
+                  raise ValueError('Invalid PR number')
+              repo = os.environ['GH_REPO']
+              path = f'repos/{repo}/pulls/{number}'
+              for _ in range(3):
+                  before = json.loads(api(path))
+                  if (before['state'] != 'open' or before['base']['ref'] not in
+                          ('dev', 'stage', 'main') or
+                          (before['head']['repo'] or {}).get('full_name') != repo or
+                          before['user']['login'] == 'dependabot[bot]'):
+                      return
+                  body = before['body'] or ''
+                  revised = strip(body, before['user']['login'])
+                  if revised == body:
+                      return
+                  latest = json.loads(api(path))
+                  if any(latest[k] != before[k] for k in
+                         ('body', 'updated_at', 'state', 'base', 'head')):
+                      continue
+                  # REST does not document an atomic compare-and-swap for PR bodies.
+                  api('-X', 'PATCH', path, '--input', '-',
+                      payload=json.dumps({'body': revised}))
+                  if json.loads(api(path))['body'] != revised:
+                      raise RuntimeError('PR changed after cleanup; review manually')
+                  return
+              raise RuntimeError('PR changed repeatedly; no edit made')
+
+          clean()
+          PY
