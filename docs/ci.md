@@ -40,10 +40,9 @@ Dependabot PR are ignored, as is any comment without the exact footer. The comme
 have no documented atomic update, so avoid simultaneous manual edits.
 A comment that returns 404 on its re-read, edit or delete is treated as already gone; a
 404 on the PR read or on a listing, and every other failure, fails the job. A comment event starts a run only
-when the comment text contains `Generated ` (GitHub's `contains` ignores case), so a
+when the comment text contains the word `Generated` followed by a space (GitHub's `contains` ignores case), so a
 comment that cannot carry the footer costs no run; the PR sweep reads everything. Stacked
-footers
-are removed together. `issues: write` is kept until a live run confirms which grant each
+footers are removed together. `issues: write` is kept until a live run confirms which grant each
 write needs; that run must be quoted when the workflow merges.
 
 ## Execution flow
