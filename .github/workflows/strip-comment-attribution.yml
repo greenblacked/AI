@@ -1,0 +1,153 @@
+---
+name: Strip comment attribution
+on:
+  # The target branch supplies the only code run with the write token. This job
+  # has no checkout or action and sends comment text only as JSON to the comment APIs.
+  pull_request_target:  # zizmor: ignore[dangerous-triggers]
+    types: [opened, reopened, synchronize, edited]
+    branches: [dev, stage, main]
+  # Runs the copy of this file on the default branch, so it is live only after promotion.
+  issue_comment:
+    types: [created, edited]
+permissions: {}
+concurrency:
+  group: strip-comment-attribution-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  strip:
+    # GitHub compares strings case-insensitively, so this contains() also matches
+    # lower case; the footer always begins with this word. The script re-checks the PR
+    # author, so no actor condition is needed here.
+    if: >-
+      (github.event_name == 'pull_request_target' &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      contains(github.event.comment.body, 'Generated '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Remove exact client attribution footers from comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+
+          def strip(body):
+              # Only the exact hosted footer at the very end; anything else is left alone.
+              tool = 'Cla' + 'ude Code'
+              url = 'https://cla' + 'ude.ai/code'
+              footer = r'Generated (?:by|with) \[' + tool + r'\]\(' + re.escape(url) + r'\)'
+              bare = r'(?:\A|(?<=\n))' + footer + r'[ \t]*'
+              wrapped = r'(?:\A|\r?\n\r?\n)---\r?\n_' + footer + r'_'
+              match = re.search(r'(?:' + bare + '|' + wrapped + r')(?:\r?\n)*\Z', body)
+              if not match:
+                  return body
+              prefix = body[:match.start()]
+              # Any HTML comment before the footer may hide a fence marker from a reader
+              # but not from the scan below, so leave the body alone.
+              if '<!--' in prefix:
+                  return body
+              # Accept closed top-level fences. Leave ambiguous container fences and
+              # open examples alone to avoid removing their terminal example text.
+              opened = None
+              for line in prefix.splitlines():
+                  fence = re.fullmatch(r'( {0,3})(`{3,}|~{3,})(.*)', line)
+                  if fence:
+                      marker, rest = fence.group(2, 3)
+                      if opened:
+                          if marker.startswith(opened) and not rest.strip(' \t'):
+                              opened = None
+                      elif marker[0] == '`' and '`' in rest:
+                          return body
+                      else:
+                          opened = marker
+                  elif not opened and re.match(
+                      r'^[ \t>]*(?:(?:[-+*]|[0-9]+[.)])[ \t]+)?(?:`{3,}|~{3,})', line
+                  ):
+                      return body
+              if opened:
+                  return body
+              return prefix
+
+          def api(*args, payload=None, tolerate_missing=False):
+              try:
+                  return subprocess.run(['gh', 'api', *args], input=payload,
+                                        text=True, capture_output=True, check=True).stdout
+              except subprocess.CalledProcessError as error:
+                  # Only a 404 on a single comment means it is already gone.
+                  if tolerate_missing and re.search(r'HTTP 404\b', error.stderr or ''):
+                      return None
+                  raise
+
+          def read(path):
+              return json.loads(api(path))
+
+          def pages(path):
+              found = []
+              page = 1
+              while True:
+                  batch = read(f'{path}?per_page=100&page={page}')
+                  if not isinstance(batch, list):
+                      raise RuntimeError('Unexpected comment listing')
+                  found.extend(batch)
+                  if len(batch) < 100:
+                      return found
+                  page += 1
+
+          def clean_comment(path, comment):
+              body = comment['body'] or ''
+              revised = body
+              while True:
+                  step = strip(revised)
+                  if step == revised:
+                      break
+                  revised = step
+              if revised == body:
+                  return
+              item = f"{path}/{comment['id']}"
+              fresh = api(item, tolerate_missing=True)
+              if fresh is None:
+                  return
+              latest = json.loads(fresh)
+              if (latest['body'] or '') != body or latest['updated_at'] != comment['updated_at']:
+                  return
+              # REST has no compare-and-swap for comments; the re-read narrows the race.
+              if not revised.strip():
+                  api('-X', 'DELETE', item, tolerate_missing=True)
+                  return
+              if api('-X', 'PATCH', item, '--input', '-', payload=json.dumps({'body': revised}),
+                     tolerate_missing=True) is None:
+                  return
+              written = api(item, tolerate_missing=True)
+              if written is None:
+                  return
+              final = json.loads(written)['body'] or ''
+              if strip(final) != final:
+                  raise RuntimeError('Comment still carries the footer after cleanup')
+
+          def clean():
+              number = os.environ['PR_NUMBER']
+              if not re.fullmatch(r'[0-9]+', number):
+                  raise ValueError('Invalid PR number')
+              repo = os.environ['GH_REPO']
+              pr = read(f'repos/{repo}/pulls/{number}')
+              if (pr['state'] != 'open' or pr['base']['ref'] not in ('dev', 'stage', 'main') or
+                      (pr['head']['repo'] or {}).get('full_name') != repo or
+                      pr['user']['login'] == 'dependabot[bot]'):
+                  return
+              for listing, path in (
+                  (f'repos/{repo}/issues/{number}/comments', f'repos/{repo}/issues/comments'),
+                  (f'repos/{repo}/pulls/{number}/comments', f'repos/{repo}/pulls/comments'),
+              ):
+                  for comment in pages(listing):
+                      clean_comment(path, comment)
+
+          clean()
+          PY

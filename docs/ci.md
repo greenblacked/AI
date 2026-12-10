@@ -16,6 +16,36 @@ promotion has merged, and `deploy.yml` dry-runs that upload on a pull request an
 the same Worker on a push to `stage`. None of `dependabot-auto-merge.yml`, `ci-triage.yml`, `cut-release.yml`, `prune-branches.yml`,
 `back-merge.yml`, `release.yml` or `deploy.yml` is a required check.
 
+`strip-comment-attribution.yml` removes the exact client attribution footer from comments
+on same-repository PRs to `dev`, `stage` or `main`. It is not a required check.
+
+## `.github/workflows/strip-comment-attribution.yml`
+
+| Job | Purpose |
+| --- | --- |
+| `strip` | Read the PR and its comments, then remove the exact terminal footer from issue comments and inline review comments, without checkout. |
+
+A `pull_request_target` run sweeps every issue comment and inline review comment on that
+PR when it is opened, reopened, edited or pushed to; it is live from `dev` as soon as this
+file merges there. An `issue_comment` run handles a comment created or edited later, but
+GitHub runs that trigger only from the default branch, so it is live after promotion to
+`main`. `pull_request_review_comment` is deliberately absent: it would run the PR's own
+workflow code with a write token. The target branch supplies the inline step. It grants
+only `pull-requests: write` and `issues: write` and executes no PR code. The footer may be
+bare or italicized after a `---` separator, and only at the very end of a comment, outside
+an open code fence, and only when no HTML comment, open or closed, precedes it, since a closed
+one can hide a fence marker from a reader but not from the scan. A comment left empty is deleted; any other is edited.
+A comment is re-read before the write and skipped when it changed, and an edit is read
+back and fails the job if the footer remains. A fork PR, a closed PR, another base and a
+Dependabot PR are ignored, as is any comment without the exact footer. The comment APIs
+have no documented atomic update, so avoid simultaneous manual edits.
+A comment that returns 404 on its re-read, edit or delete is treated as already gone; a
+404 on the PR read or on a listing, and every other failure, fails the job. A comment event starts a run only
+when the comment text contains the word `Generated` followed by a space (GitHub's `contains` ignores case), so a
+comment that cannot carry the footer costs no run; the PR sweep reads everything. Stacked
+footers are removed together. `issues: write` is kept until a live run confirms which grant each
+write needs; that run must be quoted when the workflow merges.
+
 ## Execution flow
 
 Validation, lint, compatibility tests and security scans run in parallel. Packaging
