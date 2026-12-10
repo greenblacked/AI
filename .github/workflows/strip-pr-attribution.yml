@@ -50,7 +50,9 @@ jobs:
               if not match:
                   return body
               prefix = body[:match.start()]
-              if prefix.rfind('<!--') > prefix.rfind('-->'):
+              # A closed comment can hide a fence marker from a reader but not from
+              # the scan below, so any comment opener before the footer means review.
+              if '<!--' in prefix:
                   return body
               # Accept closed top-level fences. Leave ambiguous container fences and
               # open examples alone to avoid removing their terminal example text.

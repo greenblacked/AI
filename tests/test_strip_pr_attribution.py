@@ -102,6 +102,7 @@ def snapshot(
         (HEADER + CONTENT, CONTENT),
         (HEADER + CONTENT + WRAPPED, CONTENT),
         (HEADER + WRAPPED.lstrip("\n"), ""),
+        (HEADER + CONTENT + "\n" + FOOTER, CONTENT + "\n"),
         (
             CONTENT + "\n\n````md\n```\nexample\n`````" + WRAPPED,
             CONTENT + "\n\n````md\n```\nexample\n`````",
@@ -137,6 +138,9 @@ def test_only_exact_edge_blocks_are_removed(monkeypatch, body, expected):
         CONTENT + "\n\n````md\n```" + WRAPPED,
         CONTENT + "\n\n- ```md" + WRAPPED,
         CONTENT + "\n\n<!-- example" + WRAPPED,
+        CONTENT + "\n\n<!--\n```\n-->\n\n```md\nexample" + WRAPPED,
+        CONTENT + "\n\n<!--\n```\n-->\n\n```md\nexample\n" + FOOTER,
+        "<!-- note -->\n\n" + CONTENT + "\n" + FOOTER,
         CONTENT + "\n\n> " + FOOTER,
         CONTENT + "\n\n    " + FOOTER,
         CONTENT + "\n\n" + HEADER,
