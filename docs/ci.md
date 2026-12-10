@@ -33,7 +33,8 @@ GitHub runs that trigger only from the default branch, so it is live after promo
 workflow code with a write token. The target branch supplies the inline step. It grants
 only `pull-requests: write` and `issues: write` and executes no PR code. The footer may be
 bare or italicized after a `---` separator, and only at the very end of a comment, outside
-an open HTML comment or code fence. A comment left empty is deleted; any other is edited.
+an open code fence, and only when no HTML comment, open or closed, precedes it, since a closed
+one can hide a fence marker from a reader but not from the scan. A comment left empty is deleted; any other is edited.
 A comment is re-read before the write and skipped when it changed, and an edit is read
 back and fails the job if the footer remains. A fork PR, a closed PR, another base and a
 Dependabot PR are ignored, as is any comment without the exact footer. The comment APIs
