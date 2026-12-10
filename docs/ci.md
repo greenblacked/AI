@@ -28,7 +28,7 @@ to `dev`, `stage` or `main`. It is not a required check.
 The target branch supplies the inline cleanup step. It grants only `pull-requests: write`
 and executes no PR code. The terminal footer may be bare or italicized with its
 separator. The header must start the body and pair the author's login comment with the
-project-thread line. Standalone links and ambiguous footer examples remain for review.
+project-thread line. Standalone links, ambiguous footer examples and any body with an HTML comment before the footer (after the hosted header is removed) remain for review.
 CI requires a successful metadata read before checking attribution. It retries against
 fresh PR text after an attribution finding, and checks commit and branch attribution
 before retrying.
