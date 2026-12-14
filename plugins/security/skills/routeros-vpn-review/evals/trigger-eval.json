@@ -1,0 +1,92 @@
+[
+  {
+    "query": "review the wireguard peers on our mikrotik, are the allowed-address ranges too wide",
+    "should_trigger": true
+  },
+  {
+    "query": "is the ipsec site to site tunnel in this routeros export using weak proposals like 3des or sha1",
+    "should_trigger": true
+  },
+  {
+    "query": "we still have pptp enabled on the mikrotik, is that a problem and what should replace it",
+    "should_trigger": true
+  },
+  {
+    "query": "can a vpn client on the wireguard interface of our hex reach winbox and ssh on the router",
+    "should_trigger": true
+  },
+  {
+    "query": "check the vpn sections of this .rsc export for private keys and preshared keys before i send it to the vendor",
+    "should_trigger": true
+  },
+  {
+    "query": "which wireguard peers on the ccr look stale, here is the peers print with last handshake",
+    "should_trigger": true
+  },
+  {
+    "query": "does the input chain on our mikrotik admit l2tp ipsec safely or is udp 1701 open to the whole internet",
+    "should_trigger": true
+  },
+  {
+    "query": "go through the sstp and openvpn server settings on routeros, certificate, tls version and client certificate checks",
+    "should_trigger": true
+  },
+  {
+    "query": "our wg0 interface sits in the LAN interface list, does that give every road warrior access to the whole network",
+    "should_trigger": true
+  },
+  {
+    "query": "read-only review of our mikrotik road warrior ipsec setup, mode config, identities and how the psk is handled",
+    "should_trigger": true
+  },
+  {
+    "query": "add a new wireguard peer on the mikrotik without locking myself out of the router",
+    "should_trigger": false,
+    "expected": "routeros-config"
+  },
+  {
+    "query": "i changed the l2tp ipsec secret on the router and now i cannot get back in, how do i recover",
+    "should_trigger": false,
+    "expected": "routeros-config"
+  },
+  {
+    "query": "audit this whole mikrotik config for open services, cleartext api, snmp and the input chain",
+    "should_trigger": false,
+    "expected": "routeros-security-audit"
+  },
+  {
+    "query": "there is a wireguard peer on the router nobody added and an odd script in the scheduler, were we hacked",
+    "should_trigger": false,
+    "expected": "routeros-compromise-check"
+  },
+  {
+    "query": "lock down the ubuntu vpn gateway that runs wireguard, sshd and the sysctl settings",
+    "should_trigger": false,
+    "expected": "host-hardening"
+  },
+  {
+    "query": "the wireguard private key from our router export was pasted in a public gist, rotate it without an outage",
+    "should_trigger": false,
+    "expected": "secret-rotation"
+  },
+  {
+    "query": "my nftables forward rule is not matching wireguard traffic on this linux box, trace the packet",
+    "should_trigger": false,
+    "expected": "firewall-rule-tracing"
+  },
+  {
+    "query": "review this terraform change that adds vpn peers through the routeros provider",
+    "should_trigger": false,
+    "expected": "iac-review"
+  },
+  {
+    "query": "automate renewal of the lets encrypt certificate used by our sstp server",
+    "should_trigger": false,
+    "expected": "certificate-automation"
+  },
+  {
+    "query": "write a kubernetes network policy so pods can only reach the wireguard sidecar",
+    "should_trigger": false,
+    "expected": "k8s-network-policy"
+  }
+]

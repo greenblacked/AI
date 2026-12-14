@@ -1323,6 +1323,28 @@
       "reason": "Removing apt's docker-clean hook is the documented prerequisite for a BuildKit apt cache mount."
     },
     {
+      "rule_id": "AE1",
+      "path": "plugins/security/skills/routeros-security-audit/SKILL.md",
+      "match": "references/firewall-review.md (partial)",
+      "evidence": [
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"},
+        {"reason_code": "obfuscated_instruction_text", "phase": "static"}
+      ],
+      "class": "FP-scanner-limitation",
+      "reason": "AE1 reports that a bundled reference file named in prose was not fully inspected by the scanner; the file is dense RouterOS rule tables and command lines with no encoded, hidden or non-ASCII text, and the same finding is already accepted for other reference files of this kind."
+    },
+    {
       "rule_id": "PE3",
       "path": "plugins/security/skills/secret-rotation/SKILL.md",
       "match": "~/.aws/credentials",
