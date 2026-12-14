@@ -1,0 +1,22 @@
+[
+  {"query": "design the orders table for our admin panel", "should_trigger": true},
+  {"query": "which columns should the customer list show and in what order", "should_trigger": true},
+  {"query": "the filters on our table reset when I click back from a row", "should_trigger": true},
+  {"query": "how should bulk actions work when someone selects rows across pages", "should_trigger": true},
+  {"query": "should the records be a table or a card grid", "should_trigger": true},
+  {"query": "add compact and comfortable density to our data grid", "should_trigger": true},
+  {"query": "pagination or infinite scroll for a long list of tickets", "should_trigger": true},
+  {"query": "where should the zero-results state sit in the table and which controls stay visible when a filter matches nothing", "should_trigger": true},
+  {"query": "lay out an inbox screen for support agents who triage all day", "should_trigger": true},
+  {"query": "the table scrolls sideways and we lose track of which row is which", "should_trigger": true},
+  {"query": "pick a chart type for monthly revenue by region", "should_trigger": false, "expected": "data-visualisation"},
+  {"query": "build the admin dashboard page with tiles and a sidebar", "should_trigger": false, "expected": "website-builder"},
+  {"query": "make this table reflow on a phone", "should_trigger": false, "expected": "responsive-design"},
+  {"query": "design the filter form for creating a new report", "should_trigger": false, "expected": "form-design"},
+  {"query": "improve the type scale and colour hierarchy of the dashboard", "should_trigger": false, "expected": "visual-design"},
+  {"query": "design the on-call dashboard for this service", "should_trigger": false, "expected": "service-dashboard-rebuild"},
+  {"query": "reorganise the app's sections and navigation menu", "should_trigger": false, "expected": "information-architecture"},
+  {"query": "audit the data grid against WCAG", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "define table component tokens, variants and states for the design system", "should_trigger": false, "expected": "design-system"},
+  {"query": "rewrite the empty state copy and column labels so they read clearly", "should_trigger": false, "expected": "content-design"}
+]

@@ -1,0 +1,22 @@
+[
+  {"query": "how do I run a design crit with my team", "should_trigger": true},
+  {"query": "our design critiques keep turning into opinion fights", "should_trigger": true},
+  {"query": "set up a critique session for the new onboarding flow", "should_trigger": true},
+  {"query": "what feedback should I ask for on an early design draft", "should_trigger": true},
+  {"query": "how do I stop the most senior person from dominating the crit", "should_trigger": true},
+  {"query": "run a design review meeting where people give useful feedback", "should_trigger": true},
+  {"query": "set up an async critique for our remote design team", "should_trigger": true},
+  {"query": "how should reviewers phrase feedback in a crit", "should_trigger": true},
+  {"query": "I need a template for recording what the group decided in a critique", "should_trigger": true},
+  {"query": "how do I present my work in a critique without getting defensive", "should_trigger": true},
+  {"query": "do a heuristic review of this checkout screen", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "plan a usability test with five real users", "should_trigger": false, "expected": "usability-test-plan"},
+  {"query": "prepare the design handoff for the engineers", "should_trigger": false, "expected": "design-handoff"},
+  {"query": "compare the built page against the Figma mock for pixel differences", "should_trigger": false, "expected": "visual-review"},
+  {"query": "what recurring meetings should our team run and who decides in each", "should_trigger": false, "expected": "design-team-cadence"},
+  {"query": "run a pre-mortem on this product spec before we build it", "should_trigger": false, "expected": "spec-premortem"},
+  {"query": "here is my mockup, critique it", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "review the visual hierarchy of the landing page", "should_trigger": false, "expected": "visual-design"},
+  {"query": "audit this form against WCAG", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "write the interview script for user research sessions", "should_trigger": false, "expected": "usability-test-plan"}
+]
