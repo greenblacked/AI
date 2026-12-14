@@ -1,0 +1,92 @@
+[
+ {
+  "query": "we want to enforce the restricted pod security standard but I am scared of breaking deployments, where do we start",
+  "should_trigger": true
+ },
+ {
+  "query": "how do I add pod-security.kubernetes.io labels to our namespaces without rejecting existing workloads",
+  "should_trigger": true
+ },
+ {
+  "query": "kubectl label dry-run=server shows warnings about allowPrivilegeEscalation, how do I read them and fix the pods",
+  "should_trigger": true
+ },
+ {
+  "query": "our deployment is stuck and the replicaset says violates PodSecurity restricted:latest",
+  "should_trigger": true
+ },
+ {
+  "query": "we are replacing PodSecurityPolicy, what is the migration path to pod security admission",
+  "should_trigger": true
+ },
+ {
+  "query": "how do I exempt the CNI and node monitoring daemonsets from pod security without lowering the whole namespace",
+  "should_trigger": true
+ },
+ {
+  "query": "should enforce, audit and warn use the same level and why pin the enforce-version label",
+  "should_trigger": true
+ },
+ {
+  "query": "set baseline enforce and restricted warn across all namespaces in the cluster safely",
+  "should_trigger": true
+ },
+ {
+  "query": "how do we make sure every new namespace gets a pod security enforce label",
+  "should_trigger": true
+ },
+ {
+  "query": "which pods in our cluster would fail the restricted profile if we turned it on today",
+  "should_trigger": true
+ },
+ {
+  "query": "write default-deny NetworkPolicies for the payments namespace without breaking DNS",
+  "should_trigger": false,
+  "expected": "k8s-network-policy"
+ },
+ {
+  "query": "set CPU requests, liveness probes and a PodDisruptionBudget for the api deployment",
+  "should_trigger": false,
+  "expected": "k8s-workloads"
+ },
+ {
+  "query": "rebuild our Dockerfile so the image runs as a non-root user with a distroless base",
+  "should_trigger": false,
+  "expected": "image-hardening"
+ },
+ {
+  "query": "which service accounts have cluster-admin and who can exec into prod pods",
+  "should_trigger": false,
+  "expected": "access-review"
+ },
+ {
+  "query": "pod is in CrashLoopBackOff and the logs show nothing useful",
+  "should_trigger": false,
+  "expected": "k8s-triage"
+ },
+ {
+  "query": "plan the Kubernetes 1.31 to 1.32 control plane upgrade and node pool rollout",
+  "should_trigger": false,
+  "expected": "k8s-upgrade"
+ },
+ {
+  "query": "threat model the new multi-tenant cluster design before we build it",
+  "should_trigger": false,
+  "expected": "threat-model"
+ },
+ {
+  "query": "give the pod a GCP identity instead of a key file",
+  "should_trigger": false,
+  "expected": "workload-identity"
+ },
+ {
+  "query": "PVC stuck Pending with a volume node affinity conflict",
+  "should_trigger": false,
+  "expected": "k8s-storage"
+ },
+ {
+  "query": "review this pull request that changes our Terraform for the GKE cluster",
+  "should_trigger": false,
+  "expected": "iac-review"
+ }
+]

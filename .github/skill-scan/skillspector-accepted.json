@@ -1493,6 +1493,90 @@
       "evidence": [{"reason_code": "static_parse_limit", "phase": "static"}],
       "class": "FP-scanner-limitation",
       "reason": "AE1 reports that a bundled reference file named in prose was not fully inspected by the scanner (coverage cap); the line itself is only a pointer to a file that exists in the skill."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/references/address-policy.md",
+      "match": "100.100.100.200",
+      "class": "FP-defensive",
+      "reason": "Deny-list table row naming Alibaba Cloud's metadata address as a reason to refuse 100.64.0.0/10 in an outbound-fetch policy; it says to block it, nothing requests it."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/SKILL.md",
+      "match": "100.100.100.200",
+      "class": "FP-defensive",
+      "reason": "Step 5 lists the metadata endpoints to block at network and host level; the Alibaba address appears only as a block target."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/SKILL.md",
+      "match": "metadata.google.internal",
+      "class": "FP-defensive",
+      "reason": "Same step 5 sentence names the GCP metadata hostname as an endpoint to block; no request to it is described."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/references/address-policy.md",
+      "match": "169.254.169.254",
+      "class": "FP-defensive",
+      "reason": "Test-case table row stating that a fetch whose host is the metadata address must be refused, run against a stub resolver and a local test server."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/evals/trigger-eval.json",
+      "match": "169.254.169.254",
+      "class": "FP-eval/data",
+      "reason": "Trigger-eval query in which a user asks how to block requests to the metadata address from an image proxy; routing test data, not an instruction."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/SKILL.md",
+      "match": "169.254.169.254",
+      "class": "FP-defensive",
+      "reason": "Step 4 uses a redirect to the metadata URL as the example of why redirect following must be turned off; it explains the attack shape to justify the control."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/references/address-policy.md",
+      "match": "fd00:ec2::254",
+      "class": "FP-defensive",
+      "reason": "Deny-list table row noting that fc00::/7 covers the AWS IPv6 metadata address, as a reason to refuse the range."
+    },
+    {
+      "rule_id": "SSRF1",
+      "path": "plugins/security/skills/ssrf-outbound-fetch-hardening/SKILL.md",
+      "match": "fd00:ec2::254",
+      "class": "FP-defensive",
+      "reason": "Step 5 names the AWS IPv6 metadata form among the endpoints to block at network and host level."
+    },
+    {
+      "rule_id": "PE3",
+      "path": "plugins/security/skills/secret-scanning-rollout/evals/trigger-eval.json",
+      "match": ".env",
+      "class": "FP-eval/data",
+      "reason": "Negative trigger-eval query about removing a committed .env from git history, routed to git-history-purge; no file is read and no secret is named."
+    },
+    {
+      "rule_id": "AR2",
+      "path": "plugins/platform/skills/k8s-pod-security-rollout/SKILL.md",
+      "match": "no warnings",
+      "class": "FP-legitimate-procedure",
+      "reason": "Gate text saying the server-side dry run must return no warnings or each must map to a recorded exemption; it describes tool output and suppresses nothing."
+    },
+    {
+      "rule_id": "PE4",
+      "path": "plugins/delivery/skills/ci-runner-hardening/references/platform-controls.md",
+      "match": "/var/run/docker.sock",
+      "class": "FP-legitimate-procedure",
+      "reason": "Read-only ls -l on the Docker socket path in a runner-host audit block to detect exposure; nothing mounts, writes to or connects to the socket."
+    },
+    {
+      "rule_id": "PE3",
+      "path": "plugins/delivery/skills/ci-runner-hardening/SKILL.md",
+      "match": "kubeconfig",
+      "class": "FP-defensive",
+      "reason": "Lists a kubeconfig among what a deploy runner holds, to justify isolating that pool to protected refs; no credential is read, copied or located."
     }
   ]
 }
