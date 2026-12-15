@@ -350,7 +350,7 @@ blocking finding or a failing `ci` or `security` gate.
   back down. It never merges or resolves a conflict.
   `strip-pr-attribution.yml`'s single job, `strip`, is the sixth: it grants itself
   `pull-requests: write` and nothing else, and it has no checkout and no action. It runs
-  on `pull_request_target` for a pull request into `dev`, `stage` or `main` whose head is
+  on `pull_request` for a pull request into `dev`, `stage` or `main` whose head is
   in this repository and which Dependabot did not open. It spends the grant on one thing:
   a PATCH of that pull request's body that removes the exact hosted client footer at its
   end, or the author-matched hosted header at its start, and nothing else. The script reads
@@ -359,22 +359,26 @@ blocking finding or a failing `ci` or `security` gate.
   writing, starts again from the fresh text when anything changed and fails after three
   tries without writing, and reads the body back afterwards.
   Event values reach it only through `env:`, and the body only as JSON on stdin.
-  `# zizmor: ignore[dangerous-triggers]` sits beside `pull_request_target` because zizmor
-  flags the trigger whatever the job does; the target branch supplies the only code that
-  runs with the token and no pull request content is executed.
+  It uses `pull_request`, not `pull_request_target`: GitHub takes a `pull_request_target`
+  workflow from the default branch, which would leave the cleanup dormant on `dev` and
+  `stage` until this file reached `main`, while `pull_request` runs the copy in the pull
+  request's merge commit. A same-repository branch can therefore change the step that
+  holds the grant, which it could already do by adding a workflow of its own; a fork or
+  Dependabot run gets a read-only token, and the job condition or the script's own checks
+  skip both. It does not run while the pull request has a merge conflict.
   `strip-comment-attribution.yml`'s single job, `strip`, is the seventh: it grants itself
   `pull-requests: write` and `issues: write` and nothing else, and it has no checkout and
   no action. It runs on `pull_request_target` for a pull request into `dev`, `stage` or
   `main` whose head is in this repository and which Dependabot did not open, and on
-  `issue_comment` for a comment on a pull request, which GitHub runs only from the default
-  branch, so that trigger is live from `main`. It spends the grants on one thing: a PATCH
+  `issue_comment` for a comment on a pull request. GitHub runs both triggers only from the
+  default branch's copy of the file, so the job is live from `main`. It spends the grants on one thing: a PATCH
   or DELETE of a pull request comment whose text ends in the exact hosted client footer,
   the DELETE only when nothing but whitespace precedes it. The script reads the pull
   request through the API and stops unless it is open, from this repository, into one of
   those three branches and not Dependabot's. It re-reads each comment before writing and
   skips one that changed or is already gone. Event values reach it only through `env:`.
   `# zizmor: ignore[dangerous-triggers]` sits beside `pull_request_target` because zizmor
-  flags the trigger whatever the job does; the target branch supplies the only code that
+  flags the trigger whatever the job does; the default branch supplies the only code that
   runs with the token and no pull request content is executed. `pull_request_review_comment`
   is left out because it would run the pull request's own workflow code. `issues: write`
   stays until a live run shows which grant each write needs and that

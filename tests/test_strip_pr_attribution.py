@@ -26,10 +26,12 @@ HEADER = (
 CONTENT = "## Changes\n\nPreserve this text, including blank lines.\n\n---\n\nMore text."
 
 
-def test_target_workflow_has_one_inline_step_and_only_pr_write():
-    assert re.search(
-        r"^  pull_request_target:  # zizmor: ignore\[dangerous-triggers\]$", WORKFLOW, re.M
-    )
+def test_workflow_has_one_inline_step_and_only_pr_write():
+    # pull_request_target would run only the default branch's copy of this file.
+    assert re.findall(r"^  ([a-z_]+):", WORKFLOW.split("permissions:", 1)[0], re.M) == [
+        "pull_request"
+    ]
+    assert "zizmor: ignore" not in WORKFLOW
     assert re.findall(r"^    branches: (.*)$", WORKFLOW, re.M) == ["[dev, stage, main]"]
     assert re.findall(r"^    types: (.*)$", WORKFLOW, re.M) == [
         "[opened, edited, reopened, synchronize]"

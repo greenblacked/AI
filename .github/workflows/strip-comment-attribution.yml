@@ -1,7 +1,7 @@
 ---
 name: Strip comment attribution
 on:
-  # The target branch supplies the only code run with the write token. This job
+  # The default branch supplies the only code run with the write token. This job
   # has no checkout or action and sends comment text only as JSON to the comment APIs.
   pull_request_target:  # zizmor: ignore[dangerous-triggers]
     types: [opened, reopened, synchronize, edited]
