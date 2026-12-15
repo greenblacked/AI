@@ -19,20 +19,54 @@ the same Worker on a push to `stage`. None of `dependabot-auto-merge.yml`, `ci-t
 `strip-pr-attribution.yml` cleans exact client attribution blocks on same-repository PRs
 to `dev`, `stage` or `main`. It is not a required check.
 
+`strip-comment-attribution.yml` removes the exact client attribution footer from comments
+on same-repository PRs to `dev`, `stage` or `main`. It is not a required check.
+
 ## `.github/workflows/strip-pr-attribution.yml`
 
 | Job | Purpose |
 | --- | --- |
 | `strip` | Compare the live PR body and remove the exact terminal footer or paired hosted header without checkout. |
 
-The target branch supplies the inline cleanup step. It grants only `pull-requests: write`
-and executes no PR code. The terminal footer may be bare or italicized with its
+It runs on `pull_request`, so the inline cleanup step comes from the PR's merge commit and
+is live on every branch that carries this file; `pull_request_target` would run only the
+default branch's copy. It grants only `pull-requests: write` and checks out nothing. A
+same-repository branch can change the step, as it can add any workflow of its own; a fork
+or Dependabot PR gets a read-only token, and the job condition or the script's own checks
+skip both. It does not run while the PR has a merge conflict. The terminal footer may be bare or italicized with its
 separator. The header must start the body and pair the author's login comment with the
 project-thread line. Standalone links, ambiguous footer examples and any body with an HTML comment before the footer (after the hosted header is removed) remain for review.
 CI requires a successful metadata read before checking attribution. It retries against
 fresh PR text after an attribution finding, and checks commit and branch attribution
 before retrying.
 The PR API has no documented atomic body update, so avoid simultaneous manual edits.
+
+## `.github/workflows/strip-comment-attribution.yml`
+
+| Job | Purpose |
+| --- | --- |
+| `strip` | Read the PR and its comments, then remove the exact terminal footer from issue comments and inline review comments, without checkout. |
+
+A `pull_request_target` run sweeps every issue comment and inline review comment on that
+PR when it is opened, reopened, edited or pushed to. An `issue_comment` run handles a
+comment created or edited later. GitHub runs both triggers only from the default branch's
+copy of this file, so the workflow is live after promotion to `main`.
+`pull_request_review_comment` is deliberately absent: it would run the PR's own
+workflow code with a write token. The default branch supplies the inline step. It grants
+only `pull-requests: write` and `issues: write` and executes no PR code. The footer may be
+bare or italicized after a `---` separator, and only at the very end of a comment, outside
+an open code fence, and only when no HTML comment, open or closed, precedes it, since a closed
+one can hide a fence marker from a reader but not from the scan. A comment left empty is deleted; any other is edited.
+A comment is re-read before the write and skipped when it changed, and an edit is read
+back and fails the job if the footer remains. A fork PR, a closed PR, another base and a
+Dependabot PR are ignored, as is any comment without the exact footer. The comment APIs
+have no documented atomic update, so avoid simultaneous manual edits.
+A comment that returns 404 on its re-read, edit or delete is treated as already gone; a
+404 on the PR read or on a listing, and every other failure, fails the job. A comment event starts a run only
+when the comment text contains the word `Generated` followed by a space (GitHub's `contains` ignores case), so a
+comment that cannot carry the footer costs no run; the PR sweep reads everything. Stacked
+footers are removed together. `issues: write` is kept until a live run confirms which grant each
+write needs; that run must be quoted when the workflow merges.
 
 ## Execution flow
 
