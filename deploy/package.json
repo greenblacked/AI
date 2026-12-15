@@ -3,7 +3,7 @@
   "private": true,
   "description": "Pinned Wrangler for the catalogue deploy. Not a published package.",
   "dependencies": {
-    "wrangler": "4.149.0"
+    "wrangler": "4.173.1"
   },
   "overrides": {
     "undici": "7.30.1"
