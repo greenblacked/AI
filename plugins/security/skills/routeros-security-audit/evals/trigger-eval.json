@@ -1,0 +1,92 @@
+[
+  {
+    "query": "audit this mikrotik .rsc export for anything insecure before we put the router on the internet",
+    "should_trigger": true
+  },
+  {
+    "query": "is my hex config secure, what is actually exposed to the wan side",
+    "should_trigger": true
+  },
+  {
+    "query": "go through my routeros config against mikrotik's securing your router guide and rank what is wrong",
+    "should_trigger": true
+  },
+  {
+    "query": "does this export leave telnet, ftp or the plain api open to every address on the router",
+    "should_trigger": true
+  },
+  {
+    "query": "check whether the input chain on this ccr really drops wan traffic or only looks like it does",
+    "should_trigger": true
+  },
+  {
+    "query": "read-only security review of a client's mikrotik, i can ssh in but i am not allowed to change anything",
+    "should_trigger": true
+  },
+  {
+    "query": "our edge router runs an old routeros 6 build, do the known exploited vulnerabilities apply and what should i check",
+    "should_trigger": true
+  },
+  {
+    "query": "which mikrotik services should be disabled or restricted by address, here is my ip service print output",
+    "should_trigger": true
+  },
+  {
+    "query": "ipv6 is on for my routerboard and there are no ipv6 firewall rules, is the router reachable from the internet",
+    "should_trigger": true
+  },
+  {
+    "query": "write up the findings for this mikrotik config with a severity, the fix command and the risk of each",
+    "should_trigger": true
+  },
+  {
+    "query": "add a drop rule to the input chain on the mikrotik without locking myself out",
+    "should_trigger": false,
+    "expected": "routeros-config"
+  },
+  {
+    "query": "upgrade routeros and the routerboard firmware on our crs switches, what order do the steps go in",
+    "should_trigger": false,
+    "expected": "routeros-config"
+  },
+  {
+    "query": "the router has a scheduler fetching a script every minute and a user nobody recognises, has it been hacked",
+    "should_trigger": false,
+    "expected": "routeros-compromise-check"
+  },
+  {
+    "query": "review the wireguard peers and ipsec proposals on our mikrotik site to site vpn",
+    "should_trigger": false,
+    "expected": "routeros-vpn-review"
+  },
+  {
+    "query": "harden the ubuntu bastion hosts, sshd, auditd and sysctl",
+    "should_trigger": false,
+    "expected": "host-hardening"
+  },
+  {
+    "query": "my nftables input rule is not matching on this linux box, trace where the packet goes",
+    "should_trigger": false,
+    "expected": "firewall-rule-tracing"
+  },
+  {
+    "query": "review this terraform plan that changes the routeros provider resources for our branch routers",
+    "should_trigger": false,
+    "expected": "iac-review"
+  },
+  {
+    "query": "the monitoring account password on our routers was pasted in chat, rotate it without an outage",
+    "should_trigger": false,
+    "expected": "secret-rotation"
+  },
+  {
+    "query": "unpack this mikrotik npk firmware image and tell me what the device runs and how it verifies updates",
+    "should_trigger": false,
+    "expected": "firmware-analysis"
+  },
+  {
+    "query": "reconstruct what the attacker did across our cloud accounts from the audit logs, earliest action first",
+    "should_trigger": false,
+    "expected": "intrusion-timeline"
+  }
+]

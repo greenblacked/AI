@@ -102,7 +102,7 @@ them. Close the task with verified results, blockers and evidence-backed next pr
 | `docs/review-lessons.md` | Defect classes review on this repository has actually caught, each with how it shows up, the check that catches it and the PR that found it first; `implementer` and `reviewer` read it before writing or judging anything |
 | `template/SKILL.md` | Starting point for a new skill |
 | `.claude-plugin/marketplace.json` | Lists the thirty plugins; each discovers its own skills |
-| `.github/workflows/` | `ci.yml`, `security.yml`, `scheduled.yml`, `evals.yml`, `dependabot-auto-merge.yml`, `cut-release.yml`, `prune-branches.yml`, `back-merge.yml`, `release.yml`, `deploy.yml`, `ci-triage.yml`, `strip-comment-attribution.yml` |
+| `.github/workflows/` | `ci.yml`, `security.yml`, `scheduled.yml`, `evals.yml`, `dependabot-auto-merge.yml`, `cut-release.yml`, `prune-branches.yml`, `back-merge.yml`, `release.yml`, `deploy.yml`, `ci-triage.yml`, `strip-pr-attribution.yml`, `strip-comment-attribution.yml` |
 | `listing-budget.json` | Per-plugin ceilings for the skill listing and a per-skill description ratchet; `scripts/check_listing_budget.py` enforces both |
 | `providers.json` | Which AI tools read `AGENTS.md` and load skills, with sources and a checked date; `scripts/providers_table.py` renders it into the README |
 | `scripts/` | Packaging (`package_skills.py`, `verify_archives.py`), install, the eval harness, the portable export, cutting a release (`release.py`), and the eight catalogue checks |
@@ -278,7 +278,7 @@ blocking finding or a failing `ci` or `security` gate.
   the comment is what lets Dependabot bump it. A major-version comment goes stale
   silently the moment upstream moves the floating tag, and zizmor fails the build for it.
 - Checkouts set `persist-credentials: false`. Nothing here pushes from CI. There are
-  six bounded exceptions. `dependabot-auto-merge.yml`'s single job is the first: it can
+  seven bounded exceptions. `dependabot-auto-merge.yml`'s single job is the first: it can
   enable auto-merge on a Dependabot pull request that is a patch or minor update and whose
   head branch is in this repository, which stays bounded because GitHub only completes
   that merge once the `ci` and `security` checks the branch ruleset requires have both
@@ -348,7 +348,21 @@ blocking finding or a failing `ci` or `security` gate.
   one `chore/back-merge-*` branch at the pushed commit with `POST git/refs`, never
   moving, forcing, reusing or deleting a ref, and opens the pull request that merges it
   back down. It never merges or resolves a conflict.
-  `strip-comment-attribution.yml`'s single job, `strip`, is the sixth: it grants itself
+  `strip-pr-attribution.yml`'s single job, `strip`, is the sixth: it grants itself
+  `pull-requests: write` and nothing else, and it has no checkout and no action. It runs
+  on `pull_request_target` for a pull request into `dev`, `stage` or `main` whose head is
+  in this repository and which Dependabot did not open. It spends the grant on one thing:
+  a PATCH of that pull request's body that removes the exact hosted client footer at its
+  end, or the author-matched hosted header at its start, and nothing else. The script reads
+  the pull request through the API and stops unless it is open, from this repository, into
+  one of those three branches and not Dependabot's; it re-reads the pull request before
+  writing, starts again from the fresh text when anything changed and fails after three
+  tries without writing, and reads the body back afterwards.
+  Event values reach it only through `env:`, and the body only as JSON on stdin.
+  `# zizmor: ignore[dangerous-triggers]` sits beside `pull_request_target` because zizmor
+  flags the trigger whatever the job does; the target branch supplies the only code that
+  runs with the token and no pull request content is executed.
+  `strip-comment-attribution.yml`'s single job, `strip`, is the seventh: it grants itself
   `pull-requests: write` and `issues: write` and nothing else, and it has no checkout and
   no action. It runs on `pull_request_target` for a pull request into `dev`, `stage` or
   `main` whose head is in this repository and which Dependabot did not open, and on

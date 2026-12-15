@@ -1023,6 +1023,16 @@ def test_start_builds_without_the_usage_guide_and_renders_it_when_present(mini_r
     (mini_repo / "docs" / "using.md").write_text("  \n", encoding="utf-8")
     page = (_build(mini_repo, tmp_path) / "start" / "index.html").read_text(encoding="utf-8")
     assert "Using the skills" not in page
+    # The getting-started guide renders before the usage guide when both exist.
+    (mini_repo / "docs" / "using.md").write_text("# Using the skills\n\nBody.\n", encoding="utf-8")
+    (mini_repo / "docs" / "getting-started.md").write_text(
+        "# Getting started with AI skills and agents\n\n## Start small\n\nOne plugin.\n",
+        encoding="utf-8",
+    )
+    page = (_build(mini_repo, tmp_path) / "start" / "index.html").read_text(encoding="utf-8")
+    assert "Getting started with AI skills and agents" in page
+    assert page.index("Getting started with AI skills and agents") < page.index("Using the skills")
+    assert page.index("Install in other tools") < page.index("Getting started with AI skills")
 
 
 def test_workflows_lists_commands_and_subagents_by_plugin(mini_repo, tmp_path):
