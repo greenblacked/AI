@@ -1,9 +1,14 @@
 ---
 name: Strip PR attribution
 on:
-  # The target branch supplies the only code run with the write token. This job
-  # has no checkout or action and sends PR body text only as JSON to the PR API.
-  pull_request_target:  # zizmor: ignore[dangerous-triggers]
+  # GitHub runs a pull_request_target workflow from the default branch, so that
+  # trigger would stay dormant until this file reached main. pull_request runs the
+  # copy in the pull request's merge commit, so the cleanup is live on every branch
+  # that carries it. A same-repository branch can therefore change this step, as it
+  # can add any workflow of its own; fork and Dependabot runs get a read-only token,
+  # and the job condition or the script's own checks skip both. This job has no
+  # checkout or action and sends PR body text only as JSON to the PR API.
+  pull_request:
     types: [opened, edited, reopened, synchronize]
     branches: [dev, stage, main]
 permissions: {}
