@@ -13,15 +13,19 @@ One policy: merge request pipelines, plus the default branch and tags.
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
       when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
 ```
 
 The second rule stops the branch pipeline when a merge request is open for that branch,
-which removes the duplicate. A branch with no merge request yet creates no pipeline under
-this policy; add a final `- if: $CI_COMMIT_BRANCH` rule if feature branches need one.
+which removes the duplicate. It exempts the default branch with the last condition: the
+first match wins, so without it a default branch that is the source of an open merge
+request (a promotion from `main` into a release branch, say) would match the exclusion
+before the default-branch rule and lose its pipeline and deploy jobs. A branch with no
+merge request yet creates no pipeline under this policy; add a final
+`- if: $CI_COMMIT_BRANCH` rule if feature branches need one.
 
 Predefined variables differ by pipeline type. `$CI_COMMIT_BRANCH` is unset in a merge
 request pipeline, and `$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` is set only there. A rule on
