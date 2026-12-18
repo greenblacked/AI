@@ -29,7 +29,8 @@ CONTENT = "## Changes\n\nPreserve this text, including blank lines.\n\n---\n\nMo
 def test_workflow_has_one_inline_step_and_only_pr_write():
     # pull_request_target would run only the default branch's copy of this file.
     assert re.findall(r"^  ([a-z_]+):", WORKFLOW.split("permissions:", 1)[0], re.M) == [
-        "pull_request"
+        "pull_request",
+        "workflow_dispatch",
     ]
     assert "zizmor: ignore" not in WORKFLOW
     assert re.findall(r"^    branches: (.*)$", WORKFLOW, re.M) == ["[dev, stage, main]"]
@@ -43,6 +44,24 @@ def test_workflow_has_one_inline_step_and_only_pr_write():
     ]
     assert "github.event.pull_request.head.repo.full_name == github.repository" in WORKFLOW
     assert "github.actor != 'dependabot[bot]'" in WORKFLOW
+    # The event guard stays whole; only a dispatch may skip it, and the script re-checks.
+    guard = " ".join(re.search(r"^    if: >-\n((?:      .*\n)+)", WORKFLOW, re.M).group(1).split())
+    assert guard == (
+        "github.event_name == 'workflow_dispatch' || "
+        "(github.event.pull_request.head.repo.full_name == github.repository && "
+        "github.actor != 'dependabot[bot]')"
+    )
+    assert re.search(
+        r"^  workflow_dispatch:\n    inputs:\n      pr_number:\n(?:        .*\n)*"
+        r"        required: true\n        type: string\n",
+        WORKFLOW,
+        re.M,
+    )
+    assert (
+        "group: strip-pr-attribution-${{ github.event.pull_request.number || inputs.pr_number }}"
+        in WORKFLOW
+    )
+    assert "cancel-in-progress: false" in WORKFLOW
     assert not re.search(r"^\s*(?:- )?uses:", WORKFLOW, re.M)
     assert re.findall(r"^      - .*", WORKFLOW, re.M) == [f"      - name: {STEP}"]
     assert re.findall(
@@ -52,30 +71,30 @@ def test_workflow_has_one_inline_step_and_only_pr_write():
     ) == [
         ("GH_TOKEN", "${{ github.token }}"),
         ("GH_REPO", "${{ github.repository }}"),
-        ("PR_NUMBER", "${{ github.event.pull_request.number }}"),
+        ("PR_NUMBER", "${{ github.event.pull_request.number || inputs.pr_number }}"),
     ]
     assert "${{" not in _extract_run_block(WORKFLOW, STEP)
 
 
-def run_cleanup(monkeypatch, *snapshots):
+def run_cleanup(monkeypatch, *snapshots, number="7", path=PATH):
     calls = []
     snapshots = iter(snapshots)
 
     def run(args, *, input, text, capture_output, check):
         assert text and capture_output and check
         calls.append(args)
-        if args == ["gh", "api", PATH]:
+        if args == ["gh", "api", path]:
             return subprocess.CompletedProcess(
                 args,
                 0,
                 json.dumps(next(snapshots)),
             )
-        assert args == ["gh", "api", "-X", "PATCH", PATH, "--input", "-"]
+        assert args == ["gh", "api", "-X", "PATCH", path, "--input", "-"]
         assert set(json.loads(input)) == {"body"}
         calls.append(json.loads(input)["body"])
         return subprocess.CompletedProcess(args, 0, "")
 
-    monkeypatch.setenv("PR_NUMBER", "7")
+    monkeypatch.setenv("PR_NUMBER", number)
     monkeypatch.setenv("GH_REPO", "octo/demo")
     monkeypatch.setattr(subprocess, "run", run)
     code = _extract_run_block(WORKFLOW, STEP).split("<<'PY'\n", 1)[1].removesuffix("\nPY\n")
@@ -175,3 +194,31 @@ def test_concurrent_edit_is_preserved(monkeypatch):
     fresh = snapshot(CONTENT + "\n\nA new edit." + WRAPPED, updated_at="t2")
     expected = CONTENT + "\n\nA new edit."
     assert run_cleanup(monkeypatch, old, fresh, fresh, fresh, snapshot(expected))[-2] == expected
+
+
+@pytest.mark.parametrize(
+    "number", ["", "abc", "7; id", "-7", "7 ", "12345678", "0x7", "\uff17", "7\n", "1.5"]
+)
+def test_dispatch_number_must_be_one_to_seven_ascii_digits(monkeypatch, number):
+    # Refused before any API call, so no snapshot is ever read.
+    with pytest.raises(ValueError, match="Invalid PR number"):
+        run_cleanup(monkeypatch, number=number)
+
+
+def test_dispatch_reads_the_pr_it_is_given(monkeypatch):
+    path = "repos/octo/demo/pulls/1234567"
+    calls = run_cleanup(monkeypatch, snapshot(CONTENT), number="1234567", path=path)
+    assert calls == [["gh", "api", path]]
+
+
+def test_dispatch_refuses_a_fork_pr(monkeypatch):
+    fork = snapshot(CONTENT + WRAPPED, repository="fork/demo")
+    assert run_cleanup(monkeypatch, fork) == [["gh", "api", PATH]]
+
+
+def test_dispatch_uses_the_live_author_for_the_header(monkeypatch):
+    # No event actor exists on a dispatch; the header must match the PR's own author.
+    other = snapshot(HEADER + CONTENT, user="someone-else")
+    assert run_cleanup(monkeypatch, other) == [["gh", "api", PATH]]
+    mine = snapshot(HEADER + CONTENT)
+    assert run_cleanup(monkeypatch, mine, mine, snapshot(CONTENT))[-2] == CONTENT

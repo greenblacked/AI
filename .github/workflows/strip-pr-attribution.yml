@@ -11,15 +11,30 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
     branches: [dev, stage, main]
+  # On-demand run for one open pull request. The number reaches the job only through
+  # env: and is checked as digits before use. There is no pull_request payload, so the
+  # script makes the head-repository, base, state and author checks on the live PR.
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Number of an open same-repository pull request to clean
+        required: true
+        type: string
 permissions: {}
 concurrency:
-  group: strip-pr-attribution-${{ github.event.pull_request.number }}
+  # A dispatch and an event run for the same PR share a group, so they run in turn; the
+  # strip is idempotent, so the second finds nothing left to remove.
+  group: strip-pr-attribution-${{ github.event.pull_request.number || inputs.pr_number }}
   cancel-in-progress: false
 jobs:
   strip:
+    # Event runs are limited here to same-repository heads not opened by Dependabot. A
+    # dispatch has no head repository to read, so it passes this condition and the
+    # script applies the same limits to the PR it reads from the API.
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]'
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -29,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
         run: |
           set -Eeuo pipefail
           python3 - <<'PY'
@@ -87,7 +102,7 @@ jobs:
 
           def clean():
               number = os.environ['PR_NUMBER']
-              if not re.fullmatch(r'[0-9]+', number):
+              if not re.fullmatch(r'[0-9]{1,7}', number):
                   raise ValueError('Invalid PR number')
               repo = os.environ['GH_REPO']
               path = f'repos/{repo}/pulls/{number}'

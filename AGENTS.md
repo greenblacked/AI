@@ -365,7 +365,14 @@ blocking finding or a failing `ci` or `security` gate.
   request's merge commit. A same-repository branch can therefore change the step that
   holds the grant, which it could already do by adding a workflow of its own; a fork or
   Dependabot run gets a read-only token, and the job condition or the script's own checks
-  skip both. It does not run while the pull request has a merge conflict.
+  skip both. It does not run while the pull request has a merge conflict. It also takes a
+  `workflow_dispatch` run with one required input, `pr_number`, so the owner can clean one
+  open pull request on demand: the number reaches the job only through `env:` and must be
+  one to seven ASCII digits or the script stops before any API call. A dispatch has no
+  pull request payload, so the job condition passes it and the script reads the pull
+  request, its author included, from the API and applies the same checks as for an event
+  (open, head in this repository, base `dev`, `stage` or `main`, not Dependabot's) before
+  one body PATCH of the same kind. The grant and the concurrency group are the same.
   `strip-comment-attribution.yml`'s single job, `strip`, is the seventh: it grants itself
   `pull-requests: write` and `issues: write` and nothing else, and it has no checkout and
   no action. It runs on `pull_request_target` for a pull request into `dev`, `stage` or

@@ -33,7 +33,13 @@ is live on every branch that carries this file; `pull_request_target` would run 
 default branch's copy. It grants only `pull-requests: write` and checks out nothing. A
 same-repository branch can change the step, as it can add any workflow of its own; a fork
 or Dependabot PR gets a read-only token, and the job condition or the script's own checks
-skip both. It does not run while the PR has a merge conflict. The terminal footer may be bare or italicized with its
+skip both. It does not run while the PR has a merge conflict. A `workflow_dispatch` run
+takes one required input, `pr_number`, to clean a single open PR on demand. The number
+reaches the job only through `env:` and must be one to seven digits. A dispatch has no PR
+payload, so the job condition lets it through and the script reads the PR and its author
+from the API, then applies the same checks as for an event (open, same-repository head,
+base `dev`, `stage` or `main`, not Dependabot) and the same compare-then-PATCH logic. It
+shares the PR's concurrency group, so it queues behind an event run. The terminal footer may be bare or italicized with its
 separator. The header must start the body and pair the author's login comment with the
 project-thread line. Standalone links, ambiguous footer examples and any body with an HTML comment before the footer (after the hosted header is removed) remain for review.
 CI requires a successful metadata read before checking attribution. It retries against
