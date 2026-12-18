@@ -72,7 +72,16 @@ from skillcheck.rules import (  # noqa: E402
 BUNDLED_RE = BUNDLED_PATH_RE
 # How to fence a shipped script, by extension. Anything unlisted is fenced without a
 # language rather than guessed at.
-SCRIPT_LANGUAGES = {".sh": "bash", ".bash": "bash", ".py": "python", ".js": "javascript"}
+SCRIPT_LANGUAGES = {
+    ".sh": "bash",
+    ".bash": "bash",
+    ".py": "python",
+    ".js": "javascript",
+    ".cjs": "javascript",
+    ".mjs": "javascript",
+}
+# A skill's own LICENSE is not a runtime file; the root inventory leaves it out.
+SKILL_LICENSE_NAMES = ("LICENSE", "LICENSE.md", "LICENSE.txt")
 # How to fence a shipped asset, by extension. Unlike a script, an asset with no
 # recognised extension still gets a language rather than none: `text` says the block
 # was checked rather than guessed at, and every asset used to be fenced as `markdown`
@@ -510,6 +519,12 @@ def asset_language_of(relative: str) -> str:
     nothing more specific.
     """
     return ASSET_LANGUAGES.get(Path(relative).suffix, "text")
+
+
+def fence_for(text: str) -> str:
+    """A backtick fence longer than any run of backticks inside ``text``."""
+    longest = max((len(m.group(0)) for m in re.finditer(r"`{3,}", text)), default=2)
+    return "`" * (longest + 1)
 
 
 def drop_title(text: str) -> str:
@@ -1181,24 +1196,37 @@ def render_skill(directory: Path) -> tuple[str, str, str, list[str]]:
     sources = {"SKILL.md": strip_frontmatter(source)}
     unresolved: list[str] = []
     order = []
+    # Root-level runtime files (a schema, a validator the procedure tells the reader to
+    # run) belong to the skill as much as scripts/ does; leaving them out kept the
+    # command in the document and dropped what it runs. SKILL.md is the document itself
+    # and a LICENSE is reproduced as a notice, so neither is inventoried here.
+    inventory = [
+        path
+        for path in sorted(directory.iterdir())
+        if path.is_file()
+        and path.name != "SKILL.md"
+        and path.name not in SKILL_LICENSE_NAMES
+        and not path.name.startswith(".")
+    ]
     for sub in ("references", "assets", "scripts"):
-        for path in sorted((directory / sub).rglob("*")):
-            if not path.is_file():
-                continue
-            relative = path.relative_to(directory).as_posix()
-            if not path.resolve().is_relative_to(root):
-                unresolved.append(f"{relative}: symlink escapes skill root")
-                continue
-            try:
-                text = path.read_text(encoding="utf-8")
-                # Reference metadata is not content: left in, it is emitted as YAML and the
-                # H1 behind it is not seen as the first line, so the title is repeated.
-                sources[relative] = (
-                    strip_frontmatter(text) if relative.startswith("references/") else text
-                )
-                order.append(relative)
-            except UnicodeDecodeError:
-                continue
+        inventory += sorted((directory / sub).rglob("*"))
+    for path in inventory:
+        if not path.is_file():
+            continue
+        relative = path.relative_to(directory).as_posix()
+        if not path.resolve().is_relative_to(root):
+            unresolved.append(f"{relative}: symlink escapes skill root")
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+            # Reference metadata is not content: left in, it is emitted as YAML and the
+            # H1 behind it is not seen as the first line, so the title is repeated.
+            sources[relative] = (
+                strip_frontmatter(text) if relative.startswith("references/") else text
+            )
+            order.append(relative)
+        except UnicodeDecodeError:
+            continue
     # Preserve first-mention section ordering without reading destination-selected files.
     named = []
     for line, fenced in zip(
@@ -1715,13 +1743,13 @@ def render_skill(directory: Path) -> tuple[str, str, str, list[str]]:
             anchors, content = prose(relative, 3)
             sections.append(f"{anchors}\n### {prepared_titles[relative]}\n\n{content}")
         else:
-            language = (
-                asset_language_of(relative)
-                if relative.startswith("assets/")
-                else language_of(relative)
-            )
-            longest = max((len(m.group(0)) for m in re.finditer(r"`{3,}", text)), default=2)
-            fence = "`" * (longest + 1)
+            if relative.startswith("assets/"):
+                language = asset_language_of(relative)
+            elif relative.startswith("scripts/"):
+                language = language_of(relative)
+            else:
+                language = language_of(relative) or asset_language_of(relative)
+            fence = fence_for(text)
             sections.append(
                 f'<a name="{roots[relative]}"></a>\n### {titles[relative]}\n\n'
                 f"{fence}{language}\n{text.rstrip()}\n{fence}"
