@@ -80,7 +80,8 @@ SCRIPT_LANGUAGES = {
     ".cjs": "javascript",
     ".mjs": "javascript",
 }
-# A skill's own LICENSE is not a runtime file; the root inventory leaves it out.
+# A skill's own licence text, kept at its root. It is reproduced as a notice rather than
+# inventoried as a runtime file, so the inventory leaves these names out.
 SKILL_LICENSE_NAMES = ("LICENSE", "LICENSE.md", "LICENSE.txt")
 # How to fence a shipped asset, by extension. Unlike a script, an asset with no
 # recognised extension still gets a language rather than none: `text` says the block
@@ -525,6 +526,37 @@ def fence_for(text: str) -> str:
     """A backtick fence longer than any run of backticks inside ``text``."""
     longest = max((len(m.group(0)) for m in re.finditer(r"`{3,}", text)), default=2)
     return "`" * (longest + 1)
+
+
+def skill_license_notice(directory: Path, name: str, unresolved: list[str]) -> str:
+    """The skill's own licence, as a block to sit above the repository notice.
+
+    A vendored skill keeps its upstream copyright notice and permission text in a
+    `LICENSE` at its root. The repository NOTICE says that directory is not covered by
+    this repository's copyright, so an export carrying only the repository notice would
+    hand recipients the skill with the upstream notice stripped, which the upstream
+    licence makes a condition of every copy. The text is read from the file at export
+    time rather than written here, so the export stays true to whatever the skill ships.
+    """
+    root = directory.resolve()
+    for candidate in SKILL_LICENSE_NAMES:
+        path = directory / candidate
+        if not path.is_file():
+            continue
+        if not path.resolve().is_relative_to(root):
+            unresolved.append(f"{candidate}: symlink escapes skill root")
+            return ""
+        text = path.read_text(encoding="utf-8").strip()
+        if not text:
+            return ""
+        fence = fence_for(text)
+        return (
+            f"**Licence of the `{name}` skill.** This skill carries its own copyright "
+            f"notice and permission text, reproduced in full from `{candidate}` as that "
+            "licence requires. It is not covered by the repository notice below.\n\n"
+            f"{fence}text\n{text}\n{fence}"
+        )
+    return ""
 
 
 def drop_title(text: str) -> str:
@@ -1756,6 +1788,9 @@ def render_skill(directory: Path) -> tuple[str, str, str, list[str]]:
             )
     if sections:
         parts += ["", "## Reference material", "", *(section + "\n" for section in sections)]
+    licence = skill_license_notice(directory, name, unresolved)
+    if licence:
+        parts += ["", licence]
     parts += ["", NOTICE]
     return name, description, "\n".join(parts).rstrip() + "\n", unresolved
 
