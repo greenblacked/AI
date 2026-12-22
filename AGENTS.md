@@ -76,6 +76,7 @@ them. Close the task with verified results, blockers and evidence-backed next pr
 | `plugins/product/skills/` | Evidence-led product management and go-to-market: discovery, pricing, metrics, churn, deals and support load |
 | `plugins/platform/skills/` | Cloud and platform engineering: Kubernetes, Terraform estates, cloud networks, identity, databases, the edge and commitments |
 | `plugins/iac/skills/` | Infrastructure as code: shared module contracts, module regression tests and reviewed-plan delivery |
+| `plugins/toolchain/skills/` | The DevOps toolchain, tool by tool: GitLab CI, Jenkins, Spinnaker, Artifactory, SonarQube, Chef and Helm |
 | `plugins/devtools/skills/` | Developer tooling and build systems: git recovery, monorepos, build caching, dependencies and benchmarks |
 | `plugins/smallbiz/skills/` | Freelancing and small-business operations: pricing, scope, invoicing, contracts, bookkeeping and tax preparation |
 | `plugins/backend/skills/` | Backend and distributed-systems correctness: webhooks, races, retry budgets, overload, locks, sagas, events and jobs |
@@ -100,8 +101,8 @@ them. Close the task with verified results, blockers and evidence-backed next pr
 | `docs/` | How to write skills, subagents, commands, `AGENTS.md`, what the project layout loads, and what CI checks |
 | `docs/review-lessons.md` | Defect classes review on this repository has actually caught, each with how it shows up, the check that catches it and the PR that found it first; `implementer` and `reviewer` read it before writing or judging anything |
 | `template/SKILL.md` | Starting point for a new skill |
-| `.claude-plugin/marketplace.json` | Lists the twenty-nine plugins; each discovers its own skills |
-| `.github/workflows/` | `ci.yml`, `security.yml`, `scheduled.yml`, `evals.yml`, `dependabot-auto-merge.yml`, `cut-release.yml`, `release.yml`, `deploy.yml`, `ci-triage.yml` |
+| `.claude-plugin/marketplace.json` | Lists the thirty plugins; each discovers its own skills |
+| `.github/workflows/` | `ci.yml`, `security.yml`, `scheduled.yml`, `evals.yml`, `dependabot-auto-merge.yml`, `cut-release.yml`, `prune-branches.yml`, `back-merge.yml`, `release.yml`, `deploy.yml`, `ci-triage.yml`, `strip-pr-attribution.yml`, `strip-comment-attribution.yml` |
 | `listing-budget.json` | Per-plugin ceilings for the skill listing and a per-skill description ratchet; `scripts/check_listing_budget.py` enforces both |
 | `providers.json` | Which AI tools read `AGENTS.md` and load skills, with sources and a checked date; `scripts/providers_table.py` renders it into the README |
 | `scripts/` | Packaging (`package_skills.py`, `verify_archives.py`), install, the eval harness, the portable export, cutting a release (`release.py`), and the eight catalogue checks |
@@ -277,7 +278,7 @@ blocking finding or a failing `ci` or `security` gate.
   the comment is what lets Dependabot bump it. A major-version comment goes stale
   silently the moment upstream moves the floating tag, and zizmor fails the build for it.
 - Checkouts set `persist-credentials: false`. Nothing here pushes from CI. There are
-  four bounded exceptions. `dependabot-auto-merge.yml`'s single job is the first: it can
+  seven bounded exceptions. `dependabot-auto-merge.yml`'s single job is the first: it can
   enable auto-merge on a Dependabot pull request that is a patch or minor update and whose
   head branch is in this repository, which stays bounded because GitHub only completes
   that merge once the `ci` and `security` checks the branch ruleset requires have both
@@ -328,6 +329,67 @@ blocking finding or a failing `ci` or `security` gate.
   a tag already on `origin`, a version not greater than every existing tag, or a `HEAD`
   that is not `origin/main`. `release.yml` accepts that dispatch only on a `vX.Y.Z` tag
   ref, so a dispatch on a branch publishes nothing.
+  `prune-branches.yml`'s single job, `prune`, is the fifth: it runs only on `workflow_dispatch` on
+  `main`, where its first step fails on any other ref before the token is used, and it grants
+  itself `contents: write` and `pull-requests: read`. It spends the first only on deleting the
+  refs listed in `.github/prune-branches.tsv` with `git push` ref deletions, each under
+  `--force-with-lease` against the SHA recorded there, which GitHub checks atomically; it
+  pushes only ref deletions and never a commit, and the second grant is spent only on
+  skipping the head or base of an open pull request. It skips `main`, `dev` and `stage` by name, the
+  default branch, a branch the API reports as protected and the head or base of an open pull
+  request, and a ruleset refusal fails that row without deleting anything. It validates every row before any API call,
+  fails closed when it cannot list open pull requests, and defaults to a dry run; its
+  checkout fetches that one file with `persist-credentials: false`, and the token reaches
+  `git` only through the environment, masked, never in an argument.
+  `back-merge.yml`'s single job runs only on a push to `stage` or `main`, and its script
+  acts only when the pushed commit is the `merge_commit_sha` of a merged
+  `release/promote-*` pull request from this repository into that branch. Its
+  `GITHUB_TOKEN` is `contents: read`; a GitHub App token, never `GITHUB_TOKEN`, creates
+  one `chore/back-merge-*` branch at the pushed commit with `POST git/refs`, never
+  moving, forcing, reusing or deleting a ref, and opens the pull request that merges it
+  back down. It never merges or resolves a conflict.
+  `strip-pr-attribution.yml`'s single job, `strip`, is the sixth: it grants itself
+  `pull-requests: write` and nothing else, and it has no checkout and no action. It runs
+  on `pull_request` for a pull request into `dev`, `stage` or `main` whose head is
+  in this repository and which Dependabot did not open. It spends the grant on one thing:
+  a PATCH of that pull request's body that removes the exact hosted client footer at its
+  end, or the author-matched hosted header at its start, and nothing else. The script reads
+  the pull request through the API and stops unless it is open, from this repository, into
+  one of those three branches and not Dependabot's; it re-reads the pull request before
+  writing, starts again from the fresh text when anything changed and fails after three
+  tries without writing, and reads the body back afterwards.
+  Event values reach it only through `env:`, and the body only as JSON on stdin.
+  It uses `pull_request`, not `pull_request_target`: GitHub takes a `pull_request_target`
+  workflow from the default branch, which would leave the cleanup dormant on `dev` and
+  `stage` until this file reached `main`, while `pull_request` runs the copy in the pull
+  request's merge commit. A same-repository branch can therefore change the step that
+  holds the grant, which it could already do by adding a workflow of its own; a fork or
+  Dependabot run gets a read-only token, and the job condition or the script's own checks
+  skip both. It does not run while the pull request has a merge conflict. It also takes a
+  `workflow_dispatch` run with one required input, `pr_number`, so the owner can clean one
+  open pull request on demand: the number reaches the job only through `env:` and must be
+  one to seven ASCII digits or the script stops before any API call. A dispatch has no
+  pull request payload, so the job condition passes it and the script reads the pull
+  request, its author included, from the API and applies the same checks as for an event
+  (open, head in this repository, base `dev`, `stage` or `main`, not Dependabot's) before
+  one body PATCH of the same kind. The grant and the concurrency group are the same.
+  `strip-comment-attribution.yml`'s single job, `strip`, is the seventh: it grants itself
+  `pull-requests: write` and `issues: write` and nothing else, and it has no checkout and
+  no action. It runs on `pull_request_target` for a pull request into `dev`, `stage` or
+  `main` whose head is in this repository and which Dependabot did not open, and on
+  `issue_comment` for a comment on a pull request. GitHub runs both triggers only from the
+  default branch's copy of the file, so the job is live from `main`. It spends the grants on one thing: a PATCH
+  or DELETE of a pull request comment whose text ends in the exact hosted client footer,
+  the DELETE only when nothing but whitespace precedes it. The script reads the pull
+  request through the API and stops unless it is open, from this repository, into one of
+  those three branches and not Dependabot's. It re-reads each comment before writing and
+  skips one that changed or is already gone. Event values reach it only through `env:`.
+  `# zizmor: ignore[dangerous-triggers]` sits beside `pull_request_target` because zizmor
+  flags the trigger whatever the job does; the default branch supplies the only code that
+  runs with the token and no pull request content is executed. `pull_request_review_comment`
+  is left out because it would run the pull request's own workflow code. `issues: write`
+  stays until a live run shows which grant each write needs and that
+  `pull-requests: write` alone would suffice.
 - `evals.yml` uses `pull_request_target` for same-repository changed-target scoring so
   the workflow and executable harness come from the immutable base SHA rather than the
   candidate checkout. The head SHA is checked out separately under `candidate/` and is
