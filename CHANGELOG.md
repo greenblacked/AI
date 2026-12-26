@@ -14,6 +14,8 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Added
 
+- `unslop-ui` skill in the design plugin: review an app screen or component for eight tells that make an interface look generated, such as colour left borders, restated help text, nested modals and mismatched skeletons, and return the smallest fix for each.
+
 - `design-critique` skill in the design plugin: run a facilitated group critique of a design draft, with the question and the decision it feeds stated before anything is shown, the stage and out-of-scope feedback named, the designer presenting without defending, turns taken with seniors last, feedback phrased as observation, effect on the user goal and a question, critique kept apart from approval, and a written record of decisions and owners. A remote and asynchronous variant is in its reference file.
 
 - `first-run-experience` skill in the design plugin: design the in-product flow from first sign-in to first value, starting from one named aha action and its time budget, cutting setup to what blocks that action, making the first screen a task, choosing between a checklist, a tour and sample data, and planning first-use empty states, permissions asked in context, resumable steps and the path for an invited teammate. Onboarding emails, new-hire onboarding and activation analysis route to their own skills.
