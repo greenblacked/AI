@@ -1,0 +1,22 @@
+[
+  {"query": "design the UI for our coding agent", "should_trigger": true},
+  {"query": "how should tool calls be shown in the chat window", "should_trigger": true},
+  {"query": "where should the approve and deny buttons go when the agent wants to run a command", "should_trigger": true},
+  {"query": "what should the screen show when the model fails halfway through a task", "should_trigger": true},
+  {"query": "add a stop button to our streaming assistant", "should_trigger": true},
+  {"query": "how do we show the user what the agent did after they approved it", "should_trigger": true},
+  {"query": "should we label AI generated text in the editor and how", "should_trigger": true},
+  {"query": "show token usage and cost per conversation to users", "should_trigger": true},
+  {"query": "design thumbs up and down feedback for AI answers", "should_trigger": true},
+  {"query": "how to display progress for a long running agent task", "should_trigger": true},
+  {"query": "choose between a single agent and a multi-agent loop for our support bot", "should_trigger": false, "expected": "agent-architecture-choice"},
+  {"query": "design an MCP server for our internal ticket system", "should_trigger": false, "expected": "mcp-server-design"},
+  {"query": "cut the time to first token for our chat feature", "should_trigger": false, "expected": "llm-latency-budget"},
+  {"query": "shape tool results so they fit the model context", "should_trigger": false, "expected": "tool-result-shaping"},
+  {"query": "rewrite the error message and button labels in the assistant", "should_trigger": false, "expected": "content-design"},
+  {"query": "audit our chat page against WCAG 2.2", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "review this settings screen for usability problems", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "design onboarding for new users of the app", "should_trigger": false, "expected": "first-run-experience"},
+  {"query": "build an animated motion showcase page for our brand", "should_trigger": false, "expected": "motion-showcase"},
+  {"query": "design the signup form fields and validation", "should_trigger": false, "expected": "form-design"}
+]

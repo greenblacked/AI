@@ -56,6 +56,8 @@ Read `references/playwright-snapshots.md` for the settings, the config for the m
 the pixel-diff options. If there is no baseline yet, say so: the first run only produces
 one, and a baseline nobody has reviewed is not evidence that the page is right.
 
+Before reading any result, check that every capture is usable: the file exists and is not empty, its pixel size matches the viewport and device scale requested, it is not a single flat colour, and it shows the intended page rather than a login wall, consent banner or error page. A capture that fails is recaptured or listed under "Not reviewed", and nothing is judged from it.
+
 ### 2. Capture the matrix
 
 Capture each page or state at widths 360, 768 and 1280, in light and dark, with reduced
@@ -139,6 +141,10 @@ Not reviewed
 
 State a severity and the smallest fix for each verified finding. An unverified finding
 carries the check that would confirm it and does not get a severity until it is.
+
+### 7. Re-review against earlier findings
+
+When a previous report exists, rerun the same matrix and give every earlier finding a status (fixed, not fixed, regressed or no longer applicable) backed by the new measurement and cell, before listing new findings. Rerun the same checks with the same thresholds, so a change in result comes from the page and not from the method. Report new findings separately and mark any that a fix introduced.
 
 ## Anti-patterns
 

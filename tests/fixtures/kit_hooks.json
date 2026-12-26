@@ -1443,5 +1443,15 @@
   {"hook": "glci", "name": "readme-under-ci-dir-allowed", "payload": {"tool_input": {"file_path": ".gitlab/ci/README.md", "content": "only: is deprecated\n"}}, "exit": 0},
   {"hook": "glci", "name": "yaml-under-ci-dir-blocked", "payload": {"tool_input": {"file_path": ".gitlab/ci/build.yml", "content": "build:\n  only: [main]\n"}}, "exit": 2},
   {"hook": "glci", "name": "empty-new-text-with-only-in-path", "payload": {"tool_input": {"file_path": "only:/.gitlab-ci.yml", "new_string": ""}}, "exit": 0},
-  {"hook": "glci", "name": "newline-in-path-allowed", "payload": {"tool_input": {"file_path": "x/.gitlab-ci.yml\nonly:", "content": "a: 1\n"}}, "exit": 0}
+  {"hook": "glci", "name": "newline-in-path-allowed", "payload": {"tool_input": {"file_path": "x/.gitlab-ci.yml\nonly:", "content": "a: 1\n"}}, "exit": 0},
+  {"hook": "tall", "name": "invalid-json", "raw": "not json", "exit": 0},
+  {"hook": "tall", "name": "no-tool-input", "payload": {}, "exit": 0},
+  {"hook": "tall", "name": "path-number", "payload": {"tool_input": {"file_path": 5}}, "exit": 0},
+  {"hook": "tall", "name": "shorthand-all", "payload": {"tool_input": {"file_path": "tall/bad.css"}}, "exit": 2},
+  {"hook": "tall", "name": "property-all-scss", "payload": {"tool_input": {"file_path": "tall/bad-property.scss"}}, "exit": 2},
+  {"hook": "tall", "name": "all-second-in-list", "payload": {"tool_input": {"file_path": "tall/bad-list.css"}}, "exit": 2},
+  {"hook": "tall", "name": "named-properties", "payload": {"tool_input": {"file_path": "tall/ok.css"}}, "exit": 0},
+  {"hook": "tall", "name": "not-a-stylesheet", "payload": {"tool_input": {"file_path": "tall/notes.txt"}}, "exit": 0},
+  {"hook": "tall", "name": "missing-file", "payload": {"tool_input": {"file_path": "tall/none.css"}}, "exit": 0},
+  {"hook": "tall", "name": "line-with-token-is-not-echoed", "payload": {"tool_input": {"file_path": "tall/token.css"}}, "no_echo": "FAKE-TOKEN-0000", "exit": 2}
 ]

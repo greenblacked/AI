@@ -1,0 +1,22 @@
+[
+  {"query": "make a poster for our jazz night as a png", "should_trigger": true},
+  {"query": "design a print-ready flyer for the school fair as a pdf", "should_trigger": true},
+  {"query": "create a piece of abstract art as a single image, something calm and geometric", "should_trigger": true},
+  {"query": "i need an a3 poster for our conference with the speaker names", "should_trigger": true},
+  {"query": "turn this concept into one strong static visual i can print", "should_trigger": true},
+  {"query": "make a gig poster with a single bold idea and minimal text", "should_trigger": true},
+  {"query": "design a cover image for our report, one dominant shape and a title", "should_trigger": true},
+  {"query": "create a festival poster, write the visual idea first and then render it", "should_trigger": true},
+  {"query": "make a minimalist art print for my living room as a png", "should_trigger": true},
+  {"query": "poster for the charity run, margins and bleed set up for a printer", "should_trigger": true},
+  {"query": "we need a look and feel for our brand before anything is built", "should_trigger": false, "expected": "moodboard"},
+  {"query": "build a distinctive landing page for our launch", "should_trigger": false, "expected": "distinctive-page-design"},
+  {"query": "the type scale and hierarchy on this app screen feel off", "should_trigger": false, "expected": "visual-design"},
+  {"query": "set up design tokens and a button component", "should_trigger": false, "expected": "design-system"},
+  {"query": "design a logo and a set of icons for our app", "should_trigger": false},
+  {"query": "critique this finished dashboard for usability", "should_trigger": false, "expected": "design-critique"},
+  {"query": "audit this page for WCAG 2.2 AA", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "make this layout responsive for phones", "should_trigger": false, "expected": "responsive-design"},
+  {"query": "add a scroll animation to the hero", "should_trigger": false, "expected": "motion-showcase"},
+  {"query": "write the copy for the checkout error messages", "should_trigger": false, "expected": "content-design"}
+]

@@ -35,6 +35,8 @@ git grep -hoIE '#[0-9a-fA-F]{3,8}\b' -- '*.css' '*.scss' '*.tsx' ':!node_modules
 
 Put the tokens in one file that a person edits and generate everything else from it: the CSS custom properties, the platform constants, the documentation. A generated file is never edited by hand. If the toolchain already reads a format, use it. The shape of a portable token file, and the mapping to CSS custom properties, are in `references/token-format.md`.
 
+Keep a short `DESIGN.md` beside the token file so that people and coding agents get the values and the reasons together: tokens in a structured block, rationale in prose. The layout, the lint-and-diff habit and what to leave out are in `references/design-md.md`.
+
 ### 3. Name tokens by role, in layers
 
 Primitives hold raw values (a palette, a size ramp) and are referenced only by role tokens. Role tokens carry intent and are what components use: `--ink` for body text, not `--black`; `--surface`, `--surface-raised`, `--line`, `--accent`, `--on-accent`, `--danger`. A component never names a primitive. The test is whether a theme can re-point the token without touching a component.
@@ -69,6 +71,10 @@ A translucent glass material is a floating-layer tool, not a content style. Appl
 - Build it from tokens (a fill role, a blur amount, an edge role) so every theme defines it, and give it an opaque fallback for when blur is unavailable or the user asks to reduce transparency.
 - Measure contrast for text and icons on the glass against the worst content that can scroll behind it, light and dark, not against the average.
 
+### 6a. Reuse before building
+
+Before writing a new component, look for one that exists in the project or in the component library it already uses, and prefer it. Adapt by setting tokens, then by the library's documented override points, and only then by wrapping or copying the source. Build from scratch only when none of those can reach the requirement, and record why. The ladder and the checks are in `references/reuse-before-build.md`.
+
 ### 7. Gate on contrast, then migrate
 
 Before shipping, check the contrast of every role pair in every theme: each text role on each surface it can sit on, each `on-` colour on its fill, each line and control border on its surface, and the glass layer over its worst backdrop. Thresholds are 4.5:1 for text, 3:1 for large text and 3:1 for user interface components and graphical objects (WCAG 1.4.3 and 1.4.11). Write the pairs as a table and fill every cell, including the states.
@@ -91,4 +97,6 @@ Then migrate in order of frequency, most-used raw values first, and re-run the s
 
 ## References
 
+- `references/design-md.md`: read at step 2 for a machine-readable `DESIGN.md` that pairs tokens with rationale, and how to keep it from drifting.
+- `references/reuse-before-build.md`: read at step 6a before adding any component, for the reuse ladder and how to theme by tokens.
 - `references/token-format.md`: read at steps 2, 5 and 6 for a token file in the Design Tokens Community Group format, its mapping to CSS custom properties, the state-layer recipe and a glass material built on tokens.

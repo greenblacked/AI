@@ -1,0 +1,90 @@
+[
+ {
+  "query": "should this dropdown even animate or is that overkill, people open it all day",
+  "should_trigger": true
+ },
+ {
+  "query": "our modal open animation feels slow and a bit off, how do i tune the easing and duration",
+  "should_trigger": true
+ },
+ {
+  "query": "the popover scales out from its own center instead of the button, how do i fix the origin",
+  "should_trigger": true
+ },
+ {
+  "query": "make the primary button feel better when you press it",
+  "should_trigger": true
+ },
+ {
+  "query": "the sidebar transition stutters on mid range phones, what should i animate instead of width",
+  "should_trigger": true
+ },
+ {
+  "query": "clicking the menu twice quickly makes the animation jump, how do i make it interruptible",
+  "should_trigger": true
+ },
+ {
+  "query": "what duration and curve should i start with for a tooltip and a toast in our app",
+  "should_trigger": true
+ },
+ {
+  "query": "review the transitions in this component and tell me which ones to cut",
+  "should_trigger": true
+ },
+ {
+  "query": "switch our hover and open transitions to transform and opacity so they stop janking",
+  "should_trigger": true
+ },
+ {
+  "query": "add reduced motion handling to the drawer so it fades instead of sliding",
+  "should_trigger": true
+ },
+ {
+  "query": "make a looping mp4 of this finished dashboard for the readme",
+  "should_trigger": false,
+  "expected": "motion-showcase"
+ },
+ {
+  "query": "animate the feature cards so they stagger in when scrolled into view on the landing page",
+  "should_trigger": false,
+  "expected": "motion-showcase"
+ },
+ {
+  "query": "define duration and easing tokens for the whole design system",
+  "should_trigger": false,
+  "expected": "design-system"
+ },
+ {
+  "query": "set up dark mode and theme variables for our app",
+  "should_trigger": false,
+  "expected": "design-system"
+ },
+ {
+  "query": "audit the site for prefers-reduced-motion and flashing content against wcag",
+  "should_trigger": false,
+  "expected": "accessibility-audit"
+ },
+ {
+  "query": "write the handoff spec for the drag and drop interaction for engineers",
+  "should_trigger": false,
+  "expected": "design-handoff"
+ },
+ {
+  "query": "review this checkout screen for usability problems",
+  "should_trigger": false,
+  "expected": "ui-ux-review"
+ },
+ {
+  "query": "lint our css transitions for unused rules and dead selectors",
+  "should_trigger": false
+ },
+ {
+  "query": "make the page load faster, lcp is slow",
+  "should_trigger": false
+ },
+ {
+  "query": "write the copy for the error toast",
+  "should_trigger": false,
+  "expected": "content-design"
+ }
+]

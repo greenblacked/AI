@@ -14,7 +14,19 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Added
 
-- `unslop-ui` skill in the design plugin: review an app screen or component for eight tells that make an interface look generated, such as colour left borders, restated help text, nested modals and mismatched skeletons, and return the smallest fix for each.
+- The `web` plugin, the thirty-first: web design and development, with four skills, the read-only `web-interface-reader` subagent for the source of a page or component, and a project kit under `motion-polish`: a stylesheet rule, a `PostToolUse` hook template that reports `transition: all` and a motion decision record.
+
+- `agent-interface-design` skill in the web plugin: design tool-call rows, progress and stop, lasting approvals, failure states, AI disclosure and cost totals.
+
+- `moodboard` skill in the web plugin: settle the visual direction with attributes and anti-attributes, annotated references, two or three directions and one anchor.
+
+- `poster-design` skill in the web plugin: make one original static poster or art piece as PNG or PDF, with licences checked.
+
+- `motion-polish` skill in the web plugin: decide whether product UI motion belongs, then tune and verify it.
+
+- Existing design skills are extended with further checks and reference files, among them token files, reuse before building, the first screen and its peers, and repeat reviews.
+
+- `unslop-ui` skill in the design plugin: review an app screen or component for eleven tells that make an interface look generated, such as colour left borders, restated help text, nested modals and mismatched skeletons, and return the smallest fix for each.
 
 - `design-critique` skill in the design plugin: run a facilitated group critique of a design draft, with the question and the decision it feeds stated before anything is shown, the stage and out-of-scope feedback named, the designer presenting without defending, turns taken with seniors last, feedback phrased as observation, effect on the user goal and a question, critique kept apart from approval, and a written record of decisions and owners. A remote and asynchronous variant is in its reference file.
 

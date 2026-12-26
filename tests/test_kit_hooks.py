@@ -1,4 +1,4 @@
-"""Behaviour tests for the thirty kit hooks under `plugins/*/skills/*/assets/hooks/`.
+"""Behaviour tests for the thirty-one kit hooks under `plugins/*/skills/*/assets/hooks/`.
 
 `tests/test_plugin_shape.py` checks what a hook is allowed to look like; this file runs
 each one. The cases live in `tests/fixtures/kit_hooks.json` as data: a hook, a payload,
@@ -59,6 +59,7 @@ HOOK_FILES = {
     "wkrev": "weekly-review-shape",
     "tlsoff": "tls-verification-off",
     "glci": "refuse-gitlab-only-except",
+    "tall": "flag-transition-all",
 }
 
 # Everything a hook may call besides its parser. A tool a hook starts using that is not here
@@ -607,6 +608,16 @@ SCRATCH_FILES = {
     "css/bleed.css": ".band{width:100vw;margin-left:calc(50% - 50vw)}\n",
     "css/notes.txt": ".a{width:100vw}\n",
     "css/dir.css/keep.txt": "x\n",
+    # tall: flag-transition-all
+    "tall/bad.css": ".a {\n  transition: all 0.3s ease;\n}\n",
+    "tall/bad-property.scss": ".a{transition-property:all}\n",
+    "tall/bad-list.css": ".a{transition: opacity .2s, ALL .3s}\r\n",
+    "tall/ok.css": (
+        ".a{transition: opacity 150ms ease-out}\n.b{view-transition-name:all}\n"
+        ".c{transition-behavior:allow-discrete}\n.d{transition:opacity 1s allow-discrete}\n"
+    ),
+    "tall/notes.txt": ".a{transition: all 1s}\n",
+    "tall/token.css": ".a{transition: all 1s} /* FAKE-TOKEN-0000 */\n",
     # slice: slice-waiver-placement
     "docs/slices/w-bad/plan.md": (
         "First question: which step can be shown working first?\n\n# Plan: w\n"
@@ -2144,6 +2155,20 @@ BIG = {
             },
         ),
     ],
+    "tall": [
+        (
+            "transition-after-long-clean-prefix",
+            lambda: {"file_path": "tall/big-late.css"},
+            2,
+            {"tall/big-late.css": ".a{color:red}\n" * 45000 + ".b{transition:all 1s}\n"},
+        ),
+        (
+            "many-near-misses-one-line",
+            lambda: {"file_path": "tall/big-near.css"},
+            0,
+            {"tall/big-near.css": "transition:color 1s;" * 45000 + "\n"},
+        ),
+    ],
     "slice": [
         (
             "waiver-at-end-of-large-file",
@@ -2542,6 +2567,7 @@ FILE_ONLY = {
     "rbk",
     "wkrev",
     "tlsoff",
+    "tall",
 }
 
 
