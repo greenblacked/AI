@@ -611,6 +611,7 @@ SCRATCH_FILES = {
     # tall: flag-transition-all
     "tall/bad.css": ".a {\n  transition: all 0.3s ease;\n}\n",
     "tall/bad-property.scss": ".a{transition-property:all}\n",
+    "tall/bad-prefixed.css": ".a{-webkit-transition: all .2s}\n",
     "tall/bad-list.css": ".a{transition: opacity .2s, ALL .3s}\r\n",
     "tall/ok.css": (
         ".a{transition: opacity 150ms ease-out}\n.b{view-transition-name:all}\n"

@@ -45,7 +45,7 @@ Read at steps 3 to 6 of the poster-design skill.
 1. Squint or view at thumbnail size: is the idea still readable?
 2. Does anything appear that the idea paragraph does not need? Remove it.
 3. Are all required words present and spelt as supplied?
-4. Is anything inside the margin or trim safe zone that should not be?
+4. Is all text inside the margin and clear of the trim edge?
 5. Is every font and image licensed for this use, and recorded?
 6. Does the piece resemble a specific living artist's work closely enough that someone
    would name them? If so, change the approach.

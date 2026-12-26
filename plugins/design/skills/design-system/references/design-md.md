@@ -2,6 +2,8 @@
 
 A token file says what the values are. It does not say why, or when to use which. A `DESIGN.md` at the project root carries both: exact values in a structured block that a tool can read, and a few paragraphs of reasoning that tell a person or a coding agent how to apply them. Without the prose, an agent matches colours and still picks the wrong one for a destructive action.
 
+This follows the publicly published DESIGN.md format; that format's own specification and linter are the authority where this note differs.
+
 ## Contents
 
 - Layout

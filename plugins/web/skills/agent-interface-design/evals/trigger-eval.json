@@ -17,6 +17,6 @@
   {"query": "audit our chat page against WCAG 2.2", "should_trigger": false, "expected": "accessibility-audit"},
   {"query": "review this settings screen for usability problems", "should_trigger": false, "expected": "ui-ux-review"},
   {"query": "design onboarding for new users of the app", "should_trigger": false, "expected": "first-run-experience"},
-  {"query": "build an animated motion showcase page for our brand", "should_trigger": false, "expected": "motion-showcase"},
+  {"query": "the tool call row expands with a sluggish animation, tune its easing and duration", "should_trigger": false, "expected": "motion-polish"},
   {"query": "design the signup form fields and validation", "should_trigger": false, "expected": "form-design"}
 ]

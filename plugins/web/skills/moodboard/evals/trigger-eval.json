@@ -13,7 +13,7 @@
   {"query": "set up colour, spacing and type tokens and a button component", "should_trigger": false, "expected": "design-system"},
   {"query": "the hierarchy on this settings screen is flat, fix the type scale", "should_trigger": false, "expected": "visual-design"},
   {"query": "make a poster for our jazz night as a PNG", "should_trigger": false, "expected": "poster-design"},
-  {"query": "critique this finished dashboard design against usability heuristics", "should_trigger": false, "expected": "design-critique"},
+  {"query": "critique this finished dashboard design against usability heuristics", "should_trigger": false, "expected": "ui-ux-review"},
   {"query": "audit this page against WCAG 2.2 AA", "should_trigger": false, "expected": "accessibility-audit"},
   {"query": "make the page layout work on phones and tablets", "should_trigger": false, "expected": "responsive-design"},
   {"query": "write the button and error message copy for checkout", "should_trigger": false, "expected": "content-design"},

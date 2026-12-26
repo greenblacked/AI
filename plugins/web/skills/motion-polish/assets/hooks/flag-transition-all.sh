@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Report a written stylesheet that transitions every property: `transition: all ...` or
-# `transition-property: all`. Properties added later, layout ones included, are then animated
+# `transition-property: all`, vendor-prefixed forms included. Properties added later, layout ones included, are then animated
 # without anyone deciding to. Deterministic: standard tools only, no network, no secrets,
 # nothing run from the file.
 #
@@ -88,7 +88,7 @@ verdict="$(
       line = tolower($0)
       gsub(/\r/, "", line)
       line = line ";"
-      if (match(line, /(^|[^a-z0-9_-])transition(-property)?[ \t]*:([^;{}]*[ \t,])?all[ \t,;!}]/)) {
+      if (match(line, /(^|[^a-z0-9_-])(-(webkit|moz|ms|o)-)?transition(-property)?[ \t]*:([^;{}]*[ \t,])?all[ \t,;!}]/)) {
         if (++n <= 5) printf "%d:transition covers all properties\n", NR
       }
     }

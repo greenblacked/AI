@@ -14,7 +14,7 @@
   {"query": "the type scale and hierarchy on this app screen feel off", "should_trigger": false, "expected": "visual-design"},
   {"query": "set up design tokens and a button component", "should_trigger": false, "expected": "design-system"},
   {"query": "design a logo and a set of icons for our app", "should_trigger": false},
-  {"query": "critique this finished dashboard for usability", "should_trigger": false, "expected": "design-critique"},
+  {"query": "critique this finished dashboard for usability", "should_trigger": false, "expected": "ui-ux-review"},
   {"query": "audit this page for WCAG 2.2 AA", "should_trigger": false, "expected": "accessibility-audit"},
   {"query": "make this layout responsive for phones", "should_trigger": false, "expected": "responsive-design"},
   {"query": "add a scroll animation to the hero", "should_trigger": false, "expected": "motion-showcase"},

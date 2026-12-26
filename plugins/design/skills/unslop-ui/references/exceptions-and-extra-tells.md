@@ -6,18 +6,20 @@ Read this before flagging a tell, and again when a screen shows gradient text, a
 
 A pattern is a tell only when it carries no meaning on this screen. Before flagging, answer four questions from the screen, the code or the user's description.
 
-1. What does the pattern let the user do or know that nothing else on the screen does?
+1. Does the pattern let the user do or know something that nothing else on the screen does?
 2. Does the product use it the same way everywhere, so it works as a convention rather than a one-off?
 3. Would removing it make a decision slower or a state harder to tell apart?
 4. Did the user or the repository supply it as a requirement, a brand rule or an existing component?
 
-If any answer is yes, record the item as "excepted" with the reason, leave it alone and list it in the table so the reader sees it was considered. If every answer is no, flag it. When the evidence is missing, say so and ask for it rather than guessing in either direction.
+Consistency alone is not an exception: question 2 counts only when question 1 or 3 is also yes, so a decorative colored left border (tell 1) applied to every card is still flagged.
+
+If question 1, 3 or 4 is yes, record the item as "excepted" with the reason, leave it alone and list it in the table so the reader sees it was considered. Otherwise flag it. When the evidence is missing, say so and ask for it rather than guessing in either direction.
 
 Examples of an exception: a left edge that matches a status legend shown elsewhere on the screen; a badge on the single state that needs attention; a count that is also the active filter; a brand gradient the design system names.
 
 ## Gradient text
 
-Solid text color carries hierarchy through size and weight. Gradient fill changes contrast along the word, so part of it can fall below a readable ratio, and it fails to render in forced-color modes. Replace it with one palette color. Hand a contrast check to accessibility-audit.
+Solid text color carries hierarchy through size and weight. Gradient fill changes contrast along the word, so part of it can fall below a readable ratio, and it may lose its fill in forced-color modes. Replace it with one palette color. Hand a contrast check to accessibility-audit.
 
 ## Decorative stat hero
 

@@ -1450,6 +1450,7 @@
   {"hook": "tall", "name": "shorthand-all", "payload": {"tool_input": {"file_path": "tall/bad.css"}}, "exit": 2},
   {"hook": "tall", "name": "property-all-scss", "payload": {"tool_input": {"file_path": "tall/bad-property.scss"}}, "exit": 2},
   {"hook": "tall", "name": "all-second-in-list", "payload": {"tool_input": {"file_path": "tall/bad-list.css"}}, "exit": 2},
+  {"hook": "tall", "name": "vendor-prefixed", "payload": {"tool_input": {"file_path": "tall/bad-prefixed.css"}}, "exit": 2},
   {"hook": "tall", "name": "named-properties", "payload": {"tool_input": {"file_path": "tall/ok.css"}}, "exit": 0},
   {"hook": "tall", "name": "not-a-stylesheet", "payload": {"tool_input": {"file_path": "tall/notes.txt"}}, "exit": 0},
   {"hook": "tall", "name": "missing-file", "payload": {"tool_input": {"file_path": "tall/none.css"}}, "exit": 0},

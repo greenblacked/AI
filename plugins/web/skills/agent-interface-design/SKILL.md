@@ -1,6 +1,6 @@
 ---
 name: agent-interface-design
-description: "Design the interface for an AI or agent feature: how tool calls appear as rows, how progress and streaming output show with a stop control that always works, how approvals stay visible after they are decided, how failures and retries read, how AI-generated content is disclosed and rated, and how cost or token totals roll up with units. Use for \"design the UI for our agent\", \"how should tool calls look in the chat\", \"where does the approve button go\", \"what happens in the UI when the model fails midway\" or \"show token usage to users\". Not for the agent's loop or tool design (agent-architecture-choice, mcp-server-design), model latency budgets (llm-latency-budget), motion (motion-showcase), product copy (content-design), accessibility conformance (accessibility-audit) or a review of a built screen (ui-ux-review)."
+description: "Design the interface for an AI or agent feature: how tool calls appear as rows, how progress and streaming output show with a stop control that always works, how approvals stay visible after they are decided, how failures and retries read, how AI-generated content is disclosed and rated, and how cost or token totals roll up with units. Use for \"design the UI for our agent\", \"how should tool calls look in the chat\", \"where does the approve button go\", \"what happens in the UI when the model fails midway\" or \"show token usage to users\". Not for the agent's loop or tool design (agent-architecture-choice, mcp-server-design), model latency budgets (llm-latency-budget), motion (motion-polish), product copy (content-design), accessibility conformance (accessibility-audit) or a review of a built screen (ui-ux-review)."
 allowed-tools: Read, Grep, Glob
 ---
 
@@ -14,7 +14,7 @@ Agent features fail in the interface, not the model. Work happens out of sight, 
 
 Use for: the visual and interaction design of agent turns, tool-call rows, streaming, stop and resume, approval prompts, errors and retries, AI disclosure, feedback controls and cost display.
 
-Do not use for: choosing the agent's loop, tools or memory, which is `agent-architecture-choice`, `agent-memory-design` and `mcp-server-design`; shaping what a tool returns to the model, which is `tool-result-shaping`; latency targets, which is `llm-latency-budget`; wording of messages, which is `content-design`; motion, which is `motion-showcase`; a WCAG audit, which is `accessibility-audit`; critique of a finished screen, which is `ui-ux-review`.
+Do not use for: choosing the agent's loop, tools or memory, which is `agent-architecture-choice`, `agent-memory-design` and `mcp-server-design`; shaping what a tool returns to the model, which is `tool-result-shaping`; latency targets, which is `llm-latency-budget`; wording of messages, which is `content-design`; motion, which is `motion-polish`; a WCAG audit, which is `accessibility-audit`; critique of a finished screen, which is `ui-ux-review`.
 
 ## Workflow
 

@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: "Set up or tidy a design system's foundations: design tokens named by role (colour, type with fallbacks, spacing, radius, elevation, motion), light, dark and further themes that redefine the same role tokens, and component state rules so buttons and controls stay consistent. Covers where translucent glass belongs, and contrast as a gate in every theme. Use for design tokens, theming and consistent component states. Casual asks include \"set up design tokens\", \"add dark mode\", \"our buttons are all slightly different\", \"clean up our CSS variables\", \"theme this app\", \"how do I do a frosted glass nav bar\" or \"make the hover and pressed states consistent\". Not for reviewing one screen's usability (ui-ux-review), a WCAG audit (accessibility-audit), testing with users (usability-test-plan), or building a new site (website-builder) or a single component from scratch (code-scaffold)."
+description: "Set up or tidy a design system's foundations: design tokens named by role (colour, type with fallbacks, spacing, radius, elevation, motion), light, dark and further themes that redefine the same role tokens, and component state rules so buttons and controls stay consistent. Covers where translucent glass belongs, and contrast as a gate in every theme. Use for design tokens, theming and consistent component states. Casual asks include \"set up design tokens\", \"add dark mode\", \"our buttons are all slightly different\", \"clean up our CSS variables\", \"theme this app\", \"how do I do a frosted glass nav bar\" or \"make the hover and pressed states consistent\". Not for reviewing one screen's usability (ui-ux-review), a WCAG audit (accessibility-audit), user tests (usability-test-plan), building a new site (website-builder) a component from scratch (code-scaffold) or tuning motion (motion-polish)."
 allowed-tools: "Read, Write, Edit, Glob, Grep"
 ---
 
@@ -35,7 +35,7 @@ git grep -hoIE '#[0-9a-fA-F]{3,8}\b' -- '*.css' '*.scss' '*.tsx' ':!node_modules
 
 Put the tokens in one file that a person edits and generate everything else from it: the CSS custom properties, the platform constants, the documentation. A generated file is never edited by hand. If the toolchain already reads a format, use it. The shape of a portable token file, and the mapping to CSS custom properties, are in `references/token-format.md`.
 
-Keep a short `DESIGN.md` beside the token file so that people and coding agents get the values and the reasons together: tokens in a structured block, rationale in prose. The layout, the lint-and-diff habit and what to leave out are in `references/design-md.md`.
+Keep a short `DESIGN.md` at the project root so that people and coding agents get the values and the reasons together: tokens in a structured block, rationale in prose. The layout, the lint-and-diff habit and what to leave out are in `references/design-md.md`.
 
 ### 3. Name tokens by role, in layers
 
