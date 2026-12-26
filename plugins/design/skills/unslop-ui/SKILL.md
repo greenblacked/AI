@@ -1,18 +1,18 @@
 ---
 name: unslop-ui
-description: "Review or generate an interface so it does not look AI-generated. Walks a screen or component against ten concrete tells (colored left borders, extra explanatory text, nested modals, fragmented copy, over-use of badges, layout shift, non-clickable rows, inconsistent skeletons) and returns the smallest fixes. Use whenever someone says the UI looks AI-made, sloppy, generic, or generated, or asks to unslop a screen, fix AI UI tells, remove the colored left border, make the full row clickable, use one skeleton, or write plain copy. Not for a full usability heuristic review (ui-ux-review), WCAG audit (accessibility-audit), marketing page distinctiveness (distinctive-page-design), or writing microcopy from scratch (content-design)."
+description: "Review an app screen or component so it does not look AI-generated. Walks it against eight concrete tells (colored left borders, extra explanatory text, nested modals, fragmented copy, over-use of badges, layout shift, rows that are not clickable, inconsistent skeletons) and returns the smallest fixes. Use whenever someone says the UI looks AI-made, sloppy, generic, or generated, or asks to unslop a screen, fix AI UI tells, remove the colored left border, make the full row clickable, use one skeleton, or write plain copy. Not for usability review (ui-ux-review), WCAG audit (accessibility-audit), landing pages (distinctive-page-design), visual hierarchy (visual-design), data tables (dense-data-screen-layout) or writing copy (content-design)."
 allowed-tools: Read, Grep, Glob
 ---
 
 # Unslop UI
 
-An interface is unslopped when none of the ten AI-generated tells remain and the remaining design decisions come from real product constraints or studied production apps rather than from the average model output.
+An interface is unslopped when none of the eight tells below remain and the remaining design decisions come from real product constraints or named references rather than from a default layout.
 
-AI-generated UIs converge on the same cheap patterns because they are statistically common in training data: a colored left border on every card, a paragraph of help text that restates the label, stacked modals, fragmented short sentences, badges on every row, layout that jumps when data arrives, a tiny "View" link instead of a clickable row, and a different skeleton for every list. Each one is harmless alone and obvious together. This skill exists to name them, force a critique-and-delete pass, and replace them with the pattern a real app already uses.
+Generated interfaces often repeat the same cheap patterns: a colored left border on every card, a paragraph of help text that restates the label, stacked modals, fragmented short sentences, badges on every row, layout that jumps when data arrives, a tiny "View" link instead of a clickable row, and a different skeleton for every list. Each one is harmless alone and obvious together. This skill exists to name them, force a critique-and-delete pass, and replace them with the pattern a real app already uses.
 
 ## Scope
 
-Use for: reviewing a screen, component, mock or code for AI-generated tells; generating a new interface and wanting it to avoid the default AI look; applying the ten rules from the unslop video to an existing design; checking skeletons, hit targets, copy density and modal nesting.
+Use for: reviewing a screen, component, mock or code for AI-generated tells, including an interface you have just drafted; checking skeletons, hit targets, copy density and modal nesting.
 
 Do not use for: a full usability heuristic review with severity and task-path walk (ui-ux-review); a WCAG conformance audit (accessibility-audit); making a marketing or landing page distinctive from the generic AI page (distinctive-page-design); writing or rewriting interface copy from first principles (content-design); defining tokens or component states (design-system); or building and deploying a site (website-builder).
 
@@ -20,22 +20,22 @@ Do not use for: a full usability heuristic review with severity and task-path wa
 
 ### 1. Name the screen and the tells present
 
-Look at the interface (screenshot, code, or description). List which of the ten tells are visible. Do not invent tells that are not there.
+Look at the interface (screenshot, code, or description). List which of the eight tells are visible. Do not invent tells that are not there.
 
-### 2. Apply the ten rules
+### 2. Apply the rules
 
-For each tell that is present, apply the corresponding fix. The rules are:
+For each tell that is present, apply the matching fix.
 
-1. **No colored left borders.** Remove decorative colored left edges on cards, lists or rows. If status must be shown, use a small icon, text label or a badge only when the status is exceptional.
-2. **Delete extra text.** Cut any paragraph that restates what the UI already shows (the field label, the button, the heading). Keep only text that adds a fact the user cannot get from the control itself.
-3. **Never nest modals.** One dialog at a time. If a second confirmation is needed, replace the first dialog or use an inline confirmation.
-4. **Write plain copy.** Prefer short declarative sentences. Avoid the fragmented, list-like style common in AI output. Hand the actual rewriting to content-design when the volume is more than a few strings.
-5. **Critique it, then delete more.** After the first pass, read the screen again and cut another 20 percent of the remaining explanatory text.
-6. **Badges are for exceptions.** A badge appears only for a state that is rare or requires attention (error, pending review, new). Do not badge every row.
-7. **No layout shift.** Reserve space for images, avatars and dynamic content. Skeletons and real content must occupy the same slots.
-8. **Make the full row clickable.** The entire row or card is the hit target. A separate "View" or "Details" link is unnecessary when the row itself navigates.
-9. **Study real apps.** Before inventing a layout, name two production apps that solve the same job and note one pattern each uses. Prefer that pattern over a novel arrangement.
-10. **Use one skeleton.** All loading states in the same list or screen use the same skeleton shape. Do not mix different skeleton designs.
+1. **No colored left borders.** Remove decorative colored left edges on cards, lists or rows. If status must be shown, use an icon or a text label, and a badge only when the status is exceptional.
+2. **Delete extra text.** Cut any paragraph that restates what the UI already shows (the field label, the button, the heading). Keep text that adds a fact the control cannot, including warnings and consent wording.
+3. **Never nest modals.** One dialog at a time. If a second confirmation is needed, replace the first dialog or confirm inline.
+4. **Write plain copy.** Use complete, short sentences instead of fragments. Hand the rewriting to content-design when it is more than a few strings.
+5. **Badges are for exceptions.** A badge appears only for a state that is rare or needs attention (error, pending review, new).
+6. **No layout shift.** Reserve space for images, avatars and dynamic content, so skeletons and real content occupy the same slots.
+7. **Make the full row clickable.** Keep one real link, such as the row title, and stretch its hit area over the row, so keyboard focus and open-in-new-tab keep working. Checkboxes, menus and buttons inside the row keep their own click.
+8. **One skeleton per content type.** Lists of the same kind share one skeleton that matches their real layout, with one shared style across the screen.
+
+Two working rules apply to every review. Re-read after the first pass and cut whatever still fails rule 2, then stop. Compare against a reference the user or the repository supplies; a pattern recalled from another product is a suggestion, so label it unverified.
 
 ### 3. Propose the smallest fix for each tell
 
@@ -58,8 +58,8 @@ For each tell, state the current evidence and the smallest change that removes i
 | Colored left border | yes | card border-left: 4px solid blue | remove the border |
 | Extra text | yes | paragraph under the export button | delete the paragraph |
 
-## Studied patterns
-[Two real apps and one pattern each.]
+## References
+[Supplied reference and the pattern taken from it, or recalled patterns marked unverified.]
 
 ## Hand-offs
 [What was sent to another skill and why.]
@@ -71,8 +71,8 @@ For each tell, state the current evidence and the smallest change that removes i
 
 **Nesting a confirmation inside a modal.** The second dialog is the tell. Replace the first dialog or confirm inline.
 
-**A different skeleton for every list.** Inconsistent skeletons are a stronger AI tell than no skeleton. Use one shape.
+**A different skeleton for every list of the same kind.** The inconsistency reads as generated. Share one shape per content type.
 
-**Leaving the tiny View link.** The row is the control. Making only the text clickable forces a precise aim for no benefit.
+**Leaving a tiny View link as the only target.** It forces a precise aim. Extend the row's real link instead of swapping it for a click handler.
 
-**Inventing a layout instead of studying one.** The average model layout is the problem. Name a real app and copy its pattern.
+**Inventing a layout with nothing to compare it to.** Ask for a reference, or look for an existing screen in the repository.
