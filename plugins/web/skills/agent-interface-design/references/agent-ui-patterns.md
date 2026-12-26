@@ -45,7 +45,7 @@ Four causes, four next actions:
 | Model error or overload | The model did not respond | Retry the turn |
 | Tool error | The named tool failed, with its message | Retry the step, edit the input, skip |
 | Permission denied | Which permission, who can grant it | Request it, continue without |
-| Timeout | Which step, how long | Retry, extend, stop |
+| Time limit reached | Which step, and how long it ran | Retry, allow longer, cancel |
 
 State what had already happened before the failure. A retry that repeats a side-effecting step needs its own confirmation or an idempotency guarantee the interface can state.
 

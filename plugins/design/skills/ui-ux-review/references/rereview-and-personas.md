@@ -31,13 +31,13 @@ Use it when a previous review exists and the design has changed since.
 2. Capture again under the same conditions as before (same viewports, same states), and check the captures as in step 2 of the workflow.
 3. Give each earlier finding exactly one status, with a pointer to the new evidence:
 
-| Status | Meaning |
-| --- | --- |
-| fixed | The consequence can no longer occur. |
-| partly fixed | The cause is reduced but the consequence still occurs in some state or viewport. |
-| not fixed | Same behaviour as before. |
-| regressed | It was fixed once and is back, or the fix made it worse. |
-| no longer applicable | The element or flow is gone. State what replaced it. |
+   | Status | Meaning |
+   | --- | --- |
+   | fixed | The consequence can no longer occur. |
+   | partly fixed | The cause is reduced but the consequence still occurs in some state or viewport. |
+   | not fixed | Same behaviour as before. |
+   | regressed | It was fixed once and is back, or the fix made it worse. |
+   | no longer applicable | The element or flow is gone. State what replaced it. |
 
 4. Only then walk the primary path again for new findings. Mark each new finding as pre-existing but missed, or introduced by a fix.
 5. Report the open findings by severity, before and after, and the verdict on the highest remaining one. Do not rescore a finding to make progress look better; change a severity only with a stated reason.
