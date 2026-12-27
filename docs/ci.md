@@ -188,7 +188,7 @@ upgrade would fail the build on skill prose that was green the day before.
 | `secrets` | `secret scan` | gitleaks found a credential. |
 | `workflows` | `workflow audit` | zizmor found a workflow vulnerability at medium severity or above. |
 | `python` | `python security lint` | `ruff check` or `ruff format --check` failed. |
-| `codeql` | `codeql` | CodeQL's `security-extended` query suite found something in the Python source. |
+| `codeql` | `codeql` | CodeQL's `security-extended` query suite could not run over the Python, JavaScript or workflow source. Its findings are code scanning alerts, not a failure of this job. |
 | `permissions-audit` | `permissions audit` | A workflow has no top-level `permissions:` block, or one that is `write-all`, `read-all`, or grants `write` on any scope; an action is not pinned to a SHA; a job sets no `timeout-minutes`; or an `actions/checkout` does not set `persist-credentials: false`. |
 | `skill-scanner` | `cisco skill scan` | cisco-ai-skill-scanner found a high or critical finding in a skill or in a subagent or command definition that `.github/skill-scan/cisco-policy.yaml` does not suppress, or scanned a number of skills or definitions that differs from what the tree holds. |
 | `skillspector` | `skillspector skill scan` | SkillSpector found a high or critical finding, in a skill or in a subagent or command definition, not in `.github/skill-scan/skillspector-accepted.json`, a scan errored, left no report or left a file entirely uninspected, a scan ran out of SkillSpector's time budgets again when rescanned on its own, or an accepted entry has no reason or lacks AE1's structured evidence identity. |
@@ -219,7 +219,8 @@ security lint is the same tool as the style lint with two more rule sets enabled
 branch and commit checks in `ci.yml` — and runs here rather than in its own job because it
 only ever sees Python. `tests/*` ignores `S101`, because asserting is what tests do.
 
-**CodeQL** runs `github/codeql-action` init and analyze with `languages: python` and
+**CodeQL** runs `github/codeql-action` init and analyze over Python, JavaScript (the
+`security-audit` skill ships four `.cjs` files) and the workflows, with
 `queries: security-extended`. It is the only job that needs `security-events: write`.
 
 **Two agent-skill scanners read the shipped skills and definitions.** `skill-scanner` runs Cisco's
