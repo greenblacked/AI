@@ -20,6 +20,7 @@ that carry third-party text, and a network request is not something to run on th
 content's say-so, so each request below runs only once the user approves it.
 
 ```bash
+: "${CRUX_API_KEY:?}"  # checked here: inside `<(...)` an unset key would not stop the script
 # Bash: the key goes in a header read from a file descriptor, so it shows in neither `ps` nor a URL log.
 curl -sS "https://chromeuxreport.googleapis.com/v1/records:queryRecord" \
   -H @<(printf 'X-Goog-Api-Key: %s\n' "$CRUX_API_KEY") \
