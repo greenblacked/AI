@@ -322,6 +322,8 @@ and how to refresh a baseline after a scanner bump.
   `metadata.pluginRoot` redirects where plugins load), a marketplace `source` other than
   `./plugins/<plugin>`, a manifest file in any other place, or a tracked path whose first
   segment under `plugins/<plugin>/` is not `.claude-plugin`, `skills`, `agents` or `commands`.
+  It fails too on a file under `skills/` whose folder has no `SKILL.md`: the scanners read one
+  skill folder at a time, so a script shared between two skills would be read by neither.
   `make validate` fails on the same keys and `source` (`unscanned-component-path`) and on
   the plugin-root entries (`plugin-root-entry`).
 - What the definition scan covers is the scanners' prompt-injection, exfiltration and

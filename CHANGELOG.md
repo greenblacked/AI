@@ -12,6 +12,10 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 - Every agent under `.claude/agents/` now names the latest model by explicit ID rather than a bare alias, since an alias can resolve to an older release: `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`. Efforts are unchanged. The shipped `family` plugin keeps the `sonnet` and `opus` aliases, which each provider resolves itself. The README agent table, `CLAUDE.md` and `docs/writing-agents.md` state the same IDs.
 
+### Security
+
+- Refuse a file under a plugin's `skills/` that belongs to no skill. Neither scanner read one, so a script in `skills/shared/` that a `SKILL.md` told the agent to run passed every check.
+
 ### Added
 
 - `design-critique` skill in the design plugin: run a facilitated group critique of a design draft, with the question and the decision it feeds stated before anything is shown, the stage and out-of-scope feedback named, the designer presenting without defending, turns taken with seniors last, feedback phrased as observation, effect on the user goal and a question, critique kept apart from approval, and a written record of decisions and owners. A remote and asynchronous variant is in its reference file.
