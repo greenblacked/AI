@@ -523,6 +523,9 @@ jobs:
         env:
           SKILL_SCANNER_LLM_API_KEY: ${{ secrets.SKILL_REVIEW_API_KEY }}
           SKILL_SCANNER_LLM_MODEL: ${{ env.SKILL_JUDGE_MODEL }}
+          # Read litellm's model cost map from the pinned package; by default it is fetched from
+          # the upstream main branch at run time, by the process that holds the key.
+          LITELLM_LOCAL_MODEL_COST_MAP: 'True'
         run: |
           set -Eeuo pipefail
           out="$RUNNER_TEMP/skill-scanner/judge"
