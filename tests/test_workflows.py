@@ -892,22 +892,6 @@ def test_the_cisco_pin_is_the_version_its_lock_installs():
     assert locked(SKILL_SCAN_JOBS["skill-scanner"])["cisco-ai-skill-scanner"] == pinned
 
 
-def test_the_skill_review_installs_only_the_client_at_the_scanner_lock_entries():
-    def entries(path: str) -> dict[str, str]:
-        text = (REPO / path).read_text(encoding="utf-8")
-        pattern = r"^([A-Za-z0-9_.-]+)(==[^\n]*\\\n(?:    --hash=[^\n]*\n)+)"
-        return dict(re.findall(pattern, text, re.MULTILINE))
-
-    requirements = ".github/requirements/skill-review.txt"
-    body = security_job("skill-review")
-    assert f"--require-hashes --only-binary=:all: -r {requirements}" in body
-    assert "skill-scanner.txt" not in "".join(run_blocks(body))
-    review, scanner = entries(requirements), entries(SKILL_SCAN_JOBS["skill-scanner"])
-    assert review.keys() == locked(requirements).keys()
-    assert "anthropic" in review and "litellm" not in review
-    assert review == {name: scanner.get(name) for name in review}
-
-
 def test_skillspector_is_installed_from_the_checked_commit_not_a_tarball():
     text = SECURITY_WORKFLOW.read_text(encoding="utf-8")
     commit = re.search(r"^  SKILLSPECTOR_COMMIT: '([0-9a-f]{40})'$", text, re.MULTILINE)
@@ -926,8 +910,7 @@ def test_each_skill_scanner_reads_the_tree_and_nothing_more(job):
     body = security_job(job)
     grant = re.search(r"^    permissions:\n((?:      .*\n)+)", body, re.MULTILINE).group(1)
     assert grant.strip() == "contents: read"
-    secrets = 2 if job == "skill-scanner" else 0  # is the key set, and the key itself
-    assert body.count("secrets.") == secrets
+    assert "secrets." not in body
     assert "upload-sarif" not in body
     for block in run_blocks(body):
         assert block.lstrip().startswith("set -Eeuo pipefail")
@@ -949,34 +932,11 @@ def test_each_skill_scanner_keeps_its_reports_when_it_fails():
         assert "if: always()" in upload
 
 
-MODEL_KEY_STEPS = {
-    "skill-scanner": "Scan the changed skills with the model pass",
-    "skill-review": "Review each changed skill",
-}
-
-
-@pytest.mark.parametrize(("job", "step"), sorted(MODEL_KEY_STEPS.items()))
-def test_the_model_key_reaches_one_step_that_installs_nothing(job, step):
-    steps = re.split(r"^      - ", security_job(job), flags=re.MULTILINE)
-    holders = [
-        s for s in steps if re.search(r"_API_KEY: \$\{\{ secrets\.SKILL_REVIEW_API_KEY \}\}", s)
-    ]
-    assert len(holders) == 1
-    assert holders[0].startswith(f"name: {step}\n")
-    assert "pip install" not in holders[0]
-
-
-def test_only_the_changed_skills_reach_a_model():
-    blocks = run_blocks(security_job("skill-scanner"))
-    (block,) = [b for b in blocks if "--use-llm" in b]
-    assert "scan-all" not in block
-    assert 'done < "$RUNNER_TEMP/changed-skills.txt"' in block
-
-
-def test_no_other_cloud_analyser_is_switched_on():
+def test_no_llm_or_cloud_analyser_is_switched_on():
     for job in SKILL_SCAN_JOBS:
         body = security_job(job)
         for flag in (
+            "--use-llm",
             "--use-virustotal",
             "--use-aidefense",
             "--use-osv",

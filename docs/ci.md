@@ -190,10 +190,9 @@ upgrade would fail the build on skill prose that was green the day before.
 | `python` | `python security lint` | `ruff check` or `ruff format --check` failed. |
 | `codeql` | `codeql` | CodeQL's `security-extended` query suite could not run over the Python, JavaScript or workflow source. Its findings are code scanning alerts, not a failure of this job. |
 | `permissions-audit` | `permissions audit` | A workflow has no top-level `permissions:` block, or one that is `write-all`, `read-all`, or grants `write` on any scope; an action is not pinned to a SHA; a job sets no `timeout-minutes`; or an `actions/checkout` does not set `persist-credentials: false`. |
-| `skill-scanner` | `cisco skill scan` | cisco-ai-skill-scanner found a high or critical finding in a skill or in a subagent or command definition that `.github/skill-scan/cisco-policy.yaml` does not suppress, or scanned a number of skills or definitions that differs from what the tree holds; or, on a pull request, its model pass found something of medium or above in a changed skill, did not finish, or had no `SKILL_REVIEW_API_KEY`. |
+| `skill-scanner` | `cisco skill scan` | cisco-ai-skill-scanner found a high or critical finding in a skill or in a subagent or command definition that `.github/skill-scan/cisco-policy.yaml` does not suppress, or scanned a number of skills or definitions that differs from what the tree holds. |
 | `skillspector` | `skillspector skill scan` | SkillSpector found a high or critical finding, in a skill or in a subagent or command definition, not in `.github/skill-scan/skillspector-accepted.json`, a scan errored, left no report or left a file entirely uninspected, a scan ran out of SkillSpector's time budgets again when rescanned on its own, or an accepted entry has no reason or lacks AE1's structured evidence identity. |
-| `skill-review` | `skill security review` | The reviewer model found something of medium or above in a skill the pull request adds or changes, the review did not finish, fell back to another model or was answered by one other than the requested one, or `SKILL_REVIEW_API_KEY` is not set. |
-| `security` | `security` | Any of its eight dependencies did not report exactly `success`, or the result payload did not match the expected jobs. |
+| `security` | `security` | Any of its seven dependencies did not report exactly `success`, or the result payload did not match the expected jobs. |
 
 ### The security jobs in detail
 
@@ -246,10 +245,9 @@ and how to refresh a baseline after a scanner bump.
   `hatchling` and no build isolation. That commit is tag `v2.13.1`, which sits on a
   release branch rather than on upstream's `main`. A GitHub tarball is not used because
   its bytes are not guaranteed stable, so no digest could be recorded for one.
-- Only static analysers run over the whole tree, Cisco's with `--use-behavioral`, a data-flow
-  analysis that needs no network and no key. Its `--use-virustotal`, `--use-aidefense`,
-  `--use-osv`, `--enable-meta` and `--adjudicate` are never passed, `--use-llm` is passed only
-  in the model pass below, and SkillSpector runs
+- Only static analysers run, Cisco's with `--use-behavioral`, a data-flow analysis that
+  needs no network and no key. Its `--use-llm`, `--use-virustotal`, `--use-aidefense`,
+  `--use-osv`, `--enable-meta` and `--adjudicate` are never passed, and SkillSpector runs
   with `--no-llm`. SkillSpector's SC4 check still asks `api.osv.dev` about any declared
   dependency file in a skill; this tree has none today.
 - Cisco scans everything in about a minute and is gated by its own policy file: each
@@ -338,33 +336,6 @@ and how to refresh a baseline after a scanner bump.
   proof of safety: Cisco's README
   reports its rules alone catch about 8% of held-out malicious skills. The scanners are one
   layer beside review, not a replacement for it.
-
-**Two models read each skill a pull request adds or changes.** The first runs in
-`skill-scanner`, through Cisco's `--use-llm`, on `SKILL_JUDGE_MODEL`; the second is
-`skill-review`, on `SKILL_REVIEW_MODEL`. `scripts/skill_model_review.py` picks the skills, sends
-the second request and gates both.
-
-- **What is sent.** Files of the changed skill folders, to the Anthropic API, and nothing
-  else: no diff, no pull request text, no agent or command file. The review sends every
-  tracked file of the skill. Cisco sends `SKILL.md`, the scripts and the files `SKILL.md`
-  names directly, not a reference that only another reference names.
-- **The key** is the repository secret `SKILL_REVIEW_API_KEY`, in both jobs. It is separate
-  from the keys `evals.yml` reads, so setting it does not switch on paid scoring there, and
-  it can carry its own spend limit. When a skill changed and it is missing, both jobs fail
-  and name it. A fork gets no secrets, so a fork's skill change fails too until the owner
-  brings it in on a branch here. A pull request that changes no skill needs no key.
-- **What fails.** A finding of medium, high or critical. So does a review that did not
-  finish: a refusal, a truncated or malformed answer, an API error, a file over the size
-  budget, a binary or a link. Cisco exits 0 when its model call fails, which is why its
-  exit code is not trusted for this. The review asks for no fallback model, so a declined
-  request fails as a refusal, and an answer that still shows a fallback or names another
-  model fails too.
-- **A false positive** is accepted in `.github/skill-scan/model-review-accepted.json`, by the
-  rule in [`.github/skill-scan/README.md`](../.github/skill-scan/README.md).
-- **Every other event** reads nothing. A promotion pull request reads each skill it carries
-  again.
-- The key is present while the pull request's own copy of the script runs, as with any
-  `pull_request` workflow, so anyone who can push a branch here could read it.
 
 **Four shell invariants.** `permissions-audit` is four `grep` and `awk` loops,
 deliberately not a tool. Each is one of the workflow conventions `AGENTS.md` states, and
@@ -1023,7 +994,7 @@ a `::warning` annotation on the run, but the run stays green: Claude Code and Co
 publish nearly every week, and a weekly run that went red for each release was red
 nearly every week, which teaches people to stop reading it.
 
-`dependency-advisories` covers the four hashed locks in `.github/requirements/`, which
+`dependency-advisories` covers the three hashed locks in `.github/requirements/`, which
 `.github/dependabot.yml` ignores because a version edited into a hash-pinned file breaks
 the install. Dependabot alerts still appear on the Security tab, but nothing read them on
 a schedule. The check sends one `querybatch` request per thousand (package, version)
@@ -1785,15 +1756,6 @@ python3.13 -m venv /tmp/skill-scanner
   -r .github/requirements/skill-scanner.txt
 /tmp/skill-scanner/bin/skill-scanner scan-all plugins --recursive \
   --policy .github/skill-scan/cisco-policy.yaml --use-behavioral --fail-on-severity high
-```
-
-The model review runs from that same environment, which already has the client, with a key
-of your own in `ANTHROPIC_API_KEY` and one skill folder per line in `skills.txt`:
-
-```bash
-/tmp/skill-scanner/bin/python scripts/skill_model_review.py review \
-  --skills /tmp/ss/skills.txt --out /tmp/skill-review --model claude-fable-5-2 \
-  --accepted .github/skill-scan/model-review-accepted.json
 ```
 
 SkillSpector is built from the pinned commit, then run per skill into a results
