@@ -192,7 +192,7 @@ upgrade would fail the build on skill prose that was green the day before.
 | `permissions-audit` | `permissions audit` | A workflow has no top-level `permissions:` block, or one that is `write-all`, `read-all`, or grants `write` on any scope; an action is not pinned to a SHA; a job sets no `timeout-minutes`; or an `actions/checkout` does not set `persist-credentials: false`. |
 | `skill-scanner` | `cisco skill scan` | cisco-ai-skill-scanner found a high or critical finding in a skill or in a subagent or command definition that `.github/skill-scan/cisco-policy.yaml` does not suppress, or scanned a number of skills or definitions that differs from what the tree holds; or, on a pull request, its model pass found something of medium or above in a changed skill, did not finish, or had no `SKILL_REVIEW_API_KEY`. |
 | `skillspector` | `skillspector skill scan` | SkillSpector found a high or critical finding, in a skill or in a subagent or command definition, not in `.github/skill-scan/skillspector-accepted.json`, a scan errored, left no report or left a file entirely uninspected, a scan ran out of SkillSpector's time budgets again when rescanned on its own, or an accepted entry has no reason or lacks AE1's structured evidence identity. |
-| `skill-review` | `skill security review` | The reviewer model found something of medium or above in a skill the pull request adds or changes, the review did not finish or was answered by a model other than the requested one, or `SKILL_REVIEW_API_KEY` is not set. |
+| `skill-review` | `skill security review` | The reviewer model found something of medium or above in a skill the pull request adds or changes, the review did not finish, fell back to another model or was answered by one other than the requested one, or `SKILL_REVIEW_API_KEY` is not set. |
 | `security` | `security` | Any of its eight dependencies did not report exactly `success`, or the result payload did not match the expected jobs. |
 
 ### The security jobs in detail
@@ -356,7 +356,9 @@ the second request and gates both.
 - **What fails.** A finding of medium, high or critical. So does a review that did not
   finish: a refusal, a truncated or malformed answer, an API error, a file over the size
   budget, a binary or a link. Cisco exits 0 when its model call fails, which is why its
-  exit code is not trusted for this.
+  exit code is not trusted for this. The review asks for no fallback model, so a declined
+  request fails as a refusal, and an answer that still shows a fallback or names another
+  model fails too.
 - **A false positive** is accepted in `.github/skill-scan/model-review-accepted.json`, by the
   rule in [`.github/skill-scan/README.md`](../.github/skill-scan/README.md).
 - **Every other event** reads nothing. A promotion pull request reads each skill it carries
@@ -1021,7 +1023,7 @@ a `::warning` annotation on the run, but the run stays green: Claude Code and Co
 publish nearly every week, and a weekly run that went red for each release was red
 nearly every week, which teaches people to stop reading it.
 
-`dependency-advisories` covers the three hashed locks in `.github/requirements/`, which
+`dependency-advisories` covers the four hashed locks in `.github/requirements/`, which
 `.github/dependabot.yml` ignores because a version edited into a hash-pinned file breaks
 the install. Dependabot alerts still appear on the Security tab, but nothing read them on
 a schedule. The check sends one `querybatch` request per thousand (package, version)
