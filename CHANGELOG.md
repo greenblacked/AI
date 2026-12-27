@@ -16,7 +16,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 - Two models now read each skill a pull request adds or changes, one behind Cisco's scanner and one in a new `skill security review` job. Both fail on a finding of medium or above and on a review that did not finish, including Cisco's own failed model calls, which exit 0. The review job also fails when a model other than the requested one answers. They need the repository secret `SKILL_REVIEW_API_KEY` and fail, naming it, when a skill changed and it is missing.
 - Refuse a file under a plugin's `skills/` that belongs to no skill. Neither scanner read one, so a script in `skills/shared/` that a `SKILL.md` told the agent to run passed every check.
-- `dmarc-report-reader` gives its parser with `python3 -c`, since `python3 -I` alone runs what is piped to it, and prints only named, length-capped fields.
+- `dmarc-report-reader` gives its parser with `python3 -c`, since `python3 -I` alone runs the report it is handed, has the parser open each archive itself rather than read it from a shell pipe, and prints only named, length-capped fields.
 - `/agent-diff-audit` checks the characters of a package name before the name reaches a command.
 - Five skills run `tsc`, `playwright`, `memlab` or `stryker` with `npx --no-install`, which never downloads a package though it may still use a global or cached copy, instead of teaching an unpinned `npx` fetch.
 - The Grafana annotation and CrUX samples send their token or key in a header read from a file descriptor, so it appears in no argument list or URL, and the Grafana sample stops when its token is unset.
