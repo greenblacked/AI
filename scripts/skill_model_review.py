@@ -17,8 +17,9 @@ a skill has not reviewed it.
 
 Both gates fail closed. A missing or malformed answer, a refusal and a truncated reply are
 failures, since a review that did not happen must not read as one that found nothing. So is
-a `review` answer from any model but the requested one: the skill's own text can trip the
-classifier that hands it to a fallback, and so would choose its reviewer. A finding of
+a `review` answer from any model but the requested one, or one that shows a fallback: the
+skill's own text can trip a safety classifier, and a fallback would let it choose its
+reviewer. No fallback is asked for, so a declined request ends in a refusal. A finding of
 MEDIUM or above fails; LOW is a notice.
 
 A model's wording changes between runs, so a finding cannot be accepted by its text the way
@@ -242,7 +243,7 @@ def parse_findings(text: str) -> list[dict]:
 
 
 def ask(client, model: str, effort: str, skill: str, files: list[tuple[str, str]]):
-    """One request over one skill; returns (findings, the model that answered)."""
+    """One request over one skill; returns (findings, model that answered, fell back)."""
     documents = [
         {
             "type": "document",
@@ -259,11 +260,6 @@ def ask(client, model: str, effort: str, skill: str, files: list[tuple[str, str]
         system=SYSTEM,
         messages=[{"role": "user", "content": [*documents, ask_for]}],
         output_config={"effort": effort, "format": {"type": "json_schema", "schema": SCHEMA}},
-        # Defensive security prose can trip a safety classifier. The API then answers from
-        # its own fallback model instead of declining, which names that model here; the
-        # caller fails the skill, since it was not reviewed by the requested one.
-        betas=["server-side-fallback-2026-07-01"],
-        extra_body={"fallbacks": "default"},
     ) as stream:
         message = stream.get_final_message()
     if message.stop_reason != "end_turn":
@@ -271,7 +267,13 @@ def ask(client, model: str, effort: str, skill: str, files: list[tuple[str, str]
     texts = [block.text for block in message.content if block.type == "text"]
     if not texts:
         raise ReviewError("the model returned no text")
-    return parse_findings(texts[-1]), message.model
+    # A fallback in the middle of a stream keeps the requested model's name on the message
+    # and shows only as a content block and a usage entry.
+    iterations = getattr(getattr(message, "usage", None), "iterations", None) or []
+    fell_back = any(block.type == "fallback" for block in message.content) or any(
+        getattr(entry, "type", None) == "fallback_message" for entry in iterations
+    )
+    return parse_findings(texts[-1]), message.model, fell_back
 
 
 def judge_findings(report: Path, rc: int | None) -> list[dict]:
@@ -382,13 +384,17 @@ def run_review(args: argparse.Namespace, skills: list[str]) -> int:
 
     def findings_for(skill: str, files: list[tuple[str, str]]) -> list[dict]:
         try:
-            findings, answered = ask(client, args.model, args.effort, skill, files)
+            findings, answered, fell_back = ask(client, args.model, args.effort, skill, files)
         except anthropic.APIStatusError as err:
             raise ReviewError(f"the API answered {err.status_code}") from err
         except anthropic.APIConnectionError as err:
             raise ReviewError("the API could not be reached") from err
         report = {"skill": skill, "model": answered, "findings": findings}
         (args.out / f"{stem(skill)}.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
+        if fell_back:
+            raise ReviewError(
+                f"another model took over part way through from the requested {ascii(args.model)}"
+            )
         if answered != args.model:
             raise ReviewError(
                 f"{ascii(str(answered))} answered, not the requested {ascii(args.model)}"

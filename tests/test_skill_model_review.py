@@ -324,6 +324,8 @@ def test_the_request_holds_the_skill_files_and_no_tools(repo, monkeypatch):
     assert [(d["title"], d["source"]["data"]) for d in documents] == review.skill_files(ALPHA)
     assert ALPHA in ask["text"]
     assert "tools" not in request
+    assert "betas" not in request
+    assert "extra_body" not in request
     assert json.loads((out / "demo__alpha.json").read_text())["findings"] == []
 
 
@@ -339,6 +341,24 @@ def test_a_clean_answer_from_another_model_fails(repo, monkeypatch, capsys):
     assert "'other' answered, not the requested 'm'" in capsys.readouterr().out
     # The report is still kept, so the run shows which model answered and what it said.
     assert json.loads((out / "demo__alpha.json").read_text())["model"] == "other"
+
+
+@pytest.mark.parametrize(
+    ("blocks", "iterations"),
+    [(["thinking", "fallback"], []), (["thinking"], ["message", "fallback_message"])],
+)
+def test_a_mid_stream_fallback_fails_under_the_requested_name(
+    repo, monkeypatch, capsys, blocks, iterations
+):
+    fake = FakeAnthropic()
+    fake.message.content[:0] = [SimpleNamespace(type=kind) for kind in blocks]
+    fake.message.usage = SimpleNamespace(
+        iterations=[SimpleNamespace(type=kind) for kind in iterations]
+    )
+    rc, out = run_review(repo, monkeypatch, fake)
+    assert rc == 1
+    assert "took over part way through from the requested 'm'" in capsys.readouterr().out
+    assert json.loads((out / "demo__alpha.json").read_text())["model"] == "m"
 
 
 @pytest.mark.parametrize(
