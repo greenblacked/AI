@@ -18,8 +18,8 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - Refuse a file under a plugin's `skills/` that belongs to no skill. Neither scanner read one, so a script in `skills/shared/` that a `SKILL.md` told the agent to run passed every check.
 - `dmarc-report-reader` gives its parser with `python3 -c`, since `python3 -I` alone runs what is piped to it, and prints only named, length-capped fields.
 - `/agent-diff-audit` checks the characters of a package name before the name reaches a command.
-- Five skills run the project's own `tsc`, `playwright`, `memlab` or `stryker` with `npx --no-install` instead of teaching an unpinned `npx` fetch.
-- The Grafana annotation and CrUX samples send their token or key in a header read from a file descriptor, so it appears in no argument list or URL.
+- Five skills run `tsc`, `playwright`, `memlab` or `stryker` with `npx --no-install`, which never downloads a package though it may still use a global or cached copy, instead of teaching an unpinned `npx` fetch.
+- The Grafana annotation and CrUX samples send their token or key in a header read from a file descriptor, so it appears in no argument list or URL, and the Grafana sample stops when its token is unset.
 - Cisco's scan adds its offline data-flow analysis, lists medium findings in the log and counts each severity on the summary page. CodeQL also covers the shipped JavaScript and the workflows.
 
 ### Added

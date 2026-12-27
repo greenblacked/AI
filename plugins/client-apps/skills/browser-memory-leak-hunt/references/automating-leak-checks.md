@@ -96,8 +96,10 @@ async function back(page) {
 module.exports = { url, action, back };
 ```
 
-Add `memlab` as a dev dependency at an exact version, then run the installed copy. Without
-`--no-install`, `npx` fetches and runs whatever release the registry serves that day.
+Add `memlab` as a dev dependency at an exact version, so the project's own copy is the one
+that runs. `--no-install` never downloads a package, but where the project has no `memlab` it
+may still use a global or cached copy; without the flag, `npx` fetches and runs whatever
+release the registry serves that day.
 
 ```bash
 npx --no-install memlab run --scenario scenario.js

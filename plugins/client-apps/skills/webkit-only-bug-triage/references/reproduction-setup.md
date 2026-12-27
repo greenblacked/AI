@@ -40,9 +40,10 @@ npx --no-install playwright open --browser webkit https://staging.example.com/ch
 npx --no-install playwright test --project=webkit      # when playwright.config defines it
 ```
 
-`--no-install` runs the project's own copy or fails. Without it, a project that lacks
-Playwright gets whatever release the registry serves that day, fetched and run unasked; add
-`@playwright/test` as a dev dependency at an exact version instead.
+`--no-install` never downloads a package, but when the project has no Playwright it may still
+use a global or cached copy. Without the flag, such a project gets whatever release the
+registry serves that day, fetched and run unasked. Add `@playwright/test` as a dev dependency
+at an exact version, so the project's own copy is the one that runs.
 
 It runs on Linux, macOS and Windows, which makes it the practical choice for a
 regression test in CI. It is a WebKit build, not Safari: it shares the JavaScript engine
