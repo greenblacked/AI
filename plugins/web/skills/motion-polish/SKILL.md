@@ -1,7 +1,7 @@
 ---
 name: motion-polish
 description: "Decide and tune the motion inside a shipping product UI: whether an element should animate at all (judged by how often people trigger it), then easing, duration, transform origin, press feedback, interruptibility, rendering cost, reduced motion and a frame-level check before it merges. Use for \"should this animate\", \"this dropdown feels sluggish\", \"the modal animation looks off\", \"make the button press feel better\", \"my animation stutters\" or \"hover and open transitions feel cheap\". Not for a looping showcase video or a scroll-in intro on a marketing page (motion-showcase), naming duration and easing tokens or theme rules (design-system), a full reduced-motion or flashing-content audit (accessibility-audit), an engineering spec of an interaction (design-handoff) or reviewing a screen's usability (ui-ux-review)."
-allowed-tools: "Read, Edit, Grep, Glob"
+allowed-tools: "Read, Grep, Glob"
 ---
 
 # Motion Polish

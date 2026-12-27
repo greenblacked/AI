@@ -54,26 +54,33 @@ esac
 # From here the file is judged, and a hook that cannot read it must say so rather than let it
 # through. A missing tool is exit 127 in a command substitution, which `set -e` would turn
 # into a silent failure, so check for each tool by name first.
-for tool in awk wc; do
+for tool in awk wc tr; do
   if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "blocked: $tool is not installed, so this hook cannot read $file and did not judge it. Install $tool (any POSIX version), or check for transition: all yourself." >&2
+    echo "blocked: $tool is not installed, so this hook cannot read this stylesheet and did not judge it. Install $tool (any POSIX version), or check for transition: all yourself." >&2
     exit 2
   fi
 done
 
+# The path comes from the event and is printed back to a model, so every message uses a copy with
+# ASCII control characters (newline, CR, escape, DEL) replaced by ?. The sentinel x keeps a
+# trailing newline from being stripped by the command substitution. The real path is still what
+# is read, with the shell's own redirection error discarded because it would print the raw path.
+shown="$(printf '%sx' "$file" | tr '[:cntrl:]' '?')"
+shown="${shown%x}"
+
 # The file is only ever a redirection source, never an argument, so a name starting with a
 # dash cannot be read as an option.
 rc=0
-size="$(wc -c <"$file")" || rc=$?
+size="$(wc -c 2>/dev/null <"$file")" || rc=$?
 size="${size##* }"
 if [ "$rc" -ne 0 ] || [ -z "$size" ]; then
-  echo "blocked: could not read $file to check it for transition: all. Check the file is readable, then retry." >&2
+  echo "blocked: could not read $shown to check it for transition: all. Check the file is readable, then retry." >&2
   exit 2
 fi
 # No hand-written stylesheet is near this size. The scan below is linear, so the limit bounds
 # the work; a hook that outlasts its timeout fails open.
 if [ "$size" -gt 1048576 ]; then
-  echo "blocked: $file is larger than 1 MiB, which this hook will not scan. Check what was written to it, or check it for transition: all yourself." >&2
+  echo "blocked: $shown is larger than 1 MiB, which this hook will not scan. Check what was written to it, or check it for transition: all yourself." >&2
   exit 2
 fi
 
@@ -93,10 +100,10 @@ verdict="$(
       }
     }
     END { print "@@done" }
-  ' <"$file"
+  ' 2>/dev/null <"$file"
 )" || rc=$?
 if [ "$rc" -ne 0 ] || [ "${verdict##*$'\n'}" != "@@done" ]; then
-  echo "blocked: could not scan $file for transition: all (awk status $rc), so it was not judged. Retry; if it repeats, check free space in the temporary directory." >&2
+  echo "blocked: could not scan $shown for transition: all (awk status $rc), so it was not judged. Retry; if it repeats, check free space in the temporary directory." >&2
   exit 2
 fi
 findings="${verdict%@@done}"
@@ -104,9 +111,9 @@ findings="${findings%$'\n'}"
 
 if [ -n "$findings" ]; then
   {
-    echo "blocked: $file transitions all properties, so layout properties are animated by accident. The write already happened; fix it now."
+    echo "blocked: $shown transitions all properties, so layout properties are animated by accident. The write already happened; fix it now."
     printf '%s\n' "$findings" | while IFS= read -r row; do
-      printf '%s:%s\n' "$file" "$row"
+      printf '%s:%s\n' "$shown" "$row"
     done
     echo "Name the properties instead, for example: transition: opacity 150ms ease-out, transform 150ms ease-out."
   } >&2
