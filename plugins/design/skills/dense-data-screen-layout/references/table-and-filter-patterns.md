@@ -75,3 +75,13 @@ A dense list needs a stable scroll position: restore it when the user returns fr
 - Sortable headers are buttons reachable by keyboard and announce the direction.
 - **Truncate** long text with an ellipsis at the end, only in columns where the start identifies the value. Make the full value reachable by tooltip on hover and focus, or by expanding the row. Never truncate numbers or identifiers.
 - For conformance to WCAG, hand the grid to `accessibility-audit`.
+
+## KPI cards and totals
+
+- A KPI card earns its place with a target, the previous period, a budget or a benchmark shown beside the value, and with a direction that says whether the change is good. Without one of those, drop the card or move the figure into the table's footer.
+- Say what the comparison is: "vs last week", "target 95%". An unlabelled arrow is a guess.
+- Every total, count and sum shown with the table follows the same filters as the rows. After a filter change, the result count, the footer sums and any card on the screen recompute from the same filtered set.
+- Where a figure deliberately ignores the filter, such as an all-time total, label it so ("all accounts") and place it apart from the filtered figures.
+- Reconcile by test: filter to a single row and confirm each total equals that row; filter to nothing and confirm the totals show zero or a dash, not the unfiltered value.
+- With paging, state whether a sum covers the page or the whole result. Prefer the whole result, computed on the server.
+- Rounded parts that do not add to a rounded whole need a note, or show more precision in the table than in the card.

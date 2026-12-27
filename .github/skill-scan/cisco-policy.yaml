@@ -97,6 +97,16 @@ suppressions:
   # Project-kit hook scripts under a skill's assets/hooks/, shipped as opt-in templates (docs/writing-skills.md, Project
   # kit)
   - rule_id: ALLOWED_TOOLS_BASH_VIOLATION
+    skills: ["motion-polish"]
+    paths: ["SKILL.md"]
+    reason: >-
+      The skill's opt-in Project kit ships assets/hooks/flag-transition-all.sh, which the scanner reads as bash the
+      skill runs. It is a template the installer copies on purpose: the hook reads a written stylesheet and reports a
+      transition of all properties, changes nothing and makes no network call. The skill itself does not run it, and
+      the skill's allowed-tools grant is not widened.
+    expires: 2027-05-02
+
+  - rule_id: ALLOWED_TOOLS_BASH_VIOLATION
     skills: ["mutation-testing"]
     paths: ["SKILL.md"]
     reason: >-

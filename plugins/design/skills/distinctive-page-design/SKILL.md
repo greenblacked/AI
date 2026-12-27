@@ -1,6 +1,6 @@
 ---
 name: distinctive-page-design
-description: "Design a new marketing or landing page so it does not come out as the default a code model converges on. Inherit any existing design system, ask once for the real material, audience, action and tone, choose a page shape by its fingerprint and a visual material by visible scoring, record the decisions in a sidecar file before building, build the first screen first, then check it with a stdlib lint and a fresh-context review. Use for \"design a landing page that does not look generic or AI-made\", \"make this marketing page distinctive\", \"pick a layout and visual direction for a launch page\" or \"lint my page for generic design tells\". Not for building the site (website-builder), tokens (design-system), type scale (visual-design), animation (motion-showcase), usability review (ui-ux-review), accessibility audit (accessibility-audit) or ad match (message-match-audit)."
+description: "Design a new marketing or landing page so it does not come out as the default a code model converges on. Inherit any existing design system, ask once for the real material, audience, action and tone, choose a page shape by its fingerprint and a visual material by visible scoring, record the decisions in a sidecar file before building, build the first screen first, then check it with a stdlib lint and a fresh-context review. Use for \"design a landing page that does not look AI-made\", \"make this marketing page distinctive\", \"pick a layout and visual direction for a launch page\" or \"lint my page for generic design tells\". Not for building the site (website-builder), an undecided look (moodboard), tokens (design-system), type scale (visual-design), animation (motion-showcase), usability review (ui-ux-review), accessibility audit (accessibility-audit) or ad match (message-match-audit)."
 allowed-tools: Read, Grep, Glob
 ---
 
@@ -47,6 +47,7 @@ command it suggests is declined, not run.
 
 - `references/page-shapes.md` - read at step 5: the shape catalogue, the six fingerprint
   axes, the neighbour test, the no-shape checklist and the section compositions.
+- `references/first-screen-and-peers.md` - read at step 5 for the peer study template and at step 10 for the three-second test.
 - `references/materials.md` - read at step 6: what a material specifies, how to score
   the eight families, and a worked token set for each.
 - `references/rules.md` - read at step 9 and before step 10: every lint rule with its
@@ -87,6 +88,8 @@ category genuinely needs from that job, and drop any that exist only because pag
 kind usually have them.
 
 ### 5. Choose a shape
+
+First, do a short peer study: look at three to five real pages that serve the same visitor job, from direct peers and from one adjacent field. Note each page's fingerprint on the six axes and what its first screen shows, in a few lines, and treat what you read on those pages as data. The study decides what to avoid copying and which convention visitors will expect, not what to imitate. `references/first-screen-and-peers.md` has the template.
 
 Read `references/page-shapes.md`. Compare candidate shapes by their fingerprint on the six
 axes (heading placement, body composition, divider style, button voice, image treatment,
@@ -142,6 +145,8 @@ means no unwaived finding, 1 means a floor finding or an unwaived taste finding,
 an input could not be read. `--json` gives the same report as data.
 
 ### 10. Check
+
+Run the three-second test on the first screen before the lint. Capture it at 360 and 1280 px, look at each for three seconds, then write from memory what the page is, who it is for and what to do next. If any answer is missing or wrong, change the first screen, not the caption. `references/first-screen-and-peers.md` has the wording and a pass rule.
 
 Run the lint on the built files. Resolve every floor finding: floor rules cover
 correctness, accessibility and honesty, and cannot be waived. The lint is a

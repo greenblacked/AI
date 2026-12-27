@@ -88,6 +88,7 @@ them. Close the task with verified results, blockers and evidence-backed next pr
 | `plugins/learning/skills/` | Learning and teaching: ramp-up, study plans, workshops, mentoring, tacit knowledge and reading research |
 | `plugins/research/skills/` | Research engineering: reproducibility, numerical error, statistics review, HPC and Slurm, scaling and large datasets |
 | `plugins/growth/skills/` | Marketing and growth: content SEO, email deliverability, lifecycle, attribution, community and devrel |
+| `plugins/web/skills/` | Web design and development: agent interfaces, visual direction, posters and product motion |
 | `plugins/*/agents/` | Subagent definitions, validated on the same run as the skills; every plugin is to ship at least one read-only reader |
 | `plugins/*/commands/` | Slash commands the plugin ships, validated on the same run |
 | `plugins/*/skills/*/assets/{rules,hooks,templates}/` | A plugin's project kit, kept inside one skill's `assets/`: a rule template copied into `.claude/rules/`, an opt-in hook template (`<name>.json` plus `<name>.sh`) and a document template. Every plugin is to be a chapter of at least one reader subagent, skills and one kit, in that order; the `plugin-incomplete` warning fails validation for a plugin missing one, and the README has a chapter per plugin to match |
@@ -101,7 +102,7 @@ them. Close the task with verified results, blockers and evidence-backed next pr
 | `docs/` | How to write skills, subagents, commands, `AGENTS.md`, what the project layout loads, and what CI checks |
 | `docs/review-lessons.md` | Defect classes review on this repository has actually caught, each with how it shows up, the check that catches it and the PR that found it first; `implementer` and `reviewer` read it before writing or judging anything |
 | `template/SKILL.md` | Starting point for a new skill |
-| `.claude-plugin/marketplace.json` | Lists the thirty plugins; each discovers its own skills |
+| `.claude-plugin/marketplace.json` | Lists the thirty-one plugins; each discovers its own skills |
 | `.github/workflows/` | `ci.yml`, `security.yml`, `scheduled.yml`, `evals.yml`, `dependabot-auto-merge.yml`, `cut-release.yml`, `prune-branches.yml`, `back-merge.yml`, `release.yml`, `deploy.yml`, `ci-triage.yml`, `strip-pr-attribution.yml`, `strip-comment-attribution.yml` |
 | `listing-budget.json` | Per-plugin ceilings for the skill listing and a per-skill description ratchet; `scripts/check_listing_budget.py` enforces both |
 | `providers.json` | Which AI tools read `AGENTS.md` and load skills, with sources and a checked date; `scripts/providers_table.py` renders it into the README |

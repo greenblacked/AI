@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "web",
+  "description": "Web design and development: interface design for AI and agent features, visual direction before a build, single static posters and art pieces, and tuning the motion inside a shipping product UI. Usability, accessibility, design systems and page design stay with the design plugin.",
+  "author": {
+    "name": "Serhii Zolotov",
+    "url": "https://github.com/greenblacked"
+  },
+  "homepage": "https://github.com/greenblacked/AI",
+  "repository": "https://github.com/greenblacked/AI",
+  "license": "MIT",
+  "keywords": [
+    "web",
+    "design",
+    "interface",
+    "motion",
+    "moodboard"
+  ]
+}
