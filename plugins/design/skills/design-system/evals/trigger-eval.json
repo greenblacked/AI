@@ -18,5 +18,6 @@
   {"query": "review this PR that renames the css variables", "should_trigger": false, "expected": "code-review"},
   {"query": "my godot game's ui theme resource keeps resetting fonts when i reload the project", "should_trigger": false},
   {"query": "which colour palette suits a bakery brand, give me ideas", "should_trigger": false},
+  {"query": "our dropdown open animation feels sluggish, tune the easing and duration", "should_trigger": false, "expected": "motion-polish"},
   {"query": "design the economy and progression for my mobile game", "should_trigger": false, "expected": "game-design-doc"}
 ]

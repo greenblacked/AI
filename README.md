@@ -2,17 +2,17 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="The thirty plugins: coding, family, gamedev, operations, delivery, security, manager, personal, career, design, llm, data, techdocs, assurance, client-apps, product, platform, devtools, smallbiz, backend, languages, linux, databases, observability, embedded, learning, research, growth, iac and toolchain" src="docs/assets/banner-light.svg" width="100%">
+  <img alt="The thirty-one plugins: coding, family, gamedev, operations, delivery, security, manager, personal, career, design, llm, data, techdocs, assurance, client-apps, product, platform, devtools, smallbiz, backend, languages, linux, databases, observability, embedded, learning, research, growth, iac, toolchain and web" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
 # Agent skills
 
 Markdown procedures that an AI coding agent loads when your task matches, with the subagents, commands and project kits that go with them.
 
-549 agent skills, 52 subagents, thirteen slash commands and 30 project kits, in
-thirty plugins you install separately.
+554 agent skills, 53 subagents, thirteen slash commands and 31 project kits, in
+thirty-one plugins you install separately.
 
-[![Skills](https://img.shields.io/badge/skills-549-7c3aed)](#plugins)
+[![Skills](https://img.shields.io/badge/skills-554-7c3aed)](#plugins)
 [![CI](https://github.com/greenblacked/AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/ci.yml)
 [![Security](https://github.com/greenblacked/AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/security.yml)
 [![Scheduled checks](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml)
@@ -49,7 +49,7 @@ Install the plugins you will use rather than all of them. Every description a pl
 stays in context for the whole session, and the runtime caps that listing at about 1% of
 the context window. Past the cap it silently drops the descriptions of the skills you use
 least, which leaves them invocable by name and stops them being chosen on their own. Only
-`personal`, `iac` and `toolchain` fit the default budget on their own. The other twenty-seven are over it,
+`personal`, `iac`, `toolchain` and `web` fit the default budget on their own. The other twenty-seven are over it,
 each by enough that installed alone at least one of its descriptions is dropped. To install
 several, raise the budget in `~/.claude/settings.json`:
 
@@ -77,7 +77,7 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`manager`](#manager) | Engineering leadership | 22 skills, 2 subagents, 2 commands | 1 |
 | [`personal`](#personal) | Money, travel, admin, habits, health and family history | 8 skills, 2 subagents | 1 |
 | [`career`](#career) | Applications, negotiation, speaking and writing | 11 skills, 1 subagent | 1 |
-| [`design`](#design) | Usability, accessibility and design systems | 19 skills, 1 subagent, 1 command | 1 |
+| [`design`](#design) | Usability, accessibility and design systems | 20 skills, 1 subagent, 1 command | 1 |
 | [`llm`](#llm) | Building features on language models: retrieval, structured output, MCP servers, extraction, model migration, agents, latency, batch processing and resilience | 16 skills, 1 subagent | 1 |
 | [`data`](#data) | Analytics data and classical ML: wrong numbers, warehouse cost, metrics, history, experiments and models in production | 22 skills, 1 subagent | 1 |
 | [`techdocs`](#techdocs) | Developer documentation: tested tutorials and samples, drift, stable URLs, API and CLI reference | 12 skills, 1 subagent | 1 |
@@ -98,6 +98,7 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`learning`](#learning) | Learning and teaching: ramp-up, study plans, workshops, mentoring, tacit knowledge, training evaluation, reading research | 16 skills, 1 subagent | 1 |
 | [`research`](#research) | Research engineering: reproducibility, numerical error, convergence, statistics review, HPC and Slurm, scaling, large datasets | 19 skills, 1 subagent | 1 |
 | [`growth`](#growth) | Marketing and growth: content SEO, email deliverability, lifecycle, campaigns, attribution, paid search, community, devrel | 20 skills, 1 subagent | 1 |
+| [`web`](#web) | Web design and development: agent interfaces, visual direction, posters and product motion | 4 skills, 1 subagent | 1 |
 
 Each plugin is a self-contained directory under `plugins/` with its own manifest, so
 installing one does not pull in another's files. Inside a plugin the parts fit together in
@@ -887,7 +888,7 @@ establish.
 #### Skills
 
 <details>
-<summary>design skills (19)</summary>
+<summary>design skills (20)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -902,6 +903,7 @@ establish.
 | [`problem-validation`](plugins/design/skills/problem-validation/SKILL.md) | Test a problem before proposing a solution: prewritten disconfirming criteria, evidence of past behaviour, deidentified interviews and an honest insufficient-evidence decision. |
 | [`product-design`](plugins/design/skills/product-design/SKILL.md) | Build faux product UI for marketing and docs, a simplified window, dashboard, phone screen, notification, terminal or bento grid of the user's own product, framed and cropped for its slot as a still or a one-action scene: one claim first, the product's own tokens and components, simplification by removal, invented but consistent data, and checks at the destination size. |
 | [`ui-ux-review`](plugins/design/skills/ui-ux-review/SKILL.md) | Review one screen or flow against usability heuristics: evidence first, the primary task before polish, every interaction state walked, and each finding written as a problem, a consequence, the smallest fix and a severity from 0 to 4. |
+| [`unslop-ui`](plugins/design/skills/unslop-ui/SKILL.md) | Review an app screen so it does not look AI-generated: walk it against eleven concrete tells such as colour left borders, restated help text, nested modals, badges on every row, layout shift, link-only rows, mismatched skeletons, gradient text, decorative stat heroes and redundant counts, check each for a legitimate exception, then return the smallest fix. |
 | [`usability-test-plan`](plugins/design/skills/usability-test-plan/SKILL.md) | Plan and run a small test with real people: a question tied to a decision, about five participants a round, neutral tasks, think-aloud, task success and SUS, and severity-rated fixes before the next round. |
 | [`visual-design`](plugins/design/skills/visual-design/SKILL.md) | Review or set a screen's visual design: the hierarchy that tells the eye where to go, a type scale, colour roles and a spacing scale, alignment, and the one action that is unambiguously primary. |
 | [`visual-review`](plugins/design/skills/visual-review/SKILL.md) | Review a rendered web UI from screenshots without trusting a vision model for what code can measure: a pinned environment, a viewport and theme matrix, a pixel diff, contrast, overflow and DOM checks, then native-resolution crops with every finding tied to a selector and box or labelled unverified. |
@@ -924,6 +926,41 @@ establish.
 | Skill | Rule | Hook | Template |
 | --- | --- | --- | --- |
 | `distinctive-page-design` | `page-css-floors` | `flag-viewport-width-css` | `decisions-template` |
+
+### Web
+
+Web design and development: the interface of an agent feature, the visual direction before a
+build, single static posters and the motion inside a shipping product. Usability,
+accessibility, design systems and page design are in [design](#design).
+
+Hand the source of a long page or component to `web-interface-reader`; it returns an
+inventory with file and line.
+
+#### Subagents
+
+| Subagent | Reads | Returns |
+| --- | --- | --- |
+| `web-interface-reader` | The markup, styles and client script of a page or component | Structure, control states, motion, reduced-motion handling and waiting states, each with file and line |
+
+#### Skills
+
+<details>
+<summary>web skills (4)</summary>
+
+| Skill | What it does |
+| --- | --- |
+| [`agent-interface-design`](plugins/web/skills/agent-interface-design/SKILL.md) | Design the interface of an agent feature: tool calls as rows, honest progress and a stop control, approvals that stay visible, failures and retries, AI disclosure and feedback, and cost totals with units. |
+| [`moodboard`](plugins/web/skills/moodboard/SKILL.md) | Settle the visual direction before a build: three attributes with their anti-attributes, annotated references, two or three directions with specimens, and one chosen visual anchor. |
+| [`poster-design`](plugins/web/skills/poster-design/SKILL.md) | Make one static poster or art piece as PNG or PDF: a written visual idea first, then format, composition, type and colour, a licence check, and a pass that removes rather than adds. |
+| [`motion-polish`](plugins/web/skills/motion-polish/SKILL.md) | Decide whether a product UI element should animate at all, then tune easing, duration, origin, press feedback, interruptibility, rendering cost and reduced motion, and check it frame by frame. |
+
+</details>
+
+#### Project kit
+
+| Skill | Rule | Hook | Template |
+| --- | --- | --- | --- |
+| `motion-polish` | `product-motion` | `flag-transition-all` | `motion-decision-record` |
 
 ### LLM
 

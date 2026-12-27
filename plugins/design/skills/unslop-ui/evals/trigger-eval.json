@@ -1,0 +1,22 @@
+[
+  {"query": "this screen looks AI-generated, fix the colored left borders and extra text", "should_trigger": true},
+  {"query": "unslop my UI, the modals are nested and the rows aren't fully clickable", "should_trigger": true},
+  {"query": "the interface looks sloppy and generated, remove the badges on every row", "should_trigger": true},
+  {"query": "make this component not look like AI output, use one skeleton", "should_trigger": true},
+  {"query": "this generated-looking form jumps as it loads and reads like AI wrote it, unslop it", "should_trigger": true},
+  {"query": "my mockup has the typical AI tells, critique and delete the extra text", "should_trigger": true},
+  {"query": "review this app screen for AI-generated UI patterns", "should_trigger": true},
+  {"query": "our cards look AI-made with colored left borders and tiny View links", "should_trigger": true},
+  {"query": "the loading skeletons all differ and the screen looks generated, unslop it", "should_trigger": true},
+  {"query": "this dialog stack looks AI-made, never nest modals", "should_trigger": true},
+  {"query": "do a full usability heuristic review of this checkout flow", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "audit this page for WCAG 2.2 Level AA issues", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "design a distinctive landing page that doesn't look generic", "should_trigger": false, "expected": "distinctive-page-design"},
+  {"query": "rewrite the microcopy for all the buttons and error messages", "should_trigger": false, "expected": "content-design"},
+  {"query": "set up design tokens and component states for the button", "should_trigger": false, "expected": "design-system"},
+  {"query": "plan a usability test with five participants", "should_trigger": false, "expected": "usability-test-plan"},
+  {"query": "choose the loading state, sticky header and row actions for this data table", "should_trigger": false, "expected": "dense-data-screen-layout"},
+  {"query": "review the visual hierarchy and type scale on this screen", "should_trigger": false, "expected": "visual-design"},
+  {"query": "check if this form's field order and validation timing make sense", "should_trigger": false, "expected": "form-design"},
+  {"query": "lint my landing page for generic design tells like a purple gradient and icon card row", "should_trigger": false, "expected": "distinctive-page-design"}
+]

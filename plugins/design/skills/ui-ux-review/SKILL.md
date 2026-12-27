@@ -35,9 +35,13 @@ Call the binary, not `npx playwright`: when the package is not installed locally
 
 If a page or flow sits behind a login or cannot be reached, say which parts you could not see rather than reviewing around them.
 
+Check each capture before judging it. Open the file and confirm that it exists, is not zero bytes or one flat colour, has the width you asked for, and shows the intended screen rather than a login wall, cookie banner, error page or half-loaded skeleton. A capture that fails any of these is not evidence: recapture it or list the screen under "not reviewed". Never write a finding from a file you did not open.
+
 ### 3. Walk the primary task path first
 
 Go from entry to done as the person in step 1 would, counting the steps, the decisions and the places where they must remember something from an earlier screen. Record findings on that path before looking at anything off it. A secondary page with a misaligned icon does not belong in the same list as a checkout that drops the cart on a back button.
+
+Add a short persona and load check on the same walk: name one novice and one expert variant of the person in step 1, then note per screen how many things compete for attention at once, how many choices the user must weigh before acting, and what they must hold in memory from a previous screen. A screen that is fine for the expert and overloads the novice is a finding with the persona named. `references/rereview-and-personas.md` has the prompts.
 
 ### 4. Walk every state of every control on the path
 
@@ -66,6 +70,10 @@ If you cannot write the consequence, you do not have a finding, you have a prefe
 
 Order by severity, then by position on the primary task path. Lead with anything rated 3 or 4 and say plainly when there is none. State what you did not review: states you could not reach, viewports you did not capture, flows you were not shown. Close with what this review cannot settle, which is what real users do. Say that a test with five participants answers it, and name `usability-test-plan`. Do not pad the list to look thorough, because a long list of 1s hides the one 4.
 
+### 8. Re-review mode
+
+When earlier findings exist, review the new build against them before looking for anything new. Give every earlier finding one status (fixed, partly fixed, not fixed, no longer applicable or regressed) with fresh evidence from a new capture, then list new findings separately and say which were introduced by the fixes. Report the counts by severity before and after. The procedure and the table are in `references/rereview-and-personas.md`.
+
 ## Anti-patterns
 
 **Reporting taste as a finding.** "Use 8px radius" has no consequence and invites a preference argument. Report the consequence of the inconsistency ("two button radii on one screen make the secondary action look disabled") or leave it out.
@@ -80,4 +88,5 @@ Order by severity, then by position on the primary task path. Lead with anything
 
 ## References
 
+- `references/rereview-and-personas.md`: read at step 3 for the persona and cognitive-load prompts, and at step 8 when earlier findings exist.
 - `references/heuristics.md`: read at step 4 for the state matrix, and at steps 5 and 6 for the ten heuristics with what each looks like on a screen, the severity scale and the platform control sizes.

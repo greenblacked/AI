@@ -26,27 +26,31 @@ Write one sentence: who uses this screen, how often, and what single decision it
 
 Keep a column only if the user compares values across rows or acts on it. Put the identifying column first, then the ones that drive the decision, then the rest. Cut columns nobody sorts by or reads; offer them in a column picker instead.
 
-### 3. Align and format for scanning
+### 3. Show a KPI card only with a target or comparison
+
+A headline number with no target, prior period or benchmark gives the user nothing to act on. Add one of those or leave the card out. Totals above a table must reconcile with the rows after filtering: see `references/table-and-filter-patterns.md`, section "KPI cards and totals".
+
+### 4. Align and format for scanning
 
 Right-align numbers and use tabular figures so digits line up; left-align text. Put units in the header, not in every cell. Keep one date and one currency format across the screen. See `references/table-and-filter-patterns.md` for the full rules.
 
-### 4. Set sort, filter and search defaults
+### 5. Set sort, filter and search defaults
 
 Default sort answers the decision (newest first, highest risk first), not the database order. Show the active filters as removable chips above the table, keep sort and filters in the URL so back, reload and sharing all work, and show the result count.
 
-### 5. Design selection and actions
+### 6. Design selection and actions
 
 One primary action for the screen, a small set of row actions, the rest in a menu. Selecting rows raises a persistent bar with the selection count and the bulk actions; say what "select all" covers when results span pages.
 
-### 6. Pick the density and the scroll model
+### 7. Pick the density and the scroll model
 
 Offer compact and comfortable as a user setting, not a redesign. Keep the header and the key column sticky. Choose paging, infinite scroll or virtualisation by whether people return to a place in the list; a dense list needs a stable scroll position.
 
-### 7. Design the table's own states
+### 8. Design the table's own states
 
 Loading keeps the layout with placeholder rows. Empty explains what will appear and offers the first action. Zero results names the filters causing it and clears them in one step. Error keeps the last good data where it can and offers a retry.
 
-### 8. Check the grid by keyboard
+### 9. Check the grid by keyboard
 
 Arrow keys move between cells or rows, space selects, enter opens, and focus is always visible. Truncate with an ellipsis only where the full value is reachable by tooltip, expand or detail view.
 
@@ -64,8 +68,12 @@ Arrow keys move between cells or rows, space selects, enter opens, and focus is 
 
 **Bulk actions with no count.** The user cannot tell how many rows an action will touch.
 
+**KPI card with no target.** A big number the user cannot judge as good or bad.
+
+**Totals that ignore the filter.** The header says 1,240 while the rows add up to 310.
+
 **Truncation with no way to read the rest.** The value is cut and unrecoverable.
 
 ## References
 
-- `references/table-and-filter-patterns.md`: read for the column and alignment rules, the filter and URL-state pattern, selection and bulk-action behaviour, the density and sticky rules, the paging decision, the four table states and the keyboard model.
+- `references/table-and-filter-patterns.md`: read for the column and alignment rules, KPI cards and reconciling totals, the filter and URL-state pattern, selection and bulk-action behaviour, the density and sticky rules, the paging decision, the four table states and the keyboard model.
