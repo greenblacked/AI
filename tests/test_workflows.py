@@ -892,6 +892,22 @@ def test_the_cisco_pin_is_the_version_its_lock_installs():
     assert locked(SKILL_SCAN_JOBS["skill-scanner"])["cisco-ai-skill-scanner"] == pinned
 
 
+def test_the_skill_review_installs_only_the_client_at_the_scanner_lock_entries():
+    def entries(path: str) -> dict[str, str]:
+        text = (REPO / path).read_text(encoding="utf-8")
+        pattern = r"^([A-Za-z0-9_.-]+)(==[^\n]*\\\n(?:    --hash=[^\n]*\n)+)"
+        return dict(re.findall(pattern, text, re.MULTILINE))
+
+    requirements = ".github/requirements/skill-review.txt"
+    body = security_job("skill-review")
+    assert f"--require-hashes --only-binary=:all: -r {requirements}" in body
+    assert "skill-scanner.txt" not in "".join(run_blocks(body))
+    review, scanner = entries(requirements), entries(SKILL_SCAN_JOBS["skill-scanner"])
+    assert review.keys() == locked(requirements).keys()
+    assert "anthropic" in review and "litellm" not in review
+    assert review == {name: scanner.get(name) for name in review}
+
+
 def test_skillspector_is_installed_from_the_checked_commit_not_a_tarball():
     text = SECURITY_WORKFLOW.read_text(encoding="utf-8")
     commit = re.search(r"^  SKILLSPECTOR_COMMIT: '([0-9a-f]{40})'$", text, re.MULTILINE)

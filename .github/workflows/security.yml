@@ -847,15 +847,15 @@ jobs:
             echo "::error title=missing secret SKILL_REVIEW_API_KEY::$msg"
             exit 1
           fi
-      # The scanner's lock already carries the vendor's client, hashed, so this installs that
-      # same file rather than keeping a second lock in step with it.
+      # Only the client and its dependencies: every installed package runs beside the key. Its
+      # entries are copied from the scanner's lock, and a test keeps the two in step.
       - name: Install the model client
         if: steps.changed.outputs.count != '0'
         run: |
           set -Eeuo pipefail
           python -m venv "$RUNNER_TEMP/skill-review-venv"
           "$RUNNER_TEMP/skill-review-venv/bin/python" -m pip install --quiet \
-            --require-hashes --only-binary=:all: -r .github/requirements/skill-scanner.txt
+            --require-hashes --only-binary=:all: -r .github/requirements/skill-review.txt
       # Every tracked file of each changed skill is sent, and nothing else.
       - name: Review each changed skill
         if: steps.changed.outputs.count != '0'
