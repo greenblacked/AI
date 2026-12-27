@@ -1020,6 +1020,8 @@ def test_a_differently_cased_skill_file_is_refused(repo, name):
     repo.commit("skill case")
     with pytest.raises(shims.DefinitionError, match="SKILL.md"):
         shims.check_plugin_roots(repo.path)
+
+
 @pytest.mark.parametrize(
     "rel", ["skills/shared/setup.sh", "skills/loose.md", "skills/group/nested/SKILL.md"]
 )
@@ -1029,8 +1031,6 @@ def test_a_file_under_skills_that_no_scanner_reads_is_refused(repo, rel):
     repo.commit("stray")
     with pytest.raises(shims.DefinitionError, match="in no skill"):
         shims.list_definitions(repo.path)
-
-
 
 
 def test_a_nested_lower_case_skill_md_is_not_a_skill_file(repo):

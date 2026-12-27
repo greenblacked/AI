@@ -11,6 +11,15 @@
 policy_name: skills-repo
 policy_version: "1.0"
 
+# What the model pass (--use-llm) may read of one skill. The preset stops at 20,000 characters
+# of SKILL.md and 100,000 in all, and leaves the rest out with an INFO finding. These cover the
+# largest skill in the tree whole; scripts/skill_model_review.py fails a skill that exceeds them.
+llm_analysis:
+  max_instruction_body_chars: 200000
+  max_code_file_chars: 400000
+  max_referenced_file_chars: 400000
+  max_total_prompt_chars: 1600000
+
 suppressions:
   # Defensive descriptions of fetch-and-run risk (FP class: defensive description of an attack)
   - rule_id: ACTIVE_REMOTE_ACQUIRE_EXECUTE

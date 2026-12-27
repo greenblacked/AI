@@ -1087,3 +1087,20 @@ def test_the_manifest_line_pattern_is_the_same_in_every_step():
         assert len(lines) == 2, name
         assert len({line.strip() for line in lines}) == 1, name
     assert re.search(r"part='\[a-z0-9\]\+\(-\[a-z0-9\]\+\)\*'", text)
+
+
+@pytest.mark.parametrize("is_set", ["true", "false", ""])
+def test_a_missing_model_key_fails_and_names_the_secret(tmp_path, is_set):
+    text = WORKFLOW.read_text(encoding="utf-8")
+    # Both jobs that call a model carry the same step, so neither can quietly skip.
+    assert text.count("- name: Require the model key") == 2
+    assert text.count("KEY_IS_SET: ${{ secrets.SKILL_REVIEW_API_KEY != '' }}") == 2
+    result = subprocess.run(  # noqa: S603
+        ["bash", "-c", step("Require the model key")],  # noqa: S607
+        capture_output=True,
+        text=True,
+        env={"PATH": "/usr/bin:/bin", "KEY_IS_SET": is_set},
+        check=False,
+    )
+    assert result.returncode == (0 if is_set == "true" else 1)
+    assert ("missing secret SKILL_REVIEW_API_KEY" in result.stdout) is (is_set != "true")

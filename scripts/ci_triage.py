@@ -170,6 +170,11 @@ CAUSES: dict[str, tuple[str, str]] = {
         "scripts/skill_scan_gate.py (docs/ci.md has the steps)",
         "security.yml",
     ),
+    "skill security review": (
+        "scripts/skill_model_review.py select, then review, with a model key in the "
+        "environment (docs/ci.md has the steps)",
+        "security.yml",
+    ),
     "permissions audit": (
         "review docs/ci.md's four shell invariants by eye; no script reproduces this locally yet",
         "security.yml",

@@ -15,6 +15,7 @@ change the verdict on a skill or definition the diff never touches, so it re-sca
 | --- | --- | --- |
 | `cisco-policy.yaml` | `skill-scanner` (`cisco skill scan`) | Suppressions for cisco-ai-skill-scanner, each scoped to one rule, the named skills and one file |
 | `skillspector-accepted.json` | `skillspector` (`skillspector skill scan`), through `scripts/skill_scan_gate.py` | Accepted SkillSpector findings, each keyed on rule, path and matched text; AE1 also includes its evidence reasons |
+| `model-review-accepted.json` | `skill-scanner` and `skill-review`, through `scripts/skill_model_review.py` | Skills accepted after a model finding, each at one content digest |
 
 ## Definitions
 
@@ -101,6 +102,15 @@ a few characters — `rm -rf /`, `&& rm -`, `| sudo`, `--privileged`, `.env`, `k
 `access token` — which recur in almost any text about the same subject, so each acts close
 to a suppression of its rule for the whole file. They stand as triaged today; tighten each
 to the longer span around it at the next refresh rather than carrying it forward.
+
+A model finding has no stable text to key on, so `model-review-accepted.json` accepts a whole
+skill at one content digest: `skill`, `sha256` (the job prints it), `pass` (`judge` for Cisco's
+model pass, `review` for `skill-review`), `class` and `reason`. The same triage rule holds, and
+the reason answers every finding the run listed. Any edit to the skill reopens it, so there is
+no entry to prune beyond ones for skills that have since changed.
+
+Medium findings of the two pattern scanners do not fail a run. Cisco's are listed in the job
+log and counted on the summary page.
 
 ## When a scan fails
 

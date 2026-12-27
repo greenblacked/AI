@@ -43,6 +43,11 @@ env:
   # The commit is checked after the fetch, so the tag moving cannot change what runs.
   SKILLSPECTOR_VERSION: '2.13.1'
   SKILLSPECTOR_COMMIT: 'f3b25697d76256998ca9d42c198d256258d4c035'
+  # The two models that read a changed skill, by exact id because an alias moves. They
+  # follow the tiers in .claude/agents/: the one that judges a change runs behind the Cisco
+  # scanner, the one that reviews security runs on its own.
+  SKILL_JUDGE_MODEL: 'claude-opus-5-5'
+  SKILL_REVIEW_MODEL: 'claude-fable-5-2'
 
 jobs:
   secrets:
@@ -324,13 +329,15 @@ jobs:
   skill-scanner:
     name: cisco skill scan
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+          # The model pass reads only the skills a pull request changes, which needs its base.
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.13'
@@ -484,6 +491,68 @@ jobs:
             exit 1
           fi
           echo "scanned $scanned of $expected subagents and commands"
+      # The model pass, over the skills a pull request adds or changes and nothing else: the
+      # text of those skill folders is what leaves the runner. Other events re-read nothing,
+      # because every skill on them arrived through a pull request that was judged.
+      - name: List the skills this pull request changes
+        id: changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -Eeuo pipefail
+          python3 scripts/skill_model_review.py select --event "$EVENT_NAME" --base "$BASE_SHA" \
+            --out "$RUNNER_TEMP/changed-skills.txt" --github-output "$GITHUB_OUTPUT"
+      # A missing key fails rather than skips: a skill nobody read must not look reviewed.
+      - name: Require the model key
+        if: steps.changed.outputs.count != '0'
+        env:
+          KEY_IS_SET: ${{ secrets.SKILL_REVIEW_API_KEY != '' }}
+        run: |
+          set -Eeuo pipefail
+          if [ "$KEY_IS_SET" != true ]; then
+            msg="this pull request changes a skill, and the repository secret SKILL_REVIEW_API_KEY"
+            msg+=" is not set or not available to it (a fork gets no secrets), so no model read it"
+            echo "::error title=missing secret SKILL_REVIEW_API_KEY::$msg"
+            exit 1
+          fi
+      # The key reaches this step and no other. The exit code is kept, not trusted: a failed
+      # model call still exits 0, which the gate below reads out of the report.
+      - name: Scan the changed skills with the model pass
+        if: steps.changed.outputs.count != '0'
+        env:
+          SKILL_SCANNER_LLM_API_KEY: ${{ secrets.SKILL_REVIEW_API_KEY }}
+          SKILL_SCANNER_LLM_MODEL: ${{ env.SKILL_JUDGE_MODEL }}
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/skill-scanner/judge"
+          mkdir -p "$out"
+          running=0
+          while IFS= read -r skill; do
+            rest="${skill#plugins/}"
+            name="${rest%%/*}__${skill##*/}"
+            (
+              rc=0
+              "$RUNNER_TEMP/skill-scanner-venv/bin/skill-scanner" scan "$skill" \
+                --use-llm --llm-max-tokens 16000 \
+                --policy .github/skill-scan/cisco-policy.yaml \
+                --format json --output-json "$out/$name.json" >"$out/$name.log" 2>&1 || rc=$?
+              printf '%s\n' "$rc" > "$out/$name.rc"
+            ) &
+            running=$((running + 1))
+            if [ "$running" -ge 4 ]; then
+              wait -n || true
+              running=$((running - 1))
+            fi
+          done < "$RUNNER_TEMP/changed-skills.txt"
+          wait
+      - name: Gate on what the model pass found
+        if: steps.changed.outputs.count != '0'
+        run: |
+          set -Eeuo pipefail
+          python3 scripts/skill_model_review.py judge \
+            --skills "$RUNNER_TEMP/changed-skills.txt" --results "$RUNNER_TEMP/skill-scanner/judge" \
+            --accepted .github/skill-scan/model-review-accepted.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
@@ -740,6 +809,69 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  skill-review:
+    name: skill security review
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: List the skills this pull request changes
+        id: changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -Eeuo pipefail
+          python3 scripts/skill_model_review.py select --event "$EVENT_NAME" --base "$BASE_SHA" \
+            --out "$RUNNER_TEMP/changed-skills.txt" --github-output "$GITHUB_OUTPUT"
+      - name: Require the model key
+        if: steps.changed.outputs.count != '0'
+        env:
+          KEY_IS_SET: ${{ secrets.SKILL_REVIEW_API_KEY != '' }}
+        run: |
+          set -Eeuo pipefail
+          if [ "$KEY_IS_SET" != true ]; then
+            msg="this pull request changes a skill, and the repository secret SKILL_REVIEW_API_KEY"
+            msg+=" is not set or not available to it (a fork gets no secrets), so no model read it"
+            echo "::error title=missing secret SKILL_REVIEW_API_KEY::$msg"
+            exit 1
+          fi
+      # The scanner's lock already carries the vendor's client, hashed, so this installs that
+      # same file rather than keeping a second lock in step with it.
+      - name: Install the model client
+        if: steps.changed.outputs.count != '0'
+        run: |
+          set -Eeuo pipefail
+          python -m venv "$RUNNER_TEMP/skill-review-venv"
+          "$RUNNER_TEMP/skill-review-venv/bin/python" -m pip install --quiet \
+            --require-hashes --only-binary=:all: -r .github/requirements/skill-scanner.txt
+      # Every tracked file of each changed skill is sent, and nothing else.
+      - name: Review each changed skill
+        if: steps.changed.outputs.count != '0'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.SKILL_REVIEW_API_KEY }}
+        run: |
+          set -Eeuo pipefail
+          "$RUNNER_TEMP/skill-review-venv/bin/python" scripts/skill_model_review.py review \
+            --skills "$RUNNER_TEMP/changed-skills.txt" --out "$RUNNER_TEMP/skill-review" \
+            --model "$SKILL_REVIEW_MODEL" \
+            --accepted .github/skill-scan/model-review-accepted.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always() && steps.changed.outputs.count != '0'
+        with:
+          name: skill-review-report
+          path: ${{ runner.temp }}/skill-review
+          if-no-files-found: warn
+          retention-days: 14
+
   security:
     # The required status check for this workflow. `ci` in ci.yml is the other one;
     # between them they cover every job, and neither name changes when the jobs
@@ -754,6 +886,7 @@ jobs:
       - permissions-audit
       - skill-scanner
       - skillspector
+      - skill-review
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -768,4 +901,5 @@ jobs:
         run: |
           set -Eeuo pipefail
           python3 scripts/check_job_results.py \
-            secrets workflows python codeql permissions-audit skill-scanner skillspector
+            secrets workflows python codeql permissions-audit skill-scanner skillspector \
+            skill-review
