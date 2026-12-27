@@ -35,10 +35,14 @@ hardware.
 ## Playwright WebKit
 
 ```bash
-npx playwright install webkit
-npx playwright open --browser webkit https://staging.example.com/checkout
-npx playwright test --project=webkit                   # when playwright.config defines it
+npx --no-install playwright install webkit
+npx --no-install playwright open --browser webkit https://staging.example.com/checkout
+npx --no-install playwright test --project=webkit      # when playwright.config defines it
 ```
+
+`--no-install` runs the project's own copy or fails. Without it, a project that lacks
+Playwright gets whatever release the registry serves that day, fetched and run unasked; add
+`@playwright/test` as a dev dependency at an exact version instead.
 
 It runs on Linux, macOS and Windows, which makes it the practical choice for a
 regression test in CI. It is a WebKit build, not Safari: it shares the JavaScript engine

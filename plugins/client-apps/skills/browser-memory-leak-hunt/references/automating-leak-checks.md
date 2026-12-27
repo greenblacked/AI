@@ -96,8 +96,11 @@ async function back(page) {
 module.exports = { url, action, back };
 ```
 
+Add `memlab` as a dev dependency at an exact version, then run the installed copy. Without
+`--no-install`, `npx` fetches and runs whatever release the registry serves that day.
+
 ```bash
-npx memlab run --scenario scenario.js
+npx --no-install memlab run --scenario scenario.js
 ```
 
 Use it when a leak is suspected across many interactions and you want the retainer traces

@@ -56,8 +56,10 @@ under `src/` can include stylesheets and JSON.
 ## JavaScript and TypeScript: Stryker
 
 - **Scope.** `--mutate` takes comma-separated globs, and each entry may carry a line range:
-  `npx stryker run --mutate "src/pricing.ts:40-72,src/discount.ts:12-19"`. Build the list
-  from `changed_ranges.py`. Alternatively, `--incremental` reuses the previous run's results
+  `npx --no-install stryker run --mutate "src/pricing.ts:40-72,src/discount.ts:12-19"`. The
+  flag keeps `npx` to the project's own `@stryker-mutator/core`; where that is not installed,
+  plain `npx stryker` fetches the unmaintained `stryker` package instead. Build the list from
+  `changed_ranges.py`. Alternatively, `--incremental` reuses the previous run's results
   from `reports/stryker-incremental.json` and re-tests only mutants whose code or covering
   tests changed; keep that file between CI runs as a cache.
 - **Speed.** `"coverageAnalysis": "perTest"` in the config runs each mutant against only the
