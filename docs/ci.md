@@ -244,8 +244,10 @@ and how to refresh a baseline after a scanner bump.
   `hatchling` and no build isolation. That commit is tag `v2.13.1`, which sits on a
   release branch rather than on upstream's `main`. A GitHub tarball is not used because
   its bytes are not guaranteed stable, so no digest could be recorded for one.
-- Only static analysers run. Cisco's `--use-llm`, `--use-virustotal`, `--use-aidefense`,
-  `--use-osv`, `--enable-meta` and `--adjudicate` are never passed, and SkillSpector runs
+- Only static analysers run over the whole tree, Cisco's with `--use-behavioral`, a data-flow
+  analysis that needs no network and no key. Its `--use-virustotal`, `--use-aidefense`,
+  `--use-osv`, `--enable-meta` and `--adjudicate` are never passed, `--use-llm` is passed only
+  in the model pass below, and SkillSpector runs
   with `--no-llm`. SkillSpector's SC4 check still asks `api.osv.dev` about any declared
   dependency file in a skill; this tree has none today.
 - Cisco scans everything in about a minute and is gated by its own policy file: each

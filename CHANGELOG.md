@@ -15,6 +15,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 ### Security
 
 - Refuse a file under a plugin's `skills/` that belongs to no skill. Neither scanner read one, so a script in `skills/shared/` that a `SKILL.md` told the agent to run passed every check.
+- Cisco's scan adds its offline data-flow analysis, lists medium findings in the log and counts each severity on the summary page.
 
 ### Added
 
