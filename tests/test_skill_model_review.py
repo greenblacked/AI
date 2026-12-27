@@ -327,12 +327,18 @@ def test_the_request_holds_the_skill_files_and_no_tools(repo, monkeypatch):
     assert json.loads((out / "demo__alpha.json").read_text())["findings"] == []
 
 
-def test_a_model_finding_blocks_and_another_model_answering_is_named(repo, monkeypatch, capsys):
-    fake = FakeAnthropic(json.dumps({"findings": [FINDING]}), model="other")
+def test_a_model_finding_from_the_requested_model_blocks(repo, monkeypatch, capsys):
+    fake = FakeAnthropic(json.dumps({"findings": [FINDING]}))
     assert run_review(repo, monkeypatch, fake)[0] == 1
-    out = capsys.readouterr().out
-    assert "was answered by other" in out
-    assert "MEDIUM: Runs a download" in out
+    assert "MEDIUM: Runs a download" in capsys.readouterr().out
+
+
+def test_a_clean_answer_from_another_model_fails(repo, monkeypatch, capsys):
+    rc, out = run_review(repo, monkeypatch, FakeAnthropic(model="other"))
+    assert rc == 1
+    assert "'other' answered, not the requested 'm'" in capsys.readouterr().out
+    # The report is still kept, so the run shows which model answered and what it said.
+    assert json.loads((out / "demo__alpha.json").read_text())["model"] == "other"
 
 
 @pytest.mark.parametrize(

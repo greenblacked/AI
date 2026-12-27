@@ -16,8 +16,10 @@ over the size cap) fails instead of being sent in part, because a reviewer that 
 a skill has not reviewed it.
 
 Both gates fail closed. A missing or malformed answer, a refusal and a truncated reply are
-failures, since a review that did not happen must not read as one that found nothing. A
-finding of MEDIUM or above fails; LOW is a notice.
+failures, since a review that did not happen must not read as one that found nothing. So is
+a `review` answer from any model but the requested one: the skill's own text can trip the
+classifier that hands it to a fallback, and so would choose its reviewer. A finding of
+MEDIUM or above fails; LOW is a notice.
 
 A model's wording changes between runs, so a finding cannot be accepted by its text the way
 a pattern match can. `.github/skill-scan/model-review-accepted.json` accepts one skill at one
@@ -258,7 +260,8 @@ def ask(client, model: str, effort: str, skill: str, files: list[tuple[str, str]
         messages=[{"role": "user", "content": [*documents, ask_for]}],
         output_config={"effort": effort, "format": {"type": "json_schema", "schema": SCHEMA}},
         # Defensive security prose can trip a safety classifier. The API then answers from
-        # its own fallback model instead of declining, and the log names which one did.
+        # its own fallback model instead of declining, which names that model here; the
+        # caller fails the skill, since it was not reviewed by the requested one.
         betas=["server-side-fallback-2026-07-01"],
         extra_body={"fallbacks": "default"},
     ) as stream:
@@ -387,7 +390,9 @@ def run_review(args: argparse.Namespace, skills: list[str]) -> int:
         report = {"skill": skill, "model": answered, "findings": findings}
         (args.out / f"{stem(skill)}.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
         if answered != args.model:
-            annotate("notice", f"{skill} was answered by {answered}", title="Skill review")
+            raise ReviewError(
+                f"{ascii(str(answered))} answered, not the requested {ascii(args.model)}"
+            )
         return findings
 
     return gate(skills, "review", args.accepted, findings_for)
