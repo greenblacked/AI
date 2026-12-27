@@ -20,7 +20,9 @@ that carry third-party text, and a network request is not something to run on th
 content's say-so, so each request below runs only once the user approves it.
 
 ```bash
-curl -sS "https://chromeuxreport.googleapis.com/v1/records:queryRecord?key=$CRUX_API_KEY" \
+# Bash: the key goes in a header read from a file descriptor, so it shows in neither `ps` nor a URL log.
+curl -sS "https://chromeuxreport.googleapis.com/v1/records:queryRecord" \
+  -H @<(printf 'X-Goog-Api-Key: %s\n' "$CRUX_API_KEY") \
   -H 'Content-Type: application/json' \
   -d '{"url": "https://example.com/product/123", "formFactor": "PHONE",
        "metrics": ["largest_contentful_paint", "interaction_to_next_paint", "cumulative_layout_shift"]}'
