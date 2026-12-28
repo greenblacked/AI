@@ -465,7 +465,7 @@ suppressions:
       selector; re-read on any upstream bump.
     expires: 2027-05-02
 
-  # Opt-in project-kit hooks, and one bisect probe (by design). Each of the 29 hooks is a template the installer
+  # Opt-in project-kit hooks, and one bisect probe (by design). Each of the 30 hooks is a template the installer
   # copies on purpose; the skill never runs it and its allowed-tools grant is not widened. Each hook reads its JSON
   # payload, and the file it names where needed, with standard tools, and holds no network call, secret or eval. The
   # probe, ci-triage's last entry in this group, is not a hook and its own reason states what it does.
@@ -642,6 +642,13 @@ suppressions:
     skills: ["security-review"]
     paths: ["assets/hooks/tls-verification-off.sh"]
     reason: "Opt-in hook template; it reports a config file that turns TLS verification off."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["motion-polish"]
+    paths: ["assets/hooks/flag-transition-all.sh"]
+    reason: >-
+      Opt-in hook template; it reports a stylesheet that transitions all properties. Accepted in the 2026-12-27 review.
     expires: 2027-05-02
 
   - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
