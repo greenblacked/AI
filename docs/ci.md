@@ -35,7 +35,10 @@ same-repository branch can change the step, as it can add any workflow of its ow
 or Dependabot PR gets a read-only token, and the job condition or the script's own checks
 skip both. It does not run while the PR has a merge conflict. The terminal footer may be bare or italicized with its
 separator. The header must start the body and pair the author's login comment with the
-project-thread line. Standalone links, ambiguous footer examples and any body with an HTML comment before the footer (after the hosted header is removed) remain for review.
+project-thread line. The author's login comment may also stand alone as the first line: the
+italicized footer and its separator are then removed and the comment is kept. Standalone links,
+ambiguous footer examples and any body with another HTML comment before the footer (after the
+hosted header is removed) remain for review.
 CI requires a successful metadata read before checking attribution. It retries against
 fresh PR text after an attribution finding, and checks commit and branch attribution
 before retrying.
