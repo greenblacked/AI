@@ -51,6 +51,10 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 - `back-merge.yml`: once a promotion pull request has merged, it opens the pull requests that merge `stage` and `main` back down, `stage` into `dev` after a promotion into `stage`, and `main` into `stage` and `main` into `dev` after one into `main`. It runs on a `push` to `stage` or `main` only, and `scripts/back_merge.py` then asks GitHub which pull request the pushed commit belongs to and acts only when it is merged into that branch from this repository, from a `release/promote-dev-to-stage` or `release/promote-stage-to-main` head, with the pushed commit as its `merge_commit_sha`; anything else is a notice. Because a push has `GITHUB_REF` set to the branch, the `back-merge` environment limited to `stage` and `main` is effective, and the checkout is the protected branch's tip. Each pull request comes from a branch the job creates with `POST git/refs` at the pushed commit, `chore/back-merge-<source>-to-<destination>-<shortsha>`, using the App's token; it never moves, forces, reuses or deletes a ref, and the workflow token is `contents: read` only. It skips a pair that already has an open pull request or nothing to merge, and flags a conflict without resolving it. A GitHub App token in that environment is required, since pull requests made with `GITHUB_TOKEN` start none of the required checks: without it the job only prints a notice, and a bad key fails the job. `scripts/check_naming.py` gains `_PRE_RULE_COMMITS`, a list of released commits exempt from the subject rules by full 40-character SHA, holding only `5a91a7d`, so the first `stage` into `dev` back-merge passes `naming`. `docs/ci.md` says what to set up and how to resolve a conflict by hand.
 
+### Removed
+
+- `evals.yml`, its three locked model CLI clients and `scripts/install_eval_cli.py`, so no workflow reads a model key. Trigger scoring and the reviewer benchmark are run by hand with a signed-in CLI. Three benchmark cases that patched the removed files are gone, and a test now fails when a workflow reads a repository secret outside a reviewed list.
+
 ## [0.6.1] - 2026-11-17
 
 ### Security

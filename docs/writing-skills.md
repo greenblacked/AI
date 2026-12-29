@@ -412,8 +412,8 @@ for one skill and a negative for its neighbour is the strongest test either set 
 contain, because it names the exact sibling the description has to beat.
 
 Scoring the queries needs a model, so it lives somewhere else:
-[`scripts/run_trigger_eval.py`](../scripts/run_trigger_eval.py), driven manually by the
-`.github/workflows/evals.yml` workflow. The split is the whole design. The schema check is
+[`scripts/run_trigger_eval.py`](../scripts/run_trigger_eval.py), run by hand and by
+no workflow. The split is the whole design. The schema check is
 deterministic and free, so it gates every push; the scoring is sampled and costs money, so
 it gates nothing at all. A gate that is occasionally wrong is a gate people learn to
 override, and once they learn that, the gates that matter stop working too.

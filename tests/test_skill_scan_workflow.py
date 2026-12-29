@@ -6,9 +6,8 @@ prints a summary of Cisco's findings into the job log, where a path or rule id t
 report carries verbatim could otherwise open a workflow command. `Gate on new high and
 critical findings` rescans a skill whose scan ran out of time, so a runner stall neither
 passes nor fails a skill on what the scanner never read. All are bash embedded in the
-workflow, so each is pulled out of the real file and executed, the way
-`test_evals_workflow.py` does, rather than copied into a second version that would drift
-from the one CI runs.
+workflow, so each is pulled out of the real file and executed rather than
+copied into a second version that would drift from the one CI runs.
 """
 
 from __future__ import annotations
@@ -23,8 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import REPO
-from tests.test_evals_workflow import _extract_run_block
+from tests.conftest import REPO, _extract_run_block
 
 WORKFLOW = REPO / ".github" / "workflows" / "security.yml"
 ALPHA = "plugins/demo/skills/alpha"
