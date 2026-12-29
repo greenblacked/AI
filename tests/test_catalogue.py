@@ -1912,8 +1912,8 @@ def test_a_workflow_with_no_jobs_is_reported_not_skipped(tmp_path, capsys):
 
 
 def test_a_later_table_in_the_same_section_is_not_read_as_job_rows(tmp_path, capsys):
-    # `evals.yml` documents its dispatch inputs and its credentials in tables of the
-    # same shape further down its section. Reading those as job rows would fail a
+    # A workflow section may document its dispatch inputs or credentials in tables of the
+    # same shape further down. Reading those as job rows would fail a
     # document that is correct, which is the gate people learn to override.
     doc = (
         CI_DOC

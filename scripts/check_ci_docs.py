@@ -37,7 +37,7 @@ reasoning `check_readme.py` applies to counts written in prose. The job column i
 mechanical; the check-name column is prose, and it is left to the reader.
 
 Rows are read from a workflow's heading up to the next heading of any level, which is
-what keeps the dispatch-input and credential tables further down the evals section from
+what keeps the dispatch-input and credential tables further down a section from
 being mistaken for job rows: they sit under their own subheadings. A second job table
 placed under the same heading would be read as part of the first, which is the right
 trade — the alternative is guessing which of two adjacent tables is the real one. Job names
@@ -106,7 +106,7 @@ def documented(text: str) -> dict[str, dict[str, int]]:
     """Each workflow section in the document, mapped to the jobs its table names.
 
     The table is the rows between the section heading and the next heading of any level,
-    which is what keeps the dispatch-input and credential tables further down the evals
+    which is what keeps the dispatch-input and credential tables further down a
     section from being read as job rows.
     """
     sections: dict[str, dict[str, int]] = {}

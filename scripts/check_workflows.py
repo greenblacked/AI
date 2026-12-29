@@ -15,15 +15,14 @@ is a red job nobody is required to look at. That is worse than an unchecked conv
 an unchecked convention fails to notice a problem, and this actively certifies its
 absence. Both aggregators are complete today, which is the right moment to gate it.
 
-**A pinned version must mean one thing.** `CLAUDE_CODE_VERSION` is set in `ci.yml` and
-again in `evals.yml`, because two workflows cannot share an `env` block. Bump one and
-not the other and the eval harness scores descriptions against a different CLI than
-`validate-plugin` validated the manifest with, which is a difference nobody would think
-to look for when a score moves.
+**A pinned version must mean one thing.** Two workflows cannot share an `env` block, so a
+tool both of them use is pinned twice. Bump one and not the other and the same check runs
+on two versions of the tool, which is a difference nobody would think to look for when
+one of them fails.
 
 What is deliberately not checked:
 
-- a workflow with no aggregator. `scheduled.yml` and `evals.yml` gate nothing and need
+- a workflow with no aggregator. `scheduled.yml` gates nothing and needs
   no stable name for branch protection to point at, which `docs/ci.md` says in as many
   words. Demanding one would be inventing a rule rather than enforcing one.
 - whether a job *should* be in the aggregate. Every job in a gating workflow is there to
@@ -63,12 +62,6 @@ from pathlib import Path
 WORKFLOW_DIR = Path(".github") / "workflows"
 NPM_LOCK_PINS = {
     "WRANGLER_VERSION": (Path("deploy"), "wrangler"),
-    "CLAUDE_CODE_VERSION": (
-        Path(".github") / "eval-clients" / "claude",
-        "@anthropic-ai/claude-code",
-    ),
-    "CODEX_VERSION": (Path(".github") / "eval-clients" / "codex", "@openai/codex"),
-    "GEMINI_CLI_VERSION": (Path(".github") / "eval-clients" / "gemini", "@google/gemini-cli"),
 }
 
 # A job is a two-space key inside `jobs:`; a job's own keys sit at four. A trailing
@@ -187,10 +180,10 @@ def jobs_in(text: str) -> tuple[list[Job], list[str]]:
 def pins_in(text: str) -> list[tuple[str, str, int]]:
     """Every pinned version or digest in a workflow, as (name, value, line).
 
-    A list rather than a mapping, because the same name can appear twice in one file —
-    `evals.yml` set `CLAUDE_CODE_VERSION` in two step-level blocks — and a mapping keeps
-    whichever came last. That is the bug this function had first: two different values in
-    one workflow collapsed into one and the check passed.
+    A list rather than a mapping, because the same name can appear twice in one file, in
+    two step-level blocks, and a mapping keeps whichever came last. That is the bug this
+    function had first: two different values in one workflow collapsed into one and the
+    check passed.
     """
     found = []
     for number, line in enumerate(text.splitlines(), start=1):

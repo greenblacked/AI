@@ -8,8 +8,7 @@ import subprocess
 
 import pytest
 
-from tests.conftest import REPO
-from tests.test_evals_workflow import _extract_run_block
+from tests.conftest import REPO, _extract_run_block
 
 WORKFLOW = (REPO / ".github/workflows/strip-pr-attribution.yml").read_text(encoding="utf-8")
 STEP = "Remove exact client attribution blocks"

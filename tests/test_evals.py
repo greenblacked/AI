@@ -1,6 +1,6 @@
 """The eval-set schema is checked on every run because it is free and deterministic.
 
-Scoring the queries needs a model and costs money, so that lives in a manual workflow.
+Scoring the queries needs a model and costs money, so that is a script run by hand.
 Validating the shape does not, and a malformed eval set is worse than none: it looks
 like measurement while measuring nothing.
 """

@@ -24,8 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import REPO, eval_set, load_script, write_skill
-from tests.test_evals_workflow import _extract_run_block
+from tests.conftest import REPO, _extract_run_block, eval_set, load_script, write_skill
 
 site = load_script("build_catalogue_site.py")
 
