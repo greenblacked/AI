@@ -50,10 +50,10 @@ Use the highest-fidelity option available, in this order:
 2. **The iOS Simulator.** It runs mobile Safari and is inspectable from the same Develop
    menu. Open a URL in the booted simulator with
    `xcrun simctl openurl booted https://staging.example.com/checkout`.
-3. **Playwright's WebKit build.** `npx playwright open --browser webkit <url>` or
-   `npx playwright test --project=webkit` when the config defines that project. It is a
-   desktop WebKit build, not Safari: good for JavaScript engine and layout differences,
-   not for the iOS viewport, keyboard, input zoom or ITP.
+3. **Playwright's WebKit build.** `npx --no-install playwright open --browser webkit <url>`,
+   or `npx --no-install playwright test --project=webkit` when the config defines that
+   project. It is a desktop WebKit build, not Safari: good for JavaScript engine and layout
+   differences, not for the iOS viewport, keyboard, input zoom or ITP.
 
 Do not start on the code until the bug reproduces, or until the user's console and
 network logs are captured from their device. If it will not reproduce, add the engine,

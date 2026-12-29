@@ -18,9 +18,11 @@ For why a crate rebuilds, `CARGO_LOG=cargo::core::compiler::fingerprint=trace ca
 ## TypeScript
 
 ```bash
-npx tsc --extendedDiagnostics --noEmit
-npx tsc --generateTrace trace-dir --noEmit
+npx --no-install tsc --extendedDiagnostics --noEmit
+npx --no-install tsc --generateTrace trace-dir --noEmit
 ```
+
+Keep `--no-install`: the compiler ships in the `typescript` package, and the npm package named `tsc` is a different, deprecated one that plain `npx tsc` would fetch and run when `typescript` is not installed. The flag never downloads a package, but it may still use a global or cached copy, so check that `typescript` is a dependency of the project first.
 
 `--extendedDiagnostics` reports file count, lines, memory, and time per phase (parse, bind, check, emit). Many files with a short check phase points at module graph size; a long check phase points at expensive types. The trace directory holds `trace.json` and `types.json`: open the trace in a Chromium-based trace viewer and look at the longest `checkSourceFile` and type-instantiation spans. `tsc --listFiles` shows what is in the program, which exposes accidental inclusion of `node_modules` types or build output.
 

@@ -33,7 +33,10 @@ same-repository branch can change the step, as it can add any workflow of its ow
 or Dependabot PR gets a read-only token, and the job condition or the script's own checks
 skip both. It does not run while the PR has a merge conflict. The terminal footer may be bare or italicized with its
 separator. The header must start the body and pair the author's login comment with the
-project-thread line. Standalone links, ambiguous footer examples and any body with an HTML comment before the footer (after the hosted header is removed) remain for review.
+project-thread line. The author's login comment may also stand alone as the first line: the
+italicized footer and its separator are then removed and the comment is kept. Standalone links,
+ambiguous footer examples and any body with another HTML comment before the footer (after the
+hosted header is removed) remain for review.
 CI requires a successful metadata read before checking attribution. It retries against
 fresh PR text after an attribution finding, and checks commit and branch attribution
 before retrying.
@@ -186,7 +189,7 @@ upgrade would fail the build on skill prose that was green the day before.
 | `secrets` | `secret scan` | gitleaks found a credential. |
 | `workflows` | `workflow audit` | zizmor found a workflow vulnerability at medium severity or above. |
 | `python` | `python security lint` | `ruff check` or `ruff format --check` failed. |
-| `codeql` | `codeql` | CodeQL's `security-extended` query suite found something in the Python source. |
+| `codeql` | `codeql` | CodeQL's `security-extended` query suite could not run over the Python, JavaScript or workflow source. Its findings are code scanning alerts, not a failure of this job. |
 | `permissions-audit` | `permissions audit` | A workflow has no top-level `permissions:` block, or one that is `write-all`, `read-all`, or grants `write` on any scope; an action is not pinned to a SHA; a job sets no `timeout-minutes`; or an `actions/checkout` does not set `persist-credentials: false`. |
 | `skill-scanner` | `cisco skill scan` | cisco-ai-skill-scanner found a high or critical finding in a skill or in a subagent or command definition that `.github/skill-scan/cisco-policy.yaml` does not suppress, or scanned a number of skills or definitions that differs from what the tree holds. |
 | `skillspector` | `skillspector skill scan` | SkillSpector found a high or critical finding, in a skill or in a subagent or command definition, not in `.github/skill-scan/skillspector-accepted.json`, a scan errored, left no report or left a file entirely uninspected, a scan ran out of SkillSpector's time budgets again when rescanned on its own, or an accepted entry has no reason or lacks AE1's structured evidence identity. |
@@ -217,7 +220,8 @@ security lint is the same tool as the style lint with two more rule sets enabled
 branch and commit checks in `ci.yml` — and runs here rather than in its own job because it
 only ever sees Python. `tests/*` ignores `S101`, because asserting is what tests do.
 
-**CodeQL** runs `github/codeql-action` init and analyze with `languages: python` and
+**CodeQL** runs `github/codeql-action` init and analyze over Python, JavaScript (the
+`security-audit` skill ships four `.cjs` files) and the workflows, with
 `queries: security-extended`. It is the only job that needs `security-events: write`.
 
 **Two agent-skill scanners read the shipped skills and definitions.** `skill-scanner` runs Cisco's
@@ -242,7 +246,8 @@ and how to refresh a baseline after a scanner bump.
   `hatchling` and no build isolation. That commit is tag `v2.13.1`, which sits on a
   release branch rather than on upstream's `main`. A GitHub tarball is not used because
   its bytes are not guaranteed stable, so no digest could be recorded for one.
-- Only static analysers run. Cisco's `--use-llm`, `--use-virustotal`, `--use-aidefense`,
+- Only static analysers run, Cisco's with `--use-behavioral`, a data-flow analysis that
+  needs no network and no key. Its `--use-llm`, `--use-virustotal`, `--use-aidefense`,
   `--use-osv`, `--enable-meta` and `--adjudicate` are never passed, and SkillSpector runs
   with `--no-llm`. SkillSpector's SC4 check still asks `api.osv.dev` about any declared
   dependency file in a skill; this tree has none today.
@@ -320,6 +325,8 @@ and how to refresh a baseline after a scanner bump.
   `metadata.pluginRoot` redirects where plugins load), a marketplace `source` other than
   `./plugins/<plugin>`, a manifest file in any other place, or a tracked path whose first
   segment under `plugins/<plugin>/` is not `.claude-plugin`, `skills`, `agents` or `commands`.
+  It fails too on a file under `skills/` whose folder has no `SKILL.md`: the scanners read one
+  skill folder at a time, so a script shared between two skills would be read by neither.
   `make validate` fails on the same keys and `source` (`unscanned-component-path`) and on
   the plugin-root entries (`plugin-root-entry`).
 - What the definition scan covers is the scanners' prompt-injection, exfiltration and
@@ -1551,7 +1558,7 @@ python3.13 -m venv /tmp/skill-scanner
 /tmp/skill-scanner/bin/python -m pip install --require-hashes --only-binary=:all: \
   -r .github/requirements/skill-scanner.txt
 /tmp/skill-scanner/bin/skill-scanner scan-all plugins --recursive \
-  --policy .github/skill-scan/cisco-policy.yaml --fail-on-severity high
+  --policy .github/skill-scan/cisco-policy.yaml --use-behavioral --fail-on-severity high
 ```
 
 SkillSpector is built from the pinned commit, then run per skill into a results
