@@ -75,7 +75,7 @@ it.
 | Python, REPL style | `doctest` | `>>>` lines followed by the expected output. `pytest --doctest-glob='*.md'` runs them inside Markdown; `python -m doctest file.md` without pytest |
 | Python, script style | Expected-output file | Run the script, compare stdout with the committed `.out` file, as below |
 | Rust | Doc tests | `cargo test --doc` for crate docs, `mdbook test` for a book. Assert inside the sample with `assert_eq!`, and hide set-up lines from the reader with a leading `#` and a space |
-| TypeScript | Type-check, then run | `npx tsc --noEmit -p examples/ts` catches the renamed-parameter class of break on its own; run the compiled output and compare with the `.out` file for behaviour |
+| TypeScript | Type-check, then run | `npx --no-install tsc --noEmit -p examples/ts` catches the renamed-parameter class of break on its own; run the compiled output and compare with the `.out` file for behaviour |
 | Java, C#, others | Build as a project, run, compare | One small project per sample set, built with the reader's build tool, run, and compared with the `.out` file |
 | Shell | Run in a container, compare | Treat each command block as a script; where a command changes the system, it belongs in a `tutorial-clean-room` replay instead |
 

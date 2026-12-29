@@ -425,6 +425,7 @@ def run_cisco_scan(tmp_path, report: dict, rc: int = 0):
         env={
             "PATH": "/usr/bin:/bin",
             "RUNNER_TEMP": str(runner),
+            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
             "FAKE_REPORT": str(crafted),
             "FAKE_RC": str(rc),
         },
@@ -450,6 +451,7 @@ HOSTILE_REPORT = {
                     "line_number": 9,
                 },
                 {"severity": "MEDIUM", "rule_id": "M1", "file_path": "x", "line_number": 1},
+                {"severity": "LOW", "rule_id": "L1", "file_path": "x", "line_number": 1},
             ],
         }
     ]
@@ -461,14 +463,17 @@ def test_the_cisco_summary_cannot_open_a_workflow_command(tmp_path):
     result = run_cisco_scan(tmp_path, HOSTILE_REPORT)
     assert result.returncode == 0, result.stderr
     lines = result.stdout.splitlines()
-    # One line per high or critical finding: a newline in a field cannot start another.
-    assert len(lines) == 2, lines
+    # One line per finding of medium or above: a newline in a field cannot start another.
+    assert len(lines) == 3, lines
     for line in lines:
         assert not line.lstrip().startswith("::"), line
         assert "##[" not in line, line
         assert "\r" not in line
     assert lines[0].startswith("  HIGH R1 ")
     assert lines[1].startswith("  CRITICAL ## [group]open ")
+    assert lines[2].startswith("  MEDIUM M1 ")
+    summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert summary == "Cisco scan, skills: CRITICAL 1, HIGH 1, MEDIUM 1, LOW 1\n"
 
 
 @pytest.mark.skipif(shutil.which("jq") is None, reason="the summary is a jq program")
@@ -753,6 +758,7 @@ def run_cisco_definitions(tmp_path, report: dict, rc: int = 0):
         env={
             "PATH": "/usr/bin:/bin",
             "RUNNER_TEMP": str(runner),
+            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
             "FAKE_REPORT": str(crafted),
             "FAKE_RC": str(rc),
             "FAKE_CALLS": str(calls),
@@ -771,7 +777,9 @@ def test_the_cisco_definition_scan_uses_the_reviewed_policy_and_no_network(tmp_p
     assert call.startswith(f"scan-all {runner}/definition-shims ")
     assert "--policy .github/skill-scan/cisco-policy.yaml" in call
     assert "--fail-on-severity high" in call
-    assert "--use-" not in call and "--enable-meta" not in call and "--adjudicate" not in call
+    # Behavioural analysis runs on the runner; every other optional analyser calls out.
+    assert "--use-" not in call.replace("--use-behavioral", "")
+    assert "--enable-meta" not in call and "--adjudicate" not in call
     assert (runner / "skill-scanner" / "definitions.json").is_file()
 
 
@@ -797,7 +805,7 @@ def test_a_failing_cisco_definition_scan_lists_its_findings_by_shim_id_and_fails
 def test_the_cisco_definition_summary_cannot_open_a_workflow_command(tmp_path):
     result, _, _ = run_cisco_definitions(tmp_path, HOSTILE_REPORT)
     lines = result.stdout.splitlines()
-    assert len(lines) == 2, lines
+    assert len(lines) == 3, lines
     for line in lines:
         assert not line.lstrip().startswith("::"), line
         assert "##[" not in line, line

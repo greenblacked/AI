@@ -102,6 +102,9 @@ a few characters — `rm -rf /`, `&& rm -`, `| sudo`, `--privileged`, `.env`, `k
 to a suppression of its rule for the whole file. They stand as triaged today; tighten each
 to the longer span around it at the next refresh rather than carrying it forward.
 
+Medium findings of the two scanners do not fail a run. Cisco's are listed in the job
+log and counted on the summary page.
+
 ## When a scan fails
 
 1. Download the job's report artifact (`skill-scanner-report` or `skillspector-report`)
