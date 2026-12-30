@@ -63,7 +63,10 @@ def test_workflow_boundary():
     ) == [
         ("GH_TOKEN", "${{ github.token }}"),
         ("GH_REPO", "${{ github.repository }}"),
-        ("PR_NUMBER", "${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}"),
+        (
+            "PR_NUMBER",
+            "${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}",
+        ),
     ]
     run = _extract_run_block(WORKFLOW, STEP)
     assert "${{" not in run
