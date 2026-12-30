@@ -3,9 +3,7 @@
 Two failures with no symptom. A job left out of the aggregate fails while the required
 check reports success, so the pull request merges and the only trace is a red job nobody
 has to look at. And a version pinned in two places diverges the first time one of them is
-bumped, after which the eval harness scores against a different CLI than the one that
-validated the manifest — a difference that shows up as a moved score rather than as an
-error.
+bumped, after which the same check runs on two versions of one tool.
 """
 
 from __future__ import annotations
@@ -118,7 +116,7 @@ def test_the_aggregate_naming_a_job_that_is_gone_fails(tmp_path, capsys):
 
 
 def test_a_workflow_with_no_aggregate_is_skipped_not_failed(tmp_path, capsys):
-    # scheduled.yml and evals.yml gate nothing, so requiring an aggregate of them would
+    # scheduled.yml gates nothing, so requiring an aggregate of it would
     # be inventing a rule rather than enforcing one.
     write_workflows(tmp_path, loose=UNGATED)
     assert workflows.check(tmp_path) == 0
@@ -332,7 +330,7 @@ def test_a_pin_that_disagrees_within_one_workflow_fails(tmp_path, capsys):
 
 
 def test_a_step_level_pin_is_seen(tmp_path, capsys):
-    # evals.yml set its backend versions in step-level blocks until they were hoisted,
+    # A pin can sit in a step-level block as well as at the top of the workflow,
     # so a check that only read the top of a file would have missed them entirely.
     stepped = UNGATED.replace(
         "      - run: echo solo\n",
@@ -358,15 +356,15 @@ def test_a_digest_is_compared_like_any_other_pin(tmp_path, capsys):
 def test_npm_lock_pin_agrees_with_manifest_and_lockfile(tmp_path):
     write_workflows(
         tmp_path,
-        demo=GATING.replace("  TOOL_VERSION: '1.2.3'\n", "  CLAUDE_CODE_VERSION: '2.1.291'\n"),
+        demo=GATING.replace("  TOOL_VERSION: '1.2.3'\n", "  WRANGLER_VERSION: '2.1.291'\n"),
     )
-    client = tmp_path / ".github" / "eval-clients" / "claude"
-    client.mkdir(parents=True)
+    client = tmp_path / "deploy"
+    client.mkdir()
     (client / "package.json").write_text(
-        '{"dependencies": {"@anthropic-ai/claude-code": "2.1.291"}}', encoding="utf-8"
+        '{"dependencies": {"wrangler": "2.1.291"}}', encoding="utf-8"
     )
     (client / "package-lock.json").write_text(
-        '{"packages": {"node_modules/@anthropic-ai/claude-code": '
+        '{"packages": {"node_modules/wrangler": '
         '{"version": "2.1.291", "integrity": "sha512-abc"}}}',
         encoding="utf-8",
     )
@@ -376,10 +374,10 @@ def test_npm_lock_pin_agrees_with_manifest_and_lockfile(tmp_path):
 def test_npm_lock_pin_reports_missing_or_mismatched_lockfile(tmp_path, capsys):
     write_workflows(
         tmp_path,
-        demo=GATING.replace("  TOOL_VERSION: '1.2.3'\n", "  CLAUDE_CODE_VERSION: '2.1.291'\n"),
+        demo=GATING.replace("  TOOL_VERSION: '1.2.3'\n", "  WRANGLER_VERSION: '2.1.291'\n"),
     )
-    client = tmp_path / ".github" / "eval-clients" / "claude"
-    client.mkdir(parents=True)
+    client = tmp_path / "deploy"
+    client.mkdir()
     assert workflows.check(tmp_path) == 1
     assert "missing package.json or package-lock.json" in capsys.readouterr().out
 
@@ -389,32 +387,124 @@ def test_npm_lock_pin_reports_missing_or_mismatched_lockfile(tmp_path, capsys):
     assert "lockfile is not JSON" in capsys.readouterr().out
 
     (client / "package.json").write_text(
-        '{"dependencies": {"@anthropic-ai/claude-code": "2.1.0"}}', encoding="utf-8"
+        '{"dependencies": {"wrangler": "2.1.0"}}', encoding="utf-8"
     )
     (client / "package-lock.json").write_text(
-        '{"packages": {"node_modules/@anthropic-ai/claude-code": '
+        '{"packages": {"node_modules/wrangler": '
         '{"version": "2.1.1", "integrity": "sha256-wrong"}}}',
         encoding="utf-8",
     )
     assert workflows.check(tmp_path) == 1
     out = capsys.readouterr().out
-    assert "depends on @anthropic-ai/claude-code '2.1.0'" in out
-    assert "installs @anthropic-ai/claude-code '2.1.1'" in out
+    assert "depends on wrangler '2.1.0'" in out
+    assert "installs wrangler '2.1.1'" in out
     assert "missing sha512 integrity" in out
 
 
 def test_npm_lock_pin_reports_a_missing_client_directory(tmp_path, capsys):
-    # A deleted or renamed .github/eval-clients directory used to pass, and the eval
-    # install failed only later, in a job that is not required.
+    # A deleted or renamed client directory used to pass, and the install failed only
+    # later, in the job that needed it.
     write_workflows(
         tmp_path,
-        demo=GATING.replace("  TOOL_VERSION: '1.2.3'\n", "  CODEX_VERSION: '0.160.0'\n"),
+        demo=GATING.replace("  TOOL_VERSION: '1.2.3'\n", "  WRANGLER_VERSION: '0.160.0'\n"),
     )
     assert workflows.check(tmp_path) == 1
     out = capsys.readouterr().out
-    assert "::error file=.github/eval-clients/codex::" in out
-    assert "CODEX_VERSION is pinned but .github/eval-clients/codex does not exist" in out
-    assert workflows.check_npm_lock_pin(tmp_path, "CODEX_VERSION", "0.160.0") == 1
+    assert "::error file=deploy::" in out
+    assert "WRANGLER_VERSION is pinned but deploy does not exist" in out
+    assert workflows.check_npm_lock_pin(tmp_path, "WRANGLER_VERSION", "0.160.0") == 1
+
+
+# --- repository secrets --------------------------------------------------------------
+
+# Every secret a workflow may read. The repository calls no model API, so no model key
+# belongs here; adding a name is a decision for review, not a way to pass the test.
+ALLOWED_SECRETS = {
+    "BACK_MERGE_APP_CLIENT_ID",
+    "BACK_MERGE_APP_PRIVATE_KEY",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN",
+    "GITHUB_TOKEN",
+}
+# `secrets.NAME` in any case. The lookbehind leaves out a job or output called `secrets`,
+# as in `needs.secrets.result`.
+SECRET_RE = re.compile(r"(?<![\w.-])secrets\s*\.\s*([A-Za-z_]\w*)", re.IGNORECASE)
+# Every way to reach a secret without a literal name: `secrets['NAME']`, `secrets.*` and
+# `toJSON(secrets)` in an expression, and `secrets: inherit` in any YAML spelling.
+OPAQUE_SECRET_RE = re.compile(
+    r"\$\{\{(?:(?!\}\}).)*(?<![\w.-])secrets\b(?!\s*\.\s*[A-Za-z_])"
+    r"|(?<![\w.-])secrets[\"']?\s*:\s*[\"']?inherit\b",
+    re.IGNORECASE | re.DOTALL,
+)
+# A repository variable is readable in plain text, so no credential belongs in one.
+CREDENTIAL_VARIABLE_RE = re.compile(
+    r"(?<![\w.-])vars\s*\.\s*(\w*(?:KEY|TOKEN|SECRET|PASSWORD)\w*)", re.IGNORECASE
+)
+
+
+def secret_problems(text: str) -> list[str]:
+    names = {name.upper() for name in SECRET_RE.findall(text)}
+    problems = sorted(names - ALLOWED_SECRETS)
+    problems += sorted(set(CREDENTIAL_VARIABLE_RE.findall(text)))
+    if OPAQUE_SECRET_RE.search(text):
+        problems.append("secrets read without a literal name")
+    return problems
+
+
+def test_no_workflow_reads_a_secret_outside_the_reviewed_list():
+    directory = REPO / ".github" / "workflows"
+    paths = sorted([*directory.glob("*.yml"), *directory.glob("*.yaml")])
+    assert paths
+    found = {path.name: secret_problems(path.read_text(encoding="utf-8")) for path in paths}
+    assert {name: problems for name, problems in found.items() if problems} == {}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "KEY: ${{ secrets.SKILL_REVIEW_API_KEY }}",
+        "SET: ${{ secrets.model_api_key != '' }}",
+        "KEY: ${{ secrets['MODEL_API_KEY'] }}",
+        "ALL: ${{ toJSON(secrets) }}",
+        "ALL: ${{ toJSON(secrets.*) }}",
+        "ALL: ${{ join(secrets.*, ',') }}",
+        "BOTH: ${{ secrets.GITHUB_TOKEN || secrets['MODEL_API_KEY'] }}",
+        "    secrets: inherit",
+        "    secrets: 'inherit'",
+        '    "secrets": "inherit"',
+        "  call: {uses: ./x.yml, secrets: inherit}",
+        "KEY: ${{ vars.MODEL_API_KEY }}",
+    ],
+)
+def test_an_unreviewed_secret_is_found(line):
+    assert secret_problems(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "T: ${{ secrets.GITHUB_TOKEN }}",
+        "A: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}",
+        "R: ${{ needs.secrets.result }}",
+        "# no secrets here",
+    ],
+)
+def test_a_reviewed_secret_and_plain_prose_pass(line):
+    assert secret_problems(line) == []
+
+
+def test_npm_installs_run_no_package_script_and_hold_no_secret():
+    # A package's install script runs as the same user as every later step, so it could
+    # change what a step holding the deploy token executes.
+    installs = []
+    for path in sorted((REPO / ".github" / "workflows").glob("*.yml")):
+        for step in re.split(r"(?m)^ {6}- ", path.read_text(encoding="utf-8")):
+            commands = re.findall(r"(?m)^\s*npm (?:ci|install|i)\b.*$", step)
+            installs += commands
+            for command in commands:
+                assert "--ignore-scripts" in command, (path.name, command)
+                assert not SECRET_RE.search(step), (path.name, command)
+    assert installs
 
 
 # --- the tree and the entry point --------------------------------------------------
