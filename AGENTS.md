@@ -369,7 +369,7 @@ blocking finding or a failing `ci` or `security` gate.
   skip both. It does not run while the pull request has a merge conflict.
   `strip-comment-attribution.yml`'s single job, `strip`, is the seventh: it grants itself
   `pull-requests: write` and `issues: write` and nothing else, and it has no checkout and
-  no action. It runs on `pull_request_target` for a pull request into `dev`, `stage` or
+  no action. It runs on `workflow_run` after CI completes for a single PR into `dev`, `stage` or
   `main` whose head is in this repository and which Dependabot did not open, and on
   `issue_comment` for a comment on a pull request. GitHub runs both triggers only from the
   default branch's copy of the file, so the job is live from `main`. It spends the grants on one thing: a PATCH
@@ -378,7 +378,7 @@ blocking finding or a failing `ci` or `security` gate.
   request through the API and stops unless it is open, from this repository, into one of
   those three branches and not Dependabot's. It re-reads each comment before writing and
   skips one that changed or is already gone. Event values reach it only through `env:`.
-  `# zizmor: ignore[dangerous-triggers]` sits beside `pull_request_target` because zizmor
+  `# zizmor: ignore[dangerous-triggers]` sits beside `workflow_run` because zizmor
   flags the trigger whatever the job does; the default branch supplies the only code that
   runs with the token and no pull request content is executed. `pull_request_review_comment`
   is left out because it would run the pull request's own workflow code. `issues: write`
