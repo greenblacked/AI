@@ -27,6 +27,8 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Added
 
+- `product-screen-direction` returns a read-only direction brief and a layered review of a product screen. The design listing ceiling rises from 17,000 to 18,000 characters for the new skill.
+
 - The `web` plugin, the thirty-first: web design and development, with four skills, the read-only `web-interface-reader` subagent for the source of a page or component, and a project kit under `motion-polish`: a stylesheet rule, a `PostToolUse` hook template that reports `transition: all` and a motion decision record.
 
 - `agent-interface-design` skill in the web plugin: design tool-call rows, progress and stop, lasting approvals, failure states, AI disclosure and cost totals.

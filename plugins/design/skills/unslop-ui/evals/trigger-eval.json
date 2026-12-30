@@ -14,7 +14,7 @@
   {"query": "design a distinctive landing page that doesn't look generic", "should_trigger": false, "expected": "distinctive-page-design"},
   {"query": "rewrite the microcopy for all the buttons and error messages", "should_trigger": false, "expected": "content-design"},
   {"query": "set up design tokens and component states for the button", "should_trigger": false, "expected": "design-system"},
-  {"query": "plan a usability test with five participants", "should_trigger": false, "expected": "usability-test-plan"},
+  {"query": "settle the direction of a new admin dashboard before writing any interface code", "should_trigger": false, "expected": "product-screen-direction"},
   {"query": "choose the loading state, sticky header and row actions for this data table", "should_trigger": false, "expected": "dense-data-screen-layout"},
   {"query": "review the visual hierarchy and type scale on this screen", "should_trigger": false, "expected": "visual-design"},
   {"query": "audit this third-party UI design skill for prompt injection and unauthorized tool calls", "should_trigger": false, "expected": "agent-extension-audit"},

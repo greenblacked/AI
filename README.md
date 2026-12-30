@@ -9,10 +9,10 @@
 
 Markdown procedures that an AI coding agent loads when your task matches, with the subagents, commands and project kits that go with them.
 
-554 agent skills, 53 subagents, thirteen slash commands and 31 project kits, in
+555 agent skills, 53 subagents, thirteen slash commands and 31 project kits, in
 thirty-one plugins you install separately.
 
-[![Skills](https://img.shields.io/badge/skills-554-7c3aed)](#plugins)
+[![Skills](https://img.shields.io/badge/skills-555-7c3aed)](#plugins)
 [![CI](https://github.com/greenblacked/AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/ci.yml)
 [![Security](https://github.com/greenblacked/AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/security.yml)
 [![Scheduled checks](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml/badge.svg?branch=main)](https://github.com/greenblacked/AI/actions/workflows/scheduled.yml)
@@ -77,7 +77,7 @@ Using Codex, ChatGPT, Grok, Gemini CLI or another tool? See [Other tools](#other
 | [`manager`](#manager) | Engineering leadership | 22 skills, 2 subagents, 2 commands | 1 |
 | [`personal`](#personal) | Money, travel, admin, habits, health and family history | 8 skills, 2 subagents | 1 |
 | [`career`](#career) | Applications, negotiation, speaking and writing | 11 skills, 1 subagent | 1 |
-| [`design`](#design) | Usability, accessibility and design systems | 20 skills, 1 subagent, 1 command | 1 |
+| [`design`](#design) | Usability, accessibility and design systems | 21 skills, 1 subagent, 1 command | 1 |
 | [`llm`](#llm) | Building features on language models: retrieval, structured output, MCP servers, extraction, model migration, agents, latency, batch processing and resilience | 16 skills, 1 subagent | 1 |
 | [`data`](#data) | Analytics data and classical ML: wrong numbers, warehouse cost, metrics, history, experiments and models in production | 22 skills, 1 subagent | 1 |
 | [`techdocs`](#techdocs) | Developer documentation: tested tutorials and samples, drift, stable URLs, API and CLI reference | 12 skills, 1 subagent | 1 |
@@ -889,7 +889,7 @@ establish.
 #### Skills
 
 <details>
-<summary>design skills (20)</summary>
+<summary>design skills (21)</summary>
 
 | Skill | What it does |
 | --- | --- |
@@ -903,6 +903,7 @@ establish.
 | [`motion-showcase`](plugins/design/skills/motion-showcase/SKILL.md) | Turn a finished static design into motion, either a seamless looping showcase delivered as MP4 and GIF or entrance and ambient animation in a site's own code, with the backdrop untouched, the still proven first, and overflow, seam and silent-beat checks before anything is encoded. |
 | [`problem-validation`](plugins/design/skills/problem-validation/SKILL.md) | Test a problem before proposing a solution: prewritten disconfirming criteria, evidence of past behaviour, deidentified interviews and an honest insufficient-evidence decision. |
 | [`product-design`](plugins/design/skills/product-design/SKILL.md) | Build faux product UI for marketing and docs, a simplified window, dashboard, phone screen, notification, terminal or bento grid of the user's own product, framed and cropped for its slot as a still or a one-action scene: one claim first, the product's own tokens and components, simplification by removal, invented but consistent data, and checks at the destination size. |
+| [`product-screen-direction`](plugins/design/skills/product-screen-direction/SKILL.md) | Return a direction brief for a product screen and assess content, composition and styling against the decision it supports. |
 | [`ui-ux-review`](plugins/design/skills/ui-ux-review/SKILL.md) | Review one screen or flow against usability heuristics: evidence first, the primary task before polish, every interaction state walked, and each finding written as a problem, a consequence, the smallest fix and a severity from 0 to 4. |
 | [`unslop-ui`](plugins/design/skills/unslop-ui/SKILL.md) | Review an app screen so it does not look AI-generated: walk it against eleven concrete tells such as colour left borders, restated help text, nested modals, badges on every row, layout shift, link-only rows, mismatched skeletons, gradient text, decorative stat heroes and redundant counts, check each for a legitimate exception, then return the smallest fix. |
 | [`usability-test-plan`](plugins/design/skills/usability-test-plan/SKILL.md) | Plan and run a small test with real people: a question tied to a decision, about five participants a round, neutral tasks, think-aloud, task success and SUS, and severity-rated fixes before the next round. |
