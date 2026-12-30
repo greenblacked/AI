@@ -1,6 +1,6 @@
 ---
 name: unslop-ui
-description: "Review an existing app screen or component for generic AI design, without edits. Checks eleven tells (colored left borders, excess text, nested modals, fragmented copy, excess badges, layout shift, tiny row targets, mismatched skeletons, gradient text, decorative stats and redundant counts), checks legitimate exceptions first and proposes the smallest fixes. Use when someone asks to unslop an app, fix an AI-looking screen, critique generated-looking UI, remove decorative borders or badges, or clean up inconsistent loading states. Not for usability review (ui-ux-review), WCAG audit (accessibility-audit), landing pages (distinctive-page-design), hierarchy (visual-design), tables (dense-data-screen-layout), copywriting (content-design) or third-party skill security review (agent-security-review)."
+description: "Review an existing app screen or component for generic AI design, without edits. Checks eleven tells (colored left borders, excess text, nested modals, fragmented copy, excess badges, layout shift, tiny row targets, mismatched skeletons, gradient text, decorative stats and redundant counts), checks legitimate exceptions first and proposes the smallest fixes. Use when someone asks to unslop an app, fix an AI-looking screen, critique generated-looking UI, remove decorative borders or badges, or clean up inconsistent loading states. Not for usability review (ui-ux-review), WCAG audit (accessibility-audit), landing pages (distinctive-page-design), hierarchy (visual-design), tables (dense-data-screen-layout), copywriting (content-design) or third-party skill security review (agent-extension-audit)."
 allowed-tools: Read, Grep, Glob
 ---
 
@@ -72,7 +72,8 @@ not run. Report a clean screen without manufacturing findings.
 - Accessibility checks go to accessibility-audit.
 - Landing-page visual distinctiveness goes to distinctive-page-design.
 - An undecided product screen belongs to the product design workflow, not this cleanup
-  pass. Security and privacy concerns go to agent-security-review or security-review.
+  pass. Route third-party skills and plugins to `agent-extension-audit`. Route agent
+  architecture to `agent-security-review` and implementation diffs to `security-review`.
 
 ## Output format
 

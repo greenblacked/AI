@@ -17,6 +17,6 @@
   {"query": "plan a usability test with five participants", "should_trigger": false, "expected": "usability-test-plan"},
   {"query": "choose the loading state, sticky header and row actions for this data table", "should_trigger": false, "expected": "dense-data-screen-layout"},
   {"query": "review the visual hierarchy and type scale on this screen", "should_trigger": false, "expected": "visual-design"},
-  {"query": "audit this third-party UI design skill for prompt injection and unauthorized tool calls", "should_trigger": false, "expected": "agent-security-review"},
+  {"query": "audit this third-party UI design skill for prompt injection and unauthorized tool calls", "should_trigger": false, "expected": "agent-extension-audit"},
   {"query": "lint my landing page for generic design tells like a purple gradient and icon card row", "should_trigger": false, "expected": "distinctive-page-design"}
 ]
