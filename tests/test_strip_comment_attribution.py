@@ -22,9 +22,7 @@ REVIEW = "repos/octo/demo/pulls/comments"
 
 
 def test_workflow_boundary():
-    assert re.search(
-        r"^  workflow_run:  # zizmor: ignore\[dangerous-triggers\]$", WORKFLOW, re.M
-    )
+    assert re.search(r"^  workflow_run:  # zizmor: ignore\[dangerous-triggers\]$", WORKFLOW, re.M)
     assert re.findall(r"^    types: (.*)$", WORKFLOW, re.M) == [
         "[completed]",
         "[created, edited]",
