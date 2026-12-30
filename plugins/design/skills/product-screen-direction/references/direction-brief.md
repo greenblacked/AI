@@ -51,6 +51,6 @@ Keep it short. One line per item is enough.
 - Open questions: [anything escalated, and who decides]
 ```
 
-The record stays beside the work, not inside the shipped interface. When the user changes
-an answer, update the record before changing the screen, so the next review judges
+Return the record in the response with redacted or synthetic examples. When the user changes
+an answer, revise the proposed record before recommending changes, so the next review judges
 against the current direction.

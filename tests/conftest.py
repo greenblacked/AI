@@ -31,6 +31,37 @@ def load_script(name: str):
     return module
 
 
+def _extract_run_block(text: str, step_name: str, occurrence: int = 0) -> str:
+    """The dedented body of one step's `run: |` block, found by indentation.
+
+    Stops at the next `- name:` step or at the first sibling line no more indented than
+    `run:` itself — `env:` in this case — so a step after the one asked for is never
+    swept in.
+    """
+    lines = text.split("\n")
+    starts = [i for i, line in enumerate(lines) if line.strip() == f"- name: {step_name}"]
+    start = starts[occurrence]
+    run_index = next(
+        i
+        for i in range(start + 1, len(lines))
+        if lines[i].strip() == "run: |" or (lines[i].strip().startswith("- name:") and i != start)
+    )
+    assert lines[run_index].strip() == "run: |", "step has no run: | block"
+    run_indent = len(lines[run_index]) - len(lines[run_index].lstrip(" "))
+
+    block: list[str] = []
+    for line in lines[run_index + 1 :]:
+        if not line.strip():
+            block.append("")
+            continue
+        if len(line) - len(line.lstrip(" ")) <= run_indent:
+            break
+        block.append(line)
+
+    base = min((len(line) - len(line.lstrip(" ")) for line in block if line.strip()), default=0)
+    return "\n".join(line[base:] if line.strip() else "" for line in block)
+
+
 def eval_set(
     name: str, positives: int = 8, negatives: int = 8, expected: str | None = None
 ) -> list:

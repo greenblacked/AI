@@ -1481,6 +1481,19 @@ class PluginLook(NamedTuple):
 
 
 PLUGIN_LOOKS: dict[str, PluginLook] = {
+    # Panels sliding into place, as a page lays out.
+    "web": PluginLook(
+        day=("#be185d", "#1d4ed8", "#0f766e"),
+        night=("#f9a8d4", "#93c5fd", "#5eead4"),
+        width=0.66,
+        still="%P .plugin-word { font-family: var(--font-mono); font-weight: 700; }",
+        rules="%P .pl { animation: pw-web-slide 0.35s ease-out calc(var(--i) * 0.07s) backwards; }",
+        keyframes="""\
+@keyframes pw-web-slide {
+  from { opacity: 0; transform: translateY(-0.25em); }
+  to { opacity: 1; transform: none; }
+}""",
+    ),
     "iac": PluginLook(
         day=("#155e75", "#854d0e", "#6d28d9"),
         night=("#67e8f9", "#fcd34d", "#c4b5fd"),

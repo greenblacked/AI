@@ -57,7 +57,7 @@ jobs:
         # reformatting Markdown is why ruff is pinned at all.
         #
         # A pin behind upstream is a warning annotation and a green run, not a red one:
-        # Claude Code and Codex publish nearly every week, and a run that is red nearly
+        # Claude Code publishes nearly every week, and a run that is red nearly
         # every week is one nobody reads. It fails only for a pin the checker has no
         # upstream registered for, which is a defect here rather than news from upstream.
         run: |

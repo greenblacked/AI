@@ -18,5 +18,5 @@
   {"query": "design a signup form with inline validation", "should_trigger": false, "expected": "form-design"},
   {"query": "rewrite the microcopy for the empty state and error messages", "should_trigger": false, "expected": "content-design"},
   {"query": "check the screenshots for layout bugs against the baseline", "should_trigger": false, "expected": "visual-review"},
-  {"query": "build and deploy the marketing site", "should_trigger": false, "expected": "website-builder"}
+  {"query": "unslop this existing app screen by removing redundant badges and decorative colored borders", "should_trigger": false, "expected": "unslop-ui"}
 ]

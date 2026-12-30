@@ -12,9 +12,32 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 - Every agent under `.claude/agents/` now names the latest model by explicit ID rather than a bare alias, since an alias can resolve to an older release: `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`. Efforts are unchanged. The shipped `family` plugin keeps the `sonnet` and `opus` aliases, which each provider resolves itself. The README agent table, `CLAUDE.md` and `docs/writing-agents.md` state the same IDs.
 
+### Security
+
+- Refuse a file under a plugin's `skills/` that belongs to no skill. Neither scanner read one, so a script in `skills/shared/` that a `SKILL.md` told the agent to run passed every check.
+- `dmarc-report-reader` gives its parser with `python3 -c`, since `python3 -I` alone runs the report it is handed, has the parser open each archive itself rather than read it from a shell pipe, and prints only named, length-capped fields.
+- `/agent-diff-audit` checks the characters of a package name before the name reaches a command.
+- Five skills run `tsc`, `playwright`, `memlab` or `stryker` with `npx --no-install`, which never downloads a package though it may still use a global or cached copy, instead of teaching an unpinned `npx` fetch.
+- The Grafana annotation and CrUX samples send their token or key in a header read from a file descriptor, so it appears in no argument list or URL, and the Grafana sample stops when its token is unset.
+- Cisco's scan adds its offline data-flow analysis, lists medium findings in the log and counts each severity on the summary page. CodeQL also covers the shipped JavaScript and the workflows.
+
 ### Added
 
-- `product-screen-direction` skill in the design plugin: settle the direction of a product screen before any interface code is written, and judge whether a built app screen could belong to any product. It inherits the existing design system and adjacent screens, asks at most four questions in one message (the decision the screen supports, who uses it and where, the real data it shows, and what it must not look like), writes the answers down as a direction record, then reviews the result in three layers, fixing content and product truth before composition and composition before surface styling, and closes with a pass, revise or escalate verdict. Marketing and landing pages stay with `distinctive-page-design`. The design listing ceiling rises from 16,500 to 17,000 characters because the new 818-character description takes the plugin from 15,995 to 16,813.
+- `product-screen-direction` returns a read-only direction brief and a layered review of a product screen. The design listing ceiling rises from 17,000 to 18,000 characters for the new skill.
+
+- The `web` plugin, the thirty-first: web design and development, with four skills, the read-only `web-interface-reader` subagent for the source of a page or component, and a project kit under `motion-polish`: a stylesheet rule, a `PostToolUse` hook template that reports `transition: all` and a motion decision record.
+
+- `agent-interface-design` skill in the web plugin: design tool-call rows, progress and stop, lasting approvals, failure states, AI disclosure and cost totals.
+
+- `moodboard` skill in the web plugin: settle the visual direction with attributes and anti-attributes, annotated references, two or three directions and one anchor.
+
+- `poster-design` skill in the web plugin: make one original static poster or art piece as PNG or PDF, with licences checked.
+
+- `motion-polish` skill in the web plugin: decide whether product UI motion belongs, then tune and verify it.
+
+- Existing design skills are extended with further checks and reference files, among them token files, reuse before building, the first screen and its peers, and repeat reviews.
+
+- `unslop-ui` skill in the design plugin: review an app screen or component for eleven tells that make an interface look generated, such as colour left borders, restated help text, nested modals and mismatched skeletons, and return the smallest fix for each.
 
 - `design-critique` skill in the design plugin: run a facilitated group critique of a design draft, with the question and the decision it feeds stated before anything is shown, the stage and out-of-scope feedback named, the designer presenting without defending, turns taken with seniors last, feedback phrased as observation, effect on the user goal and a question, critique kept apart from approval, and a written record of decisions and owners. A remote and asynchronous variant is in its reference file.
 
@@ -29,6 +52,10 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - `security-audit` in the `security` plugin: a generic, source-first audit of a whole codebase with no Cloudflare-specific checks, adapted from Cloudflare's security-audit skill (cloudflare/security-audit-skill at c1c8a8c, MIT, licence kept beside it). The body and companion files are the upstream text unchanged; the description and tool grant are this repository's. It maps trust boundaries and a coverage ledger, hunts with isolated sub-agents, validates every candidate independently, and writes `findings.json` and a report, running target code only in a sandbox with no network. The upstream companion guides, `report-schema.json` and the two findings validators come with it. The `security` listing ceiling in `listing-budget.json` rises from 27,000 to 28,000 characters for its description.
 
 - `back-merge.yml`: once a promotion pull request has merged, it opens the pull requests that merge `stage` and `main` back down, `stage` into `dev` after a promotion into `stage`, and `main` into `stage` and `main` into `dev` after one into `main`. It runs on a `push` to `stage` or `main` only, and `scripts/back_merge.py` then asks GitHub which pull request the pushed commit belongs to and acts only when it is merged into that branch from this repository, from a `release/promote-dev-to-stage` or `release/promote-stage-to-main` head, with the pushed commit as its `merge_commit_sha`; anything else is a notice. Because a push has `GITHUB_REF` set to the branch, the `back-merge` environment limited to `stage` and `main` is effective, and the checkout is the protected branch's tip. Each pull request comes from a branch the job creates with `POST git/refs` at the pushed commit, `chore/back-merge-<source>-to-<destination>-<shortsha>`, using the App's token; it never moves, forces, reuses or deletes a ref, and the workflow token is `contents: read` only. It skips a pair that already has an open pull request or nothing to merge, and flags a conflict without resolving it. A GitHub App token in that environment is required, since pull requests made with `GITHUB_TOKEN` start none of the required checks: without it the job only prints a notice, and a bad key fails the job. `scripts/check_naming.py` gains `_PRE_RULE_COMMITS`, a list of released commits exempt from the subject rules by full 40-character SHA, holding only `5a91a7d`, so the first `stage` into `dev` back-merge passes `naming`. `docs/ci.md` says what to set up and how to resolve a conflict by hand.
+
+### Removed
+
+- `evals.yml`, its three locked model CLI clients and `scripts/install_eval_cli.py`, so no workflow reads a model key. Trigger scoring and the reviewer benchmark are run by hand with a signed-in CLI. Three benchmark cases that patched the removed files are gone, and a test now fails when a workflow reads a repository secret outside a reviewed list.
 
 ## [0.6.1] - 2026-11-17
 

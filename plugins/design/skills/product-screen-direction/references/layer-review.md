@@ -12,7 +12,7 @@ These have no tasteful variant. If one is confirmed, it is a finding.
 | --- | --- | --- |
 | Hollow heading | A title or subtitle that promises a feeling rather than naming the task or the result, such as a phrase about clarity or productivity | Name the task, the queue or the result the screen shows |
 | Invented figures | Round totals, growth percentages or counts with no source, used to fill a card | Use real values from the data, or leave the slot out |
-| Placeholder content | "Item 1", lorem text, sample names that no real record would have | Real records from a sample or schema, or placeholders labelled as such |
+| Placeholder content | "Item 1", lorem text, sample names that no real record would have | Synthetic examples matching the schema, or placeholders labelled as such |
 | Stand-in visual | An abstract illustration or decorative graphic where the product's own data or screen should be | Show the real data, or nothing |
 | Missing states | Only the happy path exists: no empty, loading, error, partial, zero or overflow state | Design each state the data can reach, with the next action in it |
 | No point of view | Every section gives equal weight, so nothing says what matters on this screen | Give the carrying element from the direction record the most room |
