@@ -9,19 +9,18 @@
 #
 #   git clone --filter=blob:none https://github.com/cisco-ai-defense/skill-scanner.git
 #   git -C skill-scanner checkout 2.3.1   # c615acb70994cdf3f4ba54d955fef2e92ac84437
-#   (cd skill-scanner && uv lock --no-config --exclude-newer 2026-10-26T00:00:00Z \
-#     --upgrade-package certifi==2026.10.18 --upgrade-package filelock==4.2.1 \
-#     --upgrade-package litellm==1.100.4 --upgrade-package anyio==4.14.2)
-#   (cd skill-scanner && uv export --no-config --locked --exclude-newer 2026-10-26T00:00:00Z \
+#   (cd skill-scanner && uv lock --no-config --exclude-newer 2026-12-22T00:00:00Z \
+#     --upgrade-package certifi==2026.10.18 --upgrade-package filelock==4.7.0 \
+#     --upgrade-package litellm==1.101.3 --upgrade-package anyio==4.14.2 \
+#     --upgrade-package boto3==1.43.118 --upgrade-package botocore==1.43.118 \
+#     --upgrade-package s3transfer==0.19.3 --upgrade-package pydantic-settings==2.16.1)
+#   (cd skill-scanner && uv export --no-config --locked --exclude-newer 2026-12-22T00:00:00Z \
 #     --no-dev --no-emit-project --format requirements-txt) > skill-scanner.txt
 #
-# Each --upgrade-package clears a security advisory against the version upstream locked:
-# certifi GHSA-6q48-6c7w-9gw2; filelock GHSA-v4x8-3wr5-3wq8 and the other advisories
-# PyPI lists for 3.29.0 (every 3.x affected); litellm GHSA-g5ff-637f-6q2m, fixed in
-# 1.95.0, at 1.100.4 because 1.95.0 through 1.100.3 carry GHSA-7hp6-4w63-5g45; anyio GHSA-82r6-8w77-94w6,
-# GHSA-5p39-cfhj-2xmp and GHSA-3w57-8xmc-8v26 (upstream already locks the fixed anyio;
-# the pin keeps it there). litellm 1.100.4 adds boto3 and pydantic-settings, which uv
-# resolves with their own dependencies. --exclude-newer bounds what uv may newly choose
+# filelock 4.7.0 includes the security fixes in 4.3.0. litellm 1.101.3 clears
+# GHSA-237m-2qxv-ww7c and GHSA-7hp6-4w63-5g45. Retain certifi and anyio
+# security pins and hold the AWS SDK and pydantic-settings at the prior resolution
+# to avoid unrelated churn. --exclude-newer bounds what uv may newly choose
 # to releases at least seven days old on the day of the run; it sits on both commands
 # because uv records it in the lock and refuses --locked when the two differ. None of
 # these advisories is reachable from the job, which runs the static analyzers only and
@@ -476,9 +475,9 @@ fastuuid==0.14.0 \
     --hash=sha256:ec27778c6ca3393ef662e2762dba8af13f4ec1aaa32d08d77f71f2a70ae9feb8 \
     --hash=sha256:f54d5b36c56a2d5e1a31e73b950b28a0d83eb0c37b91d10408875a5a29494bad
     # via litellm
-filelock==4.2.1 \
-    --hash=sha256:7be2662e9e826b9bba28afc0f843a123280d799a2ea44bb5d35ccec67905ae44 \
-    --hash=sha256:c4c937ccac2a813cee448e662a56366cfb374c0f8702e75f295c412cc1c5d5a3
+filelock==4.7.0 \
+    --hash=sha256:4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b \
+    --hash=sha256:e8bd243a446fc6d5b72beaf66ea9c8fe861b9c9282cd22866c41e9899182c076
     # via huggingface-hub
 flatbuffers==25.12.19 \
     --hash=sha256:7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4
@@ -791,15 +790,15 @@ linkify-it-py==2.1.0 \
     --hash=sha256:0d252c1594ecba2ecedc444053db5d3a9b7ec1b0dd929c8f1d74dce89f86c05e \
     --hash=sha256:43360231720999c10e9328dc3691160e27a718e280673d444c38d7d3aaa3b98b
     # via markdown-it-py
-litellm==1.100.4 \
-    --hash=sha256:7228d4d12eb332e5e7b7dbfeb41a4182784ad2acf86f6b7eb806565e04912ada \
-    --hash=sha256:737c99748f9a37e74d4927ad9fe311e3f531a5379ea423eb0d1412d3310f1643 \
-    --hash=sha256:83342175eb948f146f405735b03c1cb1e5c332aeef6a98cfb31f59233d10426a \
-    --hash=sha256:aa8e8507678451b18c4369b69506d8948154b2ab4af211454dd062380597c1ce \
-    --hash=sha256:c031cbc63848be16403725594f6060fe002dc2e65f0866878285d72923ac27ab \
-    --hash=sha256:c86e2e3370674557547022eb9acd8ec842f802bddb2cfa97992332ad56309a53 \
-    --hash=sha256:ded14b15466163c76c9a7da0cd091663b4bebbff9aa56724a5905386a9d12532 \
-    --hash=sha256:eb12645456c19dd56f1fa5d7e165a2a76effb1501ace5d0a4df18efc0ac5c39a
+litellm==1.101.3 \
+    --hash=sha256:5b77a3cff91305d8ab8e831ea0ef97ddf306f18b5f4b32a9469599ff8b623c76 \
+    --hash=sha256:9a34f0b753c635c30889673e3611a07be2b51a7f5b1fdd2e53dac6e9ec74974e \
+    --hash=sha256:b69d7721266851d4832946c80004eb7d01fb770f37b8323cc665c05ac5e58d78 \
+    --hash=sha256:bd077c39d408b5b52682e165ed94e5c69e9fd62e2c1ab67b701c9de99a3adee0 \
+    --hash=sha256:d8e37c8b2c2a5e01fe7b79dd12cd2e38be5e9729951bfd741cc59cf8f907e192 \
+    --hash=sha256:e5143a62f8a3250b9ead1b7e344d179d4d20631143cd4a94a5753c30fa5423c7 \
+    --hash=sha256:eb7bdb640b1e9d6db2813491282b5238778516032c04bc6cb93d0f41b3aa17b4 \
+    --hash=sha256:f6d4781771a209b74162d3f44ac7f894974ed61184702cdc5903442916869cf2
     # via cisco-ai-skill-scanner
 magika==1.0.2 \
     --hash=sha256:1db8e2d57556e7244f5fce9cfd023aa0da05d204ea7313f3c75b32feab2bcd6d \
