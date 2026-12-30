@@ -14,6 +14,10 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Security
 
+- Bound `unslop-ui` to a user-selected, read-only review and add contextual rendering,
+  privacy and interaction checks informed by seven reviewed design resources. External
+  installers, hooks and remote services are not shipped or invoked.
+
 - Refuse a file under a plugin's `skills/` that belongs to no skill. Neither scanner read one, so a script in `skills/shared/` that a `SKILL.md` told the agent to run passed every check.
 - `dmarc-report-reader` gives its parser with `python3 -c`, since `python3 -I` alone runs the report it is handed, has the parser open each archive itself rather than read it from a shell pipe, and prints only named, length-capped fields.
 - `/agent-diff-audit` checks the characters of a package name before the name reaches a command.
