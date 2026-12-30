@@ -228,6 +228,9 @@ PLUGIN_ENTRY_RE = re.compile(r"(?P<top>(?i:plugins))/[^/]+/(?P<entry>[^/]+)(?:/.
 # A skill file spelt other than `SKILL.md` is a skill on a case-insensitive filesystem and
 # not one on a case-sensitive one, so the same checkout means two things.
 SKILL_FILE_RE = re.compile(r"plugins/[^/]+/skills/[^/]+/(?P<file>[^/]+)", re.DOTALL)
+# Everything under `skills/`, split into the folder both scanners treat as one skill and the
+# rest. A file directly in `skills/` has no `rest` and belongs to no skill.
+SKILL_TREE_RE = re.compile(r"(?P<skill>plugins/[^/]+/skills/[^/]+)(?:/(?P<rest>.+))?", re.DOTALL)
 SOURCE_RE = re.compile(rf"\./plugins/{PART}")
 PLUGIN_MANIFEST_RE = re.compile(rf"plugins/{PART}/\.claude-plugin/plugin\.json")
 
@@ -245,11 +248,15 @@ def load_manifest(repo: Path, path: str) -> dict:
 def check_plugin_roots(repo: Path) -> None:
     """Refuse a tracked path under a plugin root outside the allowed shape.
 
-    That is an entry that is not allowed, a first segment spelt `Plugins` or the like, or a skill
-    file whose name matches `SKILL.md` only in case.
+    That is an entry that is not allowed, a first segment spelt `Plugins` or the like, a skill
+    file whose name matches `SKILL.md` only in case, or a file under `skills/` that sits in no
+    skill. Both scanners read one skill folder at a time, so a script in `skills/shared/` that a
+    `SKILL.md` next door says to run ships with the plugin and is read by neither.
     """
-    for raw in git(repo, "ls-files", "-z", "--", ":(glob,icase)plugins/**").split(b"\0"):
-        path = raw.decode("utf-8", "surrogateescape")
+    listing = git(repo, "ls-files", "-z", "--", ":(glob,icase)plugins/**").split(b"\0")
+    paths = [raw.decode("utf-8", "surrogateescape") for raw in listing]
+    skills = {path.removesuffix("/SKILL.md") for path in paths if path.endswith("/SKILL.md")}
+    for path in paths:
         match = PLUGIN_ENTRY_RE.fullmatch(path) if path else None
         if match and match["entry"] not in PLUGIN_ROOT_ENTRIES:
             raise DefinitionError(
@@ -268,6 +275,12 @@ def check_plugin_roots(repo: Path) -> None:
             raise DefinitionError(
                 f"{safe(path)} is a skill file not spelt exactly SKILL.md: a case-insensitive "
                 f"filesystem loads it as a skill and a case-sensitive one does not"
+            )
+        inside = SKILL_TREE_RE.fullmatch(path) if path else None
+        if inside and (not inside["rest"] or inside["skill"] not in skills):
+            raise DefinitionError(
+                f"{safe(path)} is under skills/ but in no skill (no SKILL.md in its folder), so "
+                f"neither scanner reads it; move it into the skill that uses it"
             )
 
 

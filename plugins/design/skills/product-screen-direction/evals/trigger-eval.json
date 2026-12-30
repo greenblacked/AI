@@ -1,0 +1,22 @@
+[
+  {"query": "before you build the admin dashboard, decide what it should look like for our support team", "should_trigger": true},
+  {"query": "we are about to build a settings screen, help me settle its direction first", "should_trigger": true},
+  {"query": "this app screen could belong to any product, what is wrong with it", "should_trigger": true},
+  {"query": "our dashboard looks like every other SaaS dashboard, where do we start fixing it", "should_trigger": true},
+  {"query": "ask me the questions you need before designing the orders overview screen", "should_trigger": true},
+  {"query": "review this internal tool screen: is the problem the content, the layout or just the styling", "should_trigger": true},
+  {"query": "write a direction brief for the new analytics app screen before coding it", "should_trigger": true},
+  {"query": "give this product screen a pass, revise or escalate verdict on how generic it is", "should_trigger": true},
+  {"query": "design the billing overview screen so it does not come out as a generic metric card row", "should_trigger": true},
+  {"query": "the new project page feels interchangeable with other apps, fix the deepest problem first", "should_trigger": true},
+  {"query": "design a distinctive landing page that does not look generic", "should_trigger": false, "expected": "distinctive-page-design"},
+  {"query": "do a full usability heuristic review of this checkout flow", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "review the visual hierarchy and type scale on this screen", "should_trigger": false, "expected": "visual-design"},
+  {"query": "set up design tokens and component states for the button", "should_trigger": false, "expected": "design-system"},
+  {"query": "choose the columns, filters and row actions for this admin table", "should_trigger": false, "expected": "dense-data-screen-layout"},
+  {"query": "audit this page for WCAG 2.2 Level AA issues", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "design a signup form with inline validation", "should_trigger": false, "expected": "form-design"},
+  {"query": "rewrite the microcopy for the empty state and error messages", "should_trigger": false, "expected": "content-design"},
+  {"query": "check the screenshots for layout bugs against the baseline", "should_trigger": false, "expected": "visual-review"},
+  {"query": "unslop this existing app screen by removing redundant badges and decorative colored borders", "should_trigger": false, "expected": "unslop-ui"}
+]
