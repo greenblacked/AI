@@ -889,7 +889,7 @@ establish.
 #### Skills
 
 <details>
-<summary>design skills (20)</summary>
+<summary>design skills (21)</summary>
 
 | Skill | What it does |
 | --- | --- |
