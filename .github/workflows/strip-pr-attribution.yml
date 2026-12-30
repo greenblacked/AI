@@ -95,7 +95,7 @@ jobs:
                       else:
                           opened = marker
                   elif not opened and re.match(
-                      r'^[ \t>]*(?:(?:[-+*]|[0-9]{1,7}[.)])[ \t]+)?(?:`{3,}|~{3,})', line
+                      r'^[ \t>]*(?:(?:[-+*]|[0-9]+[.)])[ \t]+)?(?:`{3,}|~{3,})', line
                   ):
                       return body
               if opened:
@@ -108,7 +108,7 @@ jobs:
 
           def clean():
               number = os.environ['PR_NUMBER']
-              if not re.fullmatch(r'[0-9]+', number):
+              if not re.fullmatch(r'[0-9]{1,7}', number):
                   raise ValueError('Invalid PR number')
               repo = os.environ['GH_REPO']
               path = f'repos/{repo}/pulls/{number}'
