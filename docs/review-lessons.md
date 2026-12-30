@@ -100,9 +100,8 @@ for commands that an isolated worker must execute without installation permissio
 **How it shows up.** The reviewer benchmark required `make test` but installed neither
 pytest nor coverage before invoking its restricted reviewer workers.
 
-**The check that catches it.** `tests/test_evals_workflow.py` checks installation ordering,
-shared CI pins and the existing selection and credential gates without scoring a model.
-The reviewer benchmark removes the dependency installation.
+**The check that catches it.** No check remains: the workflow it applied to was removed
+with the model credentials, so review has to catch this class if it returns.
 
 **First caught:** #95, the review stage.
 
@@ -156,10 +155,8 @@ publishers keep an older column set, hiding the distinction from readers.
 and CLI output, but both workflow summaries showed only the pass rates and narrow count.
 A split vote and a tied vote were indistinguishable in the published report.
 
-**The check that catches it.** `tests/test_evals_workflow.py` executes both workflow
-publisher blocks with tied, zero and legacy reports. Each summary includes Inconclusive,
-preserves measured zero and shows a missing legacy value as unknown. The reviewer
-benchmark removes the metric from both summaries.
+**The check that catches it.** No check remains: the workflow summaries it applied to were removed
+with the model credentials, so review has to catch this class if it returns.
 
 **First caught:** #94, the automated PR reviewer.
 
@@ -325,19 +322,15 @@ removes the retained-state lookup.
 allows lifecycle scripts to run on the same runner user and filesystem that a later
 secret-bearing step uses.
 
-**How it shows up.** `evals.yml` ran `npm install -g` inside the scoring steps that also
-received `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and
-`GEMINI_API_KEY`, and even after separating the steps an `npm ci` run without
-`--ignore-scripts` could still modify the runner binaries, shell startup files or step
-environment files before the secret-bearing step executed.
+**How it shows up.** The former scoring workflow ran `npm install -g` inside the steps
+that also received model credentials, and even after separating the steps an `npm ci` run
+without `--ignore-scripts` could still modify the runner binaries, shell startup files or
+step environment files before the secret-bearing step executed.
 
-**The check that catches it.** `scripts/install_eval_cli.py` installs each CLI from a
-committed SHA-512 lockfile with `npm ci --ignore-scripts --no-audit --no-fund`, refuses to
-run when scoring credentials are present, strips `GITHUB_`, `RUNNER_` and `ACTIONS_`
-variables from `npm`'s environment, and places the Claude native binary from the locked
-platform package itself. `tests/test_evals_workflow.py` and `tests/test_install_eval_cli.py`
-enforce both boundaries, and the reviewer benchmark restores `--ignore-scripts`-less /
-in-step installation with secrets.
+**The check that catches it.** `tests/test_workflows.py` fails when an `npm` install step in a
+workflow omits `--ignore-scripts` or reads a secret, and when a workflow reads a secret
+that is not on the reviewed list. Installs by other package managers are still for review
+to judge.
 
 **First caught:** #236, the review stage.
 

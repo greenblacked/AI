@@ -167,7 +167,7 @@ class ToolFailureError(RuntimeError):
 
 # The clients this script knows how to drive. Each is the vendor's own command-line
 # tool run in its non-interactive mode, so the credential is whatever that tool already
-# holds - a subscription login on a workstation, a token in CI - and this script never
+# holds - such as a subscription login on a workstation - and this script never
 # handles a key. The argv keeps `{prompt}` unsubstituted until each call; `{model}` is
 # substituted once, or the model is appended with the flag named in the second field.
 BACKENDS: dict[str, tuple[list[str], str | None]] = {
@@ -308,7 +308,7 @@ def score(target: Target, entries: dict, args) -> dict:
 
     # Every (query, sample) pair is independent, so they run a few at a time. At the
     # house convention of fifty targets, twenty queries and three samples that is three
-    # thousand calls, and one at a time they do not fit inside a CI timeout.
+    # thousand calls, and one at a time they take hours.
     work = [
         (index, PROMPT.format(catalogue=listing, query=case["query"]))
         for index, case in enumerate(cases)

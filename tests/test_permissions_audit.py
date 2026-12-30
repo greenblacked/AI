@@ -1,8 +1,7 @@
 """The top-level permissions audit in `security.yml` is bash embedded in a workflow, not
 Python, so it is exercised here by pulling the step's own `run:` block out of the real
 file and executing it against a scratch tree, rather than duplicating its logic in a
-second copy that would drift from the one CI runs. This mirrors
-`tests/test_evals_workflow.py`'s approach to the same problem.
+second copy that would drift from the one CI runs.
 
 The step used to accept `permissions: write-all` and `permissions: read-all` — and a
 block form granting `write` on any scope — because it only checked that a
