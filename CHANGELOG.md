@@ -12,6 +12,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Security
 
+- `k8s-pod-security-rollout` sets the target policy version on every server dry run and on warn and audit before enforcing, so an older `enforce-version` label on a namespace cannot hide a rejection.
 - `design-system` pre-approves only `Read`, `Grep` and `Glob`, since the release lets it read component-library docs and source and a foreign `DESIGN.md`, and a planted instruction there could otherwise write any file unprompted.
 - Bound `unslop-ui` to a user-selected, read-only review and add contextual rendering,
   privacy and interaction checks informed by seven reviewed design resources. External
