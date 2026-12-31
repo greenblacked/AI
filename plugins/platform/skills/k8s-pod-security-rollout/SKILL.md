@@ -56,18 +56,25 @@ PodSecurityPolicy was removed in Kubernetes 1.25, so a cluster still on it is on
 
 ### 3. Turn on warn and audit first, at the target level
 
-Set `warn` and `audit` to the target and leave `enforce` alone. Nothing is rejected; each violation is reported.
+Choose the target policy version now, before any check, and use it in every command below and in step 5: the minor version of the cluster you validated against (for example the value `kubectl version` reports for the server). A namespace that already has an older `enforce-version` label is otherwise evaluated under that old version, so a preflight can pass and replacement pods still be rejected once step 5 pins the newer one.
+
+Set `warn` and `audit` to the target level and version and leave `enforce` alone. Nothing is rejected; each violation is reported.
 
 ```bash
+VERSION=v1.XX   # replace with the chosen target version
 kubectl label --overwrite ns "$NS" \
   pod-security.kubernetes.io/warn=restricted \
-  pod-security.kubernetes.io/audit=restricted
+  pod-security.kubernetes.io/warn-version="$VERSION" \
+  pod-security.kubernetes.io/audit=restricted \
+  pod-security.kubernetes.io/audit-version="$VERSION"
 ```
 
 Then ask the API server what the enforce label would do, without applying it. A server-side dry run still evaluates the standard, and when an enforce label is added or changed the admission plugin tests the pods already in that namespace and returns violations as warnings:
 
 ```bash
-kubectl label --dry-run=server --overwrite ns "$NS" pod-security.kubernetes.io/enforce=restricted
+kubectl label --dry-run=server --overwrite ns "$NS" \
+  pod-security.kubernetes.io/enforce=restricted \
+  pod-security.kubernetes.io/enforce-version="$VERSION"
 ```
 
 Warn and audit also evaluate workload resources such as Deployments, Jobs and CronJobs, not only Pods, so the warning appears when the owner applies the manifest, which is where it is cheapest to fix. Audit writes an annotation on the audit log event, so it works for a team that never reads kubectl output, provided the audit log is retained and searchable. Enforce, by contrast, sees only the Pod that a controller creates later.
@@ -95,10 +102,10 @@ Write the rollback before the change, then enforce the least critical namespace 
 ```bash
 kubectl label --overwrite ns "$NS" \
   pod-security.kubernetes.io/enforce=restricted \
-  pod-security.kubernetes.io/enforce-version=v1.XX
+  pod-security.kubernetes.io/enforce-version="$VERSION"
 ```
 
-Replace `v1.XX` with the minor version of the cluster you validated against (for example the value `kubectl version` reports for the server). Without the version label the policy follows `latest`, so an upgrade can change the checks under a namespace that passed yesterday. Move the pin forward as a deliberate step during `k8s-upgrade`, after re-running the dry run against the new version.
+Use the same `$VERSION` the dry run in step 3 evaluated. Without the version label the policy follows `latest`, so an upgrade can change the checks under a namespace that passed yesterday. Move the pin forward as a deliberate step during `k8s-upgrade`, after re-running the dry run against the new version.
 
 Existing pods are not evicted when enforce is set; they are tested and reported. The risk is in what comes next, so force the issue while someone is watching: restart one workload per kind (Deployment, StatefulSet, DaemonSet, CronJob) in the namespace and confirm the replacements are admitted. Rejections show as `FailedCreate` events on the ReplicaSet or Job, not on the Deployment, which is why a rollout appears stuck with no error on the object the owner is looking at.
 
