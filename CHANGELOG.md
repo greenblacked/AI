@@ -8,10 +8,6 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ## [Unreleased]
 
-### Changed
-
-- Every agent under `.claude/agents/` now names the latest model by explicit ID rather than a bare alias, since an alias can resolve to an older release: `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`. Efforts are unchanged. The shipped `family` plugin keeps the `sonnet` and `opus` aliases, which each provider resolves itself. The README agent table, `CLAUDE.md` and `docs/writing-agents.md` state the same IDs.
-
 ### Security
 
 - Bound `unslop-ui` to a user-selected, read-only review and add contextual rendering,
@@ -42,6 +38,14 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - Existing design skills are extended with further checks and reference files, among them token files, reuse before building, the first screen and its peers, and repeat reviews.
 
 - `unslop-ui` skill in the design plugin: review an app screen or component for eleven tells that make an interface look generated, such as colour left borders, restated help text, nested modals and mismatched skeletons, and return the smallest fix for each.
+
+## [0.7.0] - 2026-12-14
+
+### Changed
+
+- Every agent under `.claude/agents/` now names the latest model by explicit ID rather than a bare alias, since an alias can resolve to an older release: `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`. Efforts are unchanged. The shipped `family` plugin keeps the `sonnet` and `opus` aliases, which each provider resolves itself. The README agent table, `CLAUDE.md` and `docs/writing-agents.md` state the same IDs.
+
+### Added
 
 - `design-critique` skill in the design plugin: run a facilitated group critique of a design draft, with the question and the decision it feeds stated before anything is shown, the stage and out-of-scope feedback named, the designer presenting without defending, turns taken with seniors last, feedback phrased as observation, effect on the user goal and a question, critique kept apart from approval, and a written record of decisions and owners. A remote and asynchronous variant is in its reference file.
 
@@ -1184,7 +1188,8 @@ Initial catalogue snapshot; no release tag has been published. The catalogue at 
   skill file and plugin bundle. The copyright notice names Serhii Zolotov (GitHub:
   greenblacked).
 
-[Unreleased]: https://github.com/greenblacked/AI/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/greenblacked/AI/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/greenblacked/AI/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/greenblacked/AI/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/greenblacked/AI/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/greenblacked/AI/compare/v0.5.1...v0.5.2
