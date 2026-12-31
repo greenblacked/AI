@@ -730,7 +730,9 @@ suppressions:
   - rule_id: BEHAVIOR_BASH_TAINT_FLOW
     skills: ["command--coding--agent-diff-audit"]
     paths: ["SKILL.md"]
-    reason: "The flagged variable is a mktemp path given to curl -o; the package name is checked by a shell test before it is used."
+    reason: >-
+      The flagged variable is a mktemp path given to curl -o; the package name is checked by a shell test before it is
+      used.
     expires: 2027-05-02
 
   # A fixture whose type is guessed from its shape (false positive).
