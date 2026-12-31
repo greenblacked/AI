@@ -17,7 +17,9 @@ Useful queries:
 
 ```bash
 kubectl get namespaces --selector='!pod-security.kubernetes.io/enforce'
-kubectl label --dry-run=server --overwrite ns --all pod-security.kubernetes.io/enforce=baseline
+kubectl label --dry-run=server --overwrite ns --all \
+  pod-security.kubernetes.io/enforce=baseline \
+  pod-security.kubernetes.io/enforce-version="$VERSION"
 ```
 
 ## Cluster configuration
