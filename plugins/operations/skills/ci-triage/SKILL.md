@@ -120,6 +120,11 @@ some and different on others, so the bisect would judge each commit with that co
 own script. `${CLAUDE_SKILL_DIR}` is this skill's own directory where the tool substitutes
 it; elsewhere use the directory this file was loaded from.
 
+`git bisect run` executes every commit in the range: its install scripts through `npm ci`, its
+build and its tests, all under the one approval of the `git bisect run` command. Bisect only a
+range you would run locally anyway, and run it where no credentials you care about are
+reachable.
+
 The probe's exit code is the contract: `0` = good, `1`-`127` except `125` = bad, `125` = skip this commit as untestable (broken build, missing dependency). Anything else aborts the bisect. Guard against residual flakiness by requiring the test to fail on all three attempts before calling a commit bad:
 
 ```bash
