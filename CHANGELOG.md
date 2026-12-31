@@ -8,6 +8,8 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
 ### Security
 
 - `design-system` pre-approves only `Read`, `Grep` and `Glob`, since the release lets it read component-library docs and source and a foreign `DESIGN.md`, and a planted instruction there could otherwise write any file unprompted.
@@ -1189,7 +1191,8 @@ Initial catalogue snapshot; no release tag has been published. The catalogue at 
   skill file and plugin bundle. The copyright notice names Serhii Zolotov (GitHub:
   greenblacked).
 
-[Unreleased]: https://github.com/greenblacked/AI/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/greenblacked/AI/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/greenblacked/AI/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/greenblacked/AI/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/greenblacked/AI/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/greenblacked/AI/compare/v0.5.2...v0.6.0
