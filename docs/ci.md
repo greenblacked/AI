@@ -4,9 +4,7 @@ CI is the source of truth for whether this repository is correct. Everything a r
 would otherwise check by eye — that a skill validates, that its reference files exist,
 that it is listed in the marketplace, that no secret is in history — is a job that either
 passes or does not. `ci.yml` and `security.yml` gate every change. `scheduled.yml` runs
-the checks that need the network or a wordlist, weekly. `evals.yml` scores trigger
-evals — monthly over everything, and on every pull request over what that pull request
-touched. `dependabot-auto-merge.yml` merges a Dependabot pull request once the two
+the checks that need the network or a wordlist, weekly. `dependabot-auto-merge.yml` merges a Dependabot pull request once the two
 gates have, `ci-triage.yml` explains a failed CI or Security run in one comment,
 `release.yml` publishes a tagged release and then deploys that catalogue to Cloudflare,
 `cut-release.yml` creates that tag from the Actions tab and hands it to `release.yml`,
@@ -15,6 +13,64 @@ gates have, `ci-triage.yml` explains a failed CI or Security run in one comment,
 promotion has merged, and `deploy.yml` dry-runs that upload on a pull request and uploads a `stage` Preview of
 the same Worker on a push to `stage`. None of `dependabot-auto-merge.yml`, `ci-triage.yml`, `cut-release.yml`, `prune-branches.yml`,
 `back-merge.yml`, `release.yml` or `deploy.yml` is a required check.
+
+`strip-pr-attribution.yml` cleans exact client attribution blocks on same-repository PRs
+to `dev`, `stage` or `main`. It is not a required check.
+
+`strip-comment-attribution.yml` removes the exact client attribution footer from comments
+on same-repository PRs to `dev`, `stage` or `main`. It is not a required check.
+
+## `.github/workflows/strip-pr-attribution.yml`
+
+| Job | Purpose |
+| --- | --- |
+| `strip` | Compare the live PR body and remove the exact terminal footer or paired hosted header without checkout. |
+
+It runs on `pull_request`, so the inline cleanup step comes from the PR's merge commit and
+is live on every branch that carries this file; `pull_request_target` would run only the
+default branch's copy. It grants only `pull-requests: write` and checks out nothing. A
+same-repository branch can change the step, as it can add any workflow of its own; a fork
+or Dependabot PR gets a read-only token, and the job condition or the script's own checks
+skip both. It does not run while the PR has a merge conflict. A `workflow_dispatch` run
+takes one required input, `pr_number`, to clean a single open PR on demand. The number
+reaches the job only through `env:` and must be one to seven digits. A dispatch has no PR
+payload, so the job condition lets it through and the script reads the PR and its author
+from the API, then applies the same checks as for an event (open, same-repository head,
+base `dev`, `stage` or `main`, not Dependabot) and the same compare-then-PATCH logic. It
+shares the PR's concurrency group, so it queues behind an event run. The terminal footer may be bare or italicized with its
+separator. The header must start the body and pair the author's login comment with the
+project-thread line. Standalone links, ambiguous footer examples and any body with an HTML comment before the footer (after the hosted header is removed) remain for review.
+CI requires a successful metadata read before checking attribution. It retries against
+fresh PR text after an attribution finding, and checks commit and branch attribution
+before retrying.
+The PR API has no documented atomic body update, so avoid simultaneous manual edits.
+
+## `.github/workflows/strip-comment-attribution.yml`
+
+| Job | Purpose |
+| --- | --- |
+| `strip` | Read the PR and its comments, then remove the exact terminal footer from issue comments and inline review comments, without checkout. |
+
+A `pull_request_target` run sweeps every issue comment and inline review comment on that
+PR when it is opened, reopened, edited or pushed to. An `issue_comment` run handles a
+comment created or edited later. GitHub runs both triggers only from the default branch's
+copy of this file, so the workflow is live after promotion to `main`.
+`pull_request_review_comment` is deliberately absent: it would run the PR's own
+workflow code with a write token. The default branch supplies the inline step. It grants
+only `pull-requests: write` and `issues: write` and executes no PR code. The footer may be
+bare or italicized after a `---` separator, and only at the very end of a comment, outside
+an open code fence, and only when no HTML comment, open or closed, precedes it, since a closed
+one can hide a fence marker from a reader but not from the scan. A comment left empty is deleted; any other is edited.
+A comment is re-read before the write and skipped when it changed, and an edit is read
+back and fails the job if the footer remains. A fork PR, a closed PR, another base and a
+Dependabot PR are ignored, as is any comment without the exact footer. The comment APIs
+have no documented atomic update, so avoid simultaneous manual edits.
+A comment that returns 404 on its re-read, edit or delete is treated as already gone; a
+404 on the PR read or on a listing, and every other failure, fails the job. A comment event starts a run only
+when the comment text contains the word `Generated` followed by a space (GitHub's `contains` ignores case), so a
+comment that cannot carry the footer costs no run; the PR sweep reads everything. Stacked
+footers are removed together. `issues: write` is kept until a live run confirms which grant each
+write needs; that run must be quoted when the workflow merges.
 
 ## Execution flow
 
@@ -45,7 +101,7 @@ prove the separate security workflow passed. Merge still requires both gates.
 | Push to `main` | CI and Security | Each run has its own concurrency group |
 | Merge queue `checks_requested` | CI and Security | Each candidate run has its own concurrency group |
 | Manual dispatch | CI and Security when dispatched individually | Each run has its own concurrency group |
-| Weekly or monthly schedule | Existing advisory workflows | Existing advisory concurrency rules |
+| Weekly schedule | Existing advisory workflows | Existing advisory concurrency rules |
 
 The merge-group trigger makes the checks available to a merge queue; it does not enable
 a queue or change repository rules. Unique groups for non-PR runs also prevent a newer
@@ -328,7 +384,7 @@ results, not to change anything a person reads as the repository's content).
 triage comment and the `ci-failed` label, never on merging or pushing anything, and
 `back-merge.yml`'s holds it only to open a back-merge pull request, beside `contents: read`. Not a
 required check — it names no other job and has no
-aggregator, the same as `scheduled.yml` and `evals.yml` — because nothing depends on it
+aggregator, the same as `scheduled.yml` — because nothing depends on it
 and the two gates that do matter, `ci` and `security`, do the deciding. A `concurrency:`
 group keyed on the pull request number, with `cancel-in-progress: true`, cancels a stale
 run when a newer push arrives for the same pull request; the job is idempotent, so
@@ -392,7 +448,7 @@ ignore[dangerous-triggers]`, reasoned through in the workflow's own header comme
 
 | Job | Check name | Failing means |
 | --- | --- | --- |
-| `triage` | `triage` | `scripts/ci_triage.py` raised `GitHubAPIError` — any GitHub API response outside 200-299 that the call did not ask to tolerate. The one tolerance is a 404 removing the `ci-failed` label, since the label already being gone is the outcome being asked for; every other call, read or write, fails the job rather than being read as an empty or successful result. Not a required check and has no aggregate, the same as `dependabot-auto-merge.yml`, `scheduled.yml` and `evals.yml` above and below: nothing depends on whether a pull request gets a triage comment. |
+| `triage` | `triage` | `scripts/ci_triage.py` raised `GitHubAPIError` — any GitHub API response outside 200-299 that the call did not ask to tolerate. The one tolerance is a 404 removing the `ci-failed` label, since the label already being gone is the outcome being asked for; every other call, read or write, fails the job rather than being read as an empty or successful result. Not a required check and has no aggregate, the same as `dependabot-auto-merge.yml` and `scheduled.yml` above and below: nothing depends on whether a pull request gets a triage comment. |
 
 It recomputes the whole picture from the API for the pull request's current head SHA
 rather than trusting the single event that woke it: GitHub keeps at most one pending
@@ -912,9 +968,8 @@ written under `skills/` except archives: the tests assert that directory holds o
 ## `.github/workflows/scheduled.yml` — Scheduled checks
 
 Runs weekly (`cron: '0 6 * * 1'`) and on `workflow_dispatch`. None of the three jobs gates
-anything, and neither this workflow nor `evals.yml` has an aggregator, because an
-aggregator exists to give branch protection a stable name to require and nothing
-requires either of them.
+anything, and this workflow has no aggregator, because an aggregator exists to give
+branch protection a stable name to require and nothing requires these jobs.
 
 | Job | Check name | Failing means |
 | --- | --- | --- |
@@ -960,184 +1015,22 @@ An entry needs a reason and an `expires` date no more than 180 days ahead, so an
 acceptance is re-read at least every 180 days. An expired entry fails the run, and one that
 matches nothing is a warning to remove it. The id may be any alias of the advisory.
 
-## `.github/workflows/evals.yml` — Trigger evals
+## Trigger evals
 
-The workflow triggers on a monthly `schedule` (`0 7 1 * *`), `workflow_dispatch`, and
-`pull_request_target` for pull requests targeting `main`. All three jobs require
-`refs/heads/main` and `github.ref_protected` before checkout. On pull request events,
-the changed-target and reviewer jobs also verify that `github.base_ref` is `main`.
-Executable checkouts use the GitHub Actions event revision. The changed-target job
-requires a same-repository head and separately checks out candidate files as data.
-There is no push trigger or `paths:` filter. A workflow skipped by a path filter
-leaves its check Pending. None of these jobs is required for merge.
+A trigger eval has two halves that cost different amounts. The schema — twenty queries, at
+least eight on each side, no duplicates, `should_trigger` a real boolean — is deterministic
+and free, so `validate-skills` checks it on every push. The score is sampled and needs a
+model, so no workflow runs it: this repository holds no model credential, and no job may
+depend on one. Run it by hand with
+[`scripts/run_trigger_eval.py`](../scripts/run_trigger_eval.py) and a model CLI that is
+signed in on the workstation, before merging a new or changed description. Score the
+declared neighbours too, because a description that takes a sibling's queries scores well
+itself and only the sibling's score falls.
 
-| Job | Check name | Failing means |
-| --- | --- | --- |
-| `evaluate` | `score descriptions` | The whole catalogue, on the schedule or on request from protected `main`. A skill scored below the `threshold` input, or a dispatched run has no credential. Nothing depends on this job and no branch rule requires it. Two-hour timeout, because it makes one model call per query per sample. |
-| `evaluate-changed` | `score changed skills` | Only on a same-repository pull request targeting protected `main`. A skill or agent the pull request changed, or one of its declared neighbours, scored below **0.7**. Forty-five-minute timeout. |
-| `reviewer-benchmark` | `benchmark the reviewer` | A seeded defect in `.claude/agents/benchmarks/reviewer/` that `reviewer` does not catch, or a clean case it fails with a false alarm, below its thresholds. Runs on the schedule or by opt-in dispatch from protected `main`. Pull requests targeting protected `main` get a stand-down summary because candidate worktrees can execute code. Two-hour timeout. |
-
-### `evaluate-changed`, the pull request job
-
-`evaluate` measures the catalogue on a cadence. What it cannot do is tell the author of a
-new skill that it has taken a neighbour's queries, because the score that reveals the
-collision belongs to the neighbour: one skill merged at 95% while breaking the eval set
-of the skill next door, and on a monthly cadence nobody would have known for a month.
-
-So the pull request job scores changed skills and agents **and their declared neighbours**.
-It reads distinct `expected` values from each changed target's eval set and resolves them
-to skill directories under `plugins/*/skills/` or agent files under
-`plugins/*/agents/` and `.claude/agents/`. Scoring only the changed target would not catch
-the case above, because the changed target is the one that scores well.
-
-What it does, in order:
-
-1. Checks out the protected base event revision (`github.sha`) at the workspace root
-   for the workflow's scripts, then the immutable pull request head SHA under
-   `candidate/` with full history. The diff uses `github.sha` and that head SHA. It
-   rejects symlinks, submodules and every other non-regular tracked mode before any
-   credential-bearing step, and lists both sides of renames with a NUL-delimited
-   `git diff --no-renames --name-only`. Plain git rather than a changed-files action: this
-   is one diff, and an action would be another pinned dependency in the supply chain.
-2. Maps changed skill paths to their skill directory. Agent definitions under
-   `plugins/*/agents/<name>.md` and `.claude/agents/<name>.md`, and their paired
-   `evals/<name>.json` files, select that agent. Definition and eval changes select a
-   target only once. Deleted definitions and orphaned eval sets are ignored; surviving
-   definitions without eval sets are listed as unscorable in the summary. It adds the
-   declared neighbours, deduplicates them against changed targets, and caps the list at
-   twelve, with changed targets first. The summary counts only selected changed targets
-   and neighbours and reports how many targets the cap dropped.
-3. Runs the base revision's
-   [`scripts/run_trigger_eval.py`](../scripts/run_trigger_eval.py) once per candidate
-   target, with `--root` naming the candidate data tree. Its imports and executable code
-   remain in the trusted checkout, and Claude receives an empty tool set, so candidate
-   descriptions and queries can be classified but cannot read runner files or start a
-   subprocess. The harness takes exactly one target per invocation and rewrites `--json`
-   wholesale, so each target writes its own results file and the publish step merges them
-   into one table — the same six columns the monthly job prints. The merged files upload
-   as the `trigger-evals-changed` artifact.
-
-Three outcomes that are green on purpose:
-
-- **No scorable skill or agent changed.** The job reports success with a note in the summary rather than
-  being skipped, so nothing sits Pending.
-- **No credential.** A fork never enters the changed-target job, so it cannot spend or
-  receive the repository's model credential. A same-repository pull request with no
-  configured credential stands down with a warning that scoring is inactive. The
-  scheduled run of `evaluate` skips with a notice, and only a dispatched run — where a
-  person asked for a score and is owed the error — fails on a missing credential.
-- **A score between 0.7 and 0.8.** Reported in the summary and as a notice annotation,
-  and advisory.
-
-The floor is 0.7 rather than the 0.8 reporting bar because the measurement is sampled.
-Run-to-run variance here is about five points — one skill read 85% and 90% on the same
-tree — so a gate at 0.8 would fail on noise, and a gate that fails on noise is a gate
-people learn to override, at which point the gates that matter stop working too. 0.7 sits
-below the noise and still well above a description that has actually stopped working.
-Anything under it fails the job with an error annotation naming the target.
-
-An exit code of 1 from the harness means "below the reporting bar" and the job carries
-on; anything higher means the harness itself failed — an unreachable model, a malformed
-eval set — and stops the job with an error, because a run that cannot reach the model has
-no score to report. The scores already paid for are published and uploaded either way.
-
-### `reviewer-benchmark`, the quality benchmark
-
-The trigger evals measure routing: whether a description gets a skill or subagent chosen.
-They say nothing about what comes back once it is. `reviewer-benchmark` measures that for
-the one subagent whose output quality the repository depends on most — whether a seeded
-defect from [`docs/review-lessons.md`](review-lessons.md) is actually caught, and whether
-an honest clean change is shipped rather than stalled on an invented objection.
-
-The harness takes `--agent NAME`, default `reviewer`, and reads the cases for that agent
-from `.claude/agents/benchmarks/<NAME>/`; a name with no such directory exits 2. The job
-runs the default only, so the `security-reviewer` cases are run by hand with `--agent
-security-reviewer`. Each case under
-[`.claude/agents/benchmarks/reviewer/`](../.claude/agents/benchmarks/reviewer)
-is a small unified diff and a `case.json` describing it: a `"defect"` case passes when
-`reviewer` returns `FIX` or `STOP` and every `must_mention` regex matches its report, and
-a `"clean"` case passes on `SHIP`. The harness runs each case in an isolated `git
-worktree`, detached from `HEAD`, and never touches the repository's own tree.
-
-It runs on the schedule and on request from protected `main`. A pull request targeting
-protected `main` gets a green stand-down summary because the benchmark applies fixture
-patches, loads an agent definition and permits selected test commands inside a candidate
-worktree. Run it from protected `main` after reviewing a benchmark change. The
-credential handling is the same as for `evaluate`. A scheduled run stands down with a
-notice and a dispatched run fails loudly if credentials are missing. The harness's exit code is
-the job's: 1 is a rate below its threshold and 2 is the harness failing to run at all,
-and the JSON is published and uploaded either way.
-
-### Dispatch inputs
-
-Select protected `main` when dispatching the workflow. This version skips its jobs
-on other refs. GitHub loads the workflow from the selected ref, so the guard applies
-to versions that contain it. Repository secrets remain scoped to the repository.
-
-The seven inputs are shared by the workflow's jobs. Six belong to `evaluate`;
-`evaluate-changed` takes none and always scores with the `claude` backend on
-`EVAL_CLAUDE_MODEL` at three samples per query; `reviewer` belongs to `reviewer-benchmark`. `skill` is marked required
-and the others are not, but all carry a default, so dispatching the form unchanged scores
-everything against Claude and does not run the benchmark:
-
-| Input | Default | What it does |
-| --- | --- | --- |
-| `skill` | `all` | A skill directory such as `plugins/operations/skills/ci-triage`, a subagent file such as `plugins/operations/agents/ci-log-reader.md`, or `all` for everything that has an eval set. |
-| `budget` | empty | A listing budget in characters. Set it to score descriptions the way the runtime shows them — the runtime's default is about 8,000 on a 200k model — rather than at full length. |
-| `runs` | `3` | Samples per query; must be odd. A majority vote across them decides, which separates a description that genuinely fails from one sitting on the model's decision boundary. |
-| `threshold` | `0.8` | Pass rate below which a target is reported as failing. |
-| `backend` | `claude` | Which model CLI answers: `claude`, `codex` (OpenAI) or `gemini`. The job installs only that one, at the version pinned in the workflow's `env` and its matching lockfile. |
-| `model` | empty | A model name passed to the CLI. Blank uses `EVAL_CLAUDE_MODEL` (set in the workflow's `env`) for the `claude` backend and the CLI's own default for `codex` and `gemini`. |
-| `reviewer` | `false` | Also run `reviewer-benchmark`. Off by default because the benchmark costs a full review run per case, so a dispatch that only wants to re-score a skill does not pay for it. |
-
-The harness reads no API key of its own. Each CLI reads the credential it expects, and
-the first step checks that the chosen backend has one, stopping with a one-line annotation
-if not, because failing there beats failing forty model calls later with a stack trace. A
-dispatched run fails on an absent credential; a scheduled run skips with a notice, and
-the pull-request paths use the separate behavior above:
-
-| Backend | Repository secret | Where it comes from |
-| --- | --- | --- |
-| `claude` | `CLAUDE_CODE_OAUTH_TOKEN`, or `ANTHROPIC_API_KEY` | The token is a subscription login: run `claude setup-token` on a signed-in workstation and store what it prints. No API key or billing account is needed. |
-| `codex` | `OPENAI_API_KEY` | The OpenAI platform. Locally, a ChatGPT login through `codex login` is enough. |
-| `gemini` | `GEMINI_API_KEY` | Google AI Studio. Locally, a Google login through the CLI is enough. |
-
-`evaluate` then runs [`scripts/run_trigger_eval.py`](../scripts/run_trigger_eval.py) with
-`--backend`, writes a table of pass rate, recall, specificity, routing and the count of
-narrowly decided queries into the job summary, and uploads the full results as the
-`trigger-evals` artifact. Each result records the backend and model it was scored with, so
-a `--baseline` diff against a run on a different model is visible for what it is. Download
-that artifact and pass it back as `--baseline` on the next local run to see what an edit
-moved.
-
-The CLI installation runs in a separate step with no model credentials. Each backend's
-manifest and lockfile under [`.github/eval-clients/`](../.github/eval-clients) pin its
-complete npm dependency tree; [`scripts/install_eval_cli.py`](../scripts/install_eval_cli.py)
-checks that every package resolves from the npm registry with a SHA-512 integrity value
-and that the selected CLI version matches the workflow pin before `npm ci` verifies and
-installs the locked tree with `--ignore-scripts`. Step separation alone is not an
-isolation boundary: a package's install script runs as the same user, on the same
-filesystem, as the later scoring step, so it could rewrite the harness or the CLI that
-step executes with the secrets in its environment. No package code therefore runs at
-install time. Claude's wrapper postinstall would only copy the platform's native binary
-over a placeholder, so the installer does that copy itself, from the platform package
-the lockfile pins. Gemini's optional native modules stay unbuilt; `gemini --version`
-runs without them, and a scoring run on that backend has not yet been exercised. The
-installer also rejects root lifecycle scripts and withholds GitHub runner command-file
-variables from npm. Before adding the CLI's binary directory to the later steps it
-checks that the directory holds only that backend's own command and that it resolves to
-a file inside the CLI package, with the lockfile allowing no other package to declare a
-command, since every later step resolves commands there first, and it fails, with both files emptied, if anything wrote
-to `GITHUB_ENV` or `GITHUB_PATH` during the step. Only the credential check and scoring
-steps receive model secrets.
-
-Neither job is a required check, and that is the design rather than an omission. A trigger
-eval has two halves that cost different amounts. The schema — twenty queries, at least
-eight on each side, no duplicates, `should_trigger` a real boolean — is deterministic and
-free, so `validate-skills` checks it on every push. The score is sampled and costs money
-per run, so what it gets on a pull request is a floor well under the reporting bar rather
-than a required check: a required check that is occasionally wrong is a check people
-learn to override, and once they learn that, the checks that matter stop working too.
+[`scripts/run_review_benchmark.py`](../scripts/run_review_benchmark.py) is run by hand the
+same way. It measures whether `reviewer` catches a seeded defect and ships a clean change;
+[writing agents](writing-agents.md) covers it. It applies fixture patches and permits test
+commands in a worktree, so run it from a revision you have reviewed.
 
 What the run measures is discrimination rather than recall alone. Each query is put to the
 model alongside the descriptions of every skill in the repository at once, so a skill
@@ -1253,11 +1146,7 @@ rather than the source of truth.
 
 ## Why there is no `paths:` filter
 
-No workflow here has a `paths:` filter, and this is deliberate. `evals.yml` is the one
-where the temptation is real — its pull request job has nothing to do unless a skill or
-agent changed. The workflow starts for pull requests targeting `main` regardless of
-which files changed. On a same-repository pull request into protected `main` the job
-reports when no changed target has a trigger eval set. The job condition skips forks.
+No workflow here has a `paths:` filter, and this is deliberate.
 
 A workflow skipped by a path filter does not report a result at all — its check sits
 Pending forever. If that check is required, the pull request can never merge, and the
@@ -1266,9 +1155,7 @@ differently: it reports success, and the pull request merges. The two look like 
 mechanism and are not.
 
 This repository is small enough that running every required check on every change is
-cheaper than the failure mode. Job-level skips are appropriate for the advisory eval
-workflow, whose event and credential conditions are intentional. Required CI and
-Security dependencies do not allow skips.
+cheaper than the failure mode. Required CI and Security dependencies do not allow skips.
 
 ## Pinning, timeouts and checkout conventions
 
@@ -1321,9 +1208,8 @@ build script pulls in — can read it and push with it. None of these jobs push,
 them need the credential to survive the checkout step.
 
 Every job sets `timeout-minutes` — five for most, ten for `validate-plugin`, `test`,
-`package`, `cut-release.yml`'s and `back-merge.yml`'s jobs and the three `scheduled.yml` jobs, fifteen for the release job, twenty for
-CodeQL, two hours for the monthly eval job, and forty-five for the pull request eval
-job. The default is six hours, which is long enough that a hung step looks like a slow
+`package`, `cut-release.yml`'s and `back-merge.yml`'s jobs and the three `scheduled.yml` jobs, fifteen for the release job, and twenty for
+CodeQL. The default is six hours, which is long enough that a hung step looks like a slow
 one for most of a working day, and it holds a runner the whole time. A timeout turns
 that into a failure with a name.
 
@@ -1359,8 +1245,7 @@ is immutable.
 Run `make validate`, `make catalogue`, `make test` and `make coverage` locally. The
 focused gate tests exercise skipped, failed, cancelled, missing and malformed results;
 workflow tests check the required aggregate wiring. On a PR, verify all four Python
-jobs, both aggregate summaries and the `skills` and `portable-skills` artifacts. A green
-advisory trigger-eval job without credentials still means no routing score was measured.
+jobs, both aggregate summaries and the `skills` and `portable-skills` artifacts.
 
 No branch-protection migration is needed because `ci` and `security` keep their names.
 To roll back, revert the CI redesign commit through a PR and require both existing
@@ -1381,9 +1266,7 @@ attempts, so a server-requested delay long enough on its own could otherwise sti
 past the job's five-minute `timeout-minutes` even though every individual attempt
 respected its own cap. The digest check afterwards runs on whatever arrives,
 retried or not, so a retry that succeeds is verified exactly as a first-try download
-would be. The `evals.yml` jobs install their selected CLI with `npm ci --ignore-scripts`
-from a committed integrity lockfile, in a step that receives no model credentials; the setup-node npm cache is
-disabled for those jobs. These evaluations are not on the critical path of any gate.
+would be.
 
 ## Making CI authoritative
 
@@ -1568,31 +1451,6 @@ All of these need repository admin, and a workflow's `GITHUB_TOKEN` cannot chang
 them whatever `permissions:` it is granted. They are owner actions, not something to
 automate in Actions.
 
-### The eval credential
-
-`evals.yml` needs a model credential as a repository secret, and there is none. A
-scheduled run on protected `main` stands down rather than failing. The reviewer
-benchmark stands down on pull requests targeting protected `main`. A same-repository
-changed-target run into protected `main` reaches the credential step when there are
-scorable targets and warns that scoring is inactive. A manual run from protected
-`main` fails if the requested job needs the missing credential. Scoring has yet to run.
-
-So the trigger-eval machinery — the harness, the eval sets on every skill and subagent,
-and the section of this document describing what the numbers mean — currently measures
-nothing. The collision it exists to catch, one skill quietly taking a neighbour's queries,
-has never been looked for.
-
-The owner adds one repository secret: Settings, Secrets and variables, Actions, New
-repository secret, named `CLAUDE_CODE_OAUTH_TOKEN`, with the value `claude setup-token`
-prints on a signed-in workstation. No API key or billing account is needed. Until that
-secret exists, scoring does not run.
-
-```bash
-gh api /repos/greenblacked/AI/actions/secrets --jq '.secrets[].name'
-```
-
-An empty result means the eval jobs are standing down on every run.
-
 ## Running the checks locally
 
 ```bash
@@ -1672,7 +1530,7 @@ GH_TOKEN=$(gh auth token) python scripts/check_pin_freshness.py .
 python scripts/check_lock_advisories.py .
 ```
 
-The trigger evals are not part of `make`, because they need a model and a key. Run them
+The trigger evals are not part of `make`, because they need a signed-in model CLI. Run them
 directly when a description is the thing in question:
 
 ```bash

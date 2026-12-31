@@ -96,8 +96,6 @@ SOURCES = {
     # a `*_VERSION`, so it is not looked up; it moves with the version, by hand.
     "SKILLSPECTOR_VERSION": ("github", "NVIDIA/SkillSpector"),
     "CLAUDE_CODE_VERSION": ("npm", "@anthropic-ai/claude-code"),
-    "CODEX_VERSION": ("npm", "@openai/codex"),
-    "GEMINI_CLI_VERSION": ("npm", "@google/gemini-cli"),
     "WRANGLER_VERSION": ("npm", "wrangler"),
 }
 

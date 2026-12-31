@@ -8,6 +8,8 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-14
+
 ### Changed
 
 - Every agent under `.claude/agents/` now names the latest model by explicit ID rather than a bare alias, since an alias can resolve to an older release: `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-fable-5-2`. Efforts are unchanged. The shipped `family` plugin keeps the `sonnet` and `opus` aliases, which each provider resolves itself. The README agent table, `CLAUDE.md` and `docs/writing-agents.md` state the same IDs.
@@ -27,6 +29,10 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - `security-audit` in the `security` plugin: a generic, source-first audit of a whole codebase with no Cloudflare-specific checks, adapted from Cloudflare's security-audit skill (cloudflare/security-audit-skill at c1c8a8c, MIT, licence kept beside it). The body and companion files are the upstream text unchanged; the description and tool grant are this repository's. It maps trust boundaries and a coverage ledger, hunts with isolated sub-agents, validates every candidate independently, and writes `findings.json` and a report, running target code only in a sandbox with no network. The upstream companion guides, `report-schema.json` and the two findings validators come with it. The `security` listing ceiling in `listing-budget.json` rises from 27,000 to 28,000 characters for its description.
 
 - `back-merge.yml`: once a promotion pull request has merged, it opens the pull requests that merge `stage` and `main` back down, `stage` into `dev` after a promotion into `stage`, and `main` into `stage` and `main` into `dev` after one into `main`. It runs on a `push` to `stage` or `main` only, and `scripts/back_merge.py` then asks GitHub which pull request the pushed commit belongs to and acts only when it is merged into that branch from this repository, from a `release/promote-dev-to-stage` or `release/promote-stage-to-main` head, with the pushed commit as its `merge_commit_sha`; anything else is a notice. Because a push has `GITHUB_REF` set to the branch, the `back-merge` environment limited to `stage` and `main` is effective, and the checkout is the protected branch's tip. Each pull request comes from a branch the job creates with `POST git/refs` at the pushed commit, `chore/back-merge-<source>-to-<destination>-<shortsha>`, using the App's token; it never moves, forces, reuses or deletes a ref, and the workflow token is `contents: read` only. It skips a pair that already has an open pull request or nothing to merge, and flags a conflict without resolving it. A GitHub App token in that environment is required, since pull requests made with `GITHUB_TOKEN` start none of the required checks: without it the job only prints a notice, and a bad key fails the job. `scripts/check_naming.py` gains `_PRE_RULE_COMMITS`, a list of released commits exempt from the subject rules by full 40-character SHA, holding only `5a91a7d`, so the first `stage` into `dev` back-merge passes `naming`. `docs/ci.md` says what to set up and how to resolve a conflict by hand.
+
+### Removed
+
+- `evals.yml`, its three locked model CLI clients and `scripts/install_eval_cli.py`, so no workflow reads a model key. Trigger scoring and the reviewer benchmark are run by hand with a signed-in CLI. Three benchmark cases that patched the removed files are gone, and a test now fails when a workflow reads a repository secret outside a reviewed list.
 
 ## [0.6.1] - 2026-11-17
 
@@ -1151,7 +1157,8 @@ Initial catalogue snapshot; no release tag has been published. The catalogue at 
   skill file and plugin bundle. The copyright notice names Serhii Zolotov (GitHub:
   greenblacked).
 
-[Unreleased]: https://github.com/greenblacked/AI/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/greenblacked/AI/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/greenblacked/AI/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/greenblacked/AI/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/greenblacked/AI/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/greenblacked/AI/compare/v0.5.1...v0.5.2

@@ -212,8 +212,9 @@ where it expected depth, and no error was ever raised. CI now fails on it.
 Every skill and subagent carries a trigger eval set, twenty queries it should fire on and
 near-misses it should not, most of them naming the sibling that ought to win. The schema is
 checked on every run; scoring needs a model, so [`scripts/run_trigger_eval.py`](scripts/run_trigger_eval.py)
-runs it monthly and on the skills a pull request touches, against the whole catalogue, which
-is what catches a skill that fires on everything. See [trigger evals](docs/ci.md#githubworkflowsevalsyml--trigger-evals).
+is run by hand with a signed-in model CLI, against the whole catalogue, which is what
+catches a skill that fires on everything. CI holds no model key. See
+[trigger evals](docs/ci.md#trigger-evals).
 
 A change reaches production through `dev`, `stage` and `main`, and the last two each land on a URL:
 

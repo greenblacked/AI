@@ -425,8 +425,8 @@ specificity: asked to look into something, the model reaches for whichever skill
 subject matter — `ci-triage` for a red build, `auth-design` for an auth question — rather
 than for an agent that owns the act of checking. That is a real limitation of describing
 a stance rather than a domain, and it is the reason `/verify` names the agent explicitly
-instead of relying on it being chosen. The eval workflow runs monthly and on demand rather
-than on a pull request, so this is a recorded cost and not a red gate; anyone who improves
+instead of relying on it being chosen. Scoring is run by hand rather than
+on a pull request, so this is a recorded cost and not a red gate; anyone who improves
 it should beat 70% before assuming the description was the problem.
 
 ### What the scores showed
