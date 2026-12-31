@@ -9,6 +9,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 ## [Unreleased]
 
 ### Security
+
 - `mutation-testing` pre-approves only `Read`, `Grep` and `Glob`, since it reads pull-request diffs and mutation reports other people wrote, and a planted instruction there could otherwise write test files unprompted.
 - `/agent-diff-audit` tests the package name against the allowed pattern in the shell before it reaches `curl`, instead of checking it by eye only.
 
@@ -22,6 +23,11 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - Five skills run `tsc`, `playwright`, `memlab` or `stryker` with `npx --no-install`, which never downloads a package though it may still use a global or cached copy, instead of teaching an unpinned `npx` fetch.
 - The Grafana annotation and CrUX samples send their token or key in a header read from a file descriptor, so it appears in no argument list or URL, and the Grafana sample stops when its token is unset.
 - Cisco's scan adds its offline data-flow analysis, lists medium findings in the log and counts each severity on the summary page. CodeQL also covers the shipped JavaScript and the workflows.
+
+### Fixed
+
+- The `ci-triage` bisect probe aborts the bisect when `BISECT_TEST_CMD` is still the placeholder, which would otherwise fail every commit and name a confident wrong one. Step 4 now says that `git bisect run` executes each commit's install scripts, build and tests under one approval.
+- `build-cache-miss-hunt` no longer says its read-only grant covers editing.
 
 ### Added
 
@@ -76,8 +82,6 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - Match accepted SkillSpector AE1 findings to their recorded evidence reasons and analysis phases. Reuse staging CI results only when the promotion checks can verify the matching tree and its successful runs.
 
 ### Fixed
-- The `ci-triage` bisect probe aborts the bisect when `BISECT_TEST_CMD` is still the placeholder, which would otherwise fail every commit and name a confident wrong one. Step 4 now says that `git bisect run` executes each commit's install scripts, build and tests under one approval.
-- `build-cache-miss-hunt` no longer says its read-only grant covers editing.
 
 - Reject symlinked legal files during skill packaging and reject unsafe skill names before writing portable exports.
 - Bound nested rule-glob expansion during validation. Refresh reviewer benchmark fixtures to match the current code.
