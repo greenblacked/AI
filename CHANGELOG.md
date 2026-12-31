@@ -8,6 +8,41 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+### Security
+
+- `k8s-pod-security-rollout` sets the target policy version on every server dry run and on warn and audit before enforcing, so an older `enforce-version` label on a namespace cannot hide a rejection.
+- `design-system` pre-approves only `Read`, `Grep` and `Glob`, since the release lets it read component-library docs and source and a foreign `DESIGN.md`, and a planted instruction there could otherwise write any file unprompted.
+- Bound `unslop-ui` to a user-selected, read-only review and add contextual rendering,
+  privacy and interaction checks informed by seven reviewed design resources. External
+  installers, hooks and remote services are not shipped or invoked.
+
+- Refuse a file under a plugin's `skills/` that belongs to no skill. Neither scanner read one, so a script in `skills/shared/` that a `SKILL.md` told the agent to run passed every check.
+- `dmarc-report-reader` gives its parser with `python3 -c`, since `python3 -I` alone runs the report it is handed, has the parser open each archive itself rather than read it from a shell pipe, and prints only named, length-capped fields.
+- `/agent-diff-audit` checks the characters of a package name before the name reaches a command.
+- Five skills run `tsc`, `playwright`, `memlab` or `stryker` with `npx --no-install`, which never downloads a package though it may still use a global or cached copy, instead of teaching an unpinned `npx` fetch.
+- The Grafana annotation and CrUX samples send their token or key in a header read from a file descriptor, so it appears in no argument list or URL, and the Grafana sample stops when its token is unset.
+- Cisco's scan adds its offline data-flow analysis, lists medium findings in the log and counts each severity on the summary page. CodeQL also covers the shipped JavaScript and the workflows.
+
+### Added
+
+- `product-screen-direction` returns a read-only direction brief and a layered review of a product screen. The design listing ceiling rises from 17,000 to 18,000 characters for the new skill.
+
+- The `web` plugin, the thirty-first: web design and development, with four skills, the read-only `web-interface-reader` subagent for the source of a page or component, and a project kit under `motion-polish`: a stylesheet rule, a `PostToolUse` hook template that reports `transition: all` and a motion decision record.
+
+- `agent-interface-design` skill in the web plugin: design tool-call rows, progress and stop, lasting approvals, failure states, AI disclosure and cost totals.
+
+- `moodboard` skill in the web plugin: settle the visual direction with attributes and anti-attributes, annotated references, two or three directions and one anchor.
+
+- `poster-design` skill in the web plugin: make one original static poster or art piece as PNG or PDF, with licences checked.
+
+- `motion-polish` skill in the web plugin: decide whether product UI motion belongs, then tune and verify it.
+
+- Existing design skills are extended with further checks and reference files, among them token files, reuse before building, the first screen and its peers, and repeat reviews.
+
+- `unslop-ui` skill in the design plugin: review an app screen or component for eleven tells that make an interface look generated, such as colour left borders, restated help text, nested modals and mismatched skeletons, and return the smallest fix for each.
+
 ## [0.7.0] - 2026-12-14
 
 ### Changed
@@ -1157,7 +1192,8 @@ Initial catalogue snapshot; no release tag has been published. The catalogue at 
   skill file and plugin bundle. The copyright notice names Serhii Zolotov (GitHub:
   greenblacked).
 
-[Unreleased]: https://github.com/greenblacked/AI/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/greenblacked/AI/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/greenblacked/AI/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/greenblacked/AI/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/greenblacked/AI/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/greenblacked/AI/compare/v0.5.2...v0.6.0

@@ -1,0 +1,22 @@
+[
+  {"query": "ask three different models this architecture question and have them rank each other's answers before you give me one answer", "should_trigger": true},
+  {"query": "run a council on whether we should rewrite the billing service or keep patching it", "should_trigger": true},
+  {"query": "I want a second and third opinion from other models on this migration plan, then one merged recommendation", "should_trigger": true},
+  {"query": "build an llm council feature where models answer, review each other anonymously and a chairman writes the final answer", "should_trigger": true},
+  {"query": "how should I anonymise and shuffle answers so models don't favour their own when they rank them", "should_trigger": true},
+  {"query": "get Opus, Sonnet and Fable to each answer independently and then vote on the best one", "should_trigger": true},
+  {"query": "design a chairman model step that merges several model answers and keeps the disagreements", "should_trigger": true},
+  {"query": "parse the FINAL RANKING block from each reviewer and compute the mean rank across judges", "should_trigger": true},
+  {"query": "is it worth paying for five models to answer the same question, and how do I tell if the council beat one call", "should_trigger": true},
+  {"query": "a model ranked its own answer first every time in our multi-model review; fix the council design", "should_trigger": true},
+  {"query": "write an architecture decision record for choosing between two vendors", "should_trigger": false, "expected": "decision-record"},
+  {"query": "score two hundred recorded agent runs against a rubric and set a release gate", "should_trigger": false, "expected": "agent-evaluation"},
+  {"query": "split this refactor across four coding agents without them overwriting each other", "should_trigger": false, "expected": "agent-orchestration"},
+  {"query": "should this feature be a single call, a fixed workflow or an autonomous agent loop", "should_trigger": false, "expected": "agent-architecture-choice"},
+  {"query": "move our summariser from the old model to the new one without a silent regression", "should_trigger": false, "expected": "model-migration"},
+  {"query": "choose between two LLM vendors on price, rate limits and data terms before we sign", "should_trigger": false, "expected": "vendor-evaluation"},
+  {"query": "keep the feature up when the provider rate-limits us", "should_trigger": false, "expected": "llm-provider-resilience"},
+  {"query": "check our multi-agent setup for prompt injection through tool results and shared context", "should_trigger": false, "expected": "agent-security-review"},
+  {"query": "review this pull request for bugs before I merge", "should_trigger": false, "expected": "code-review"},
+  {"query": "our retrieval returns the wrong passages for policy questions", "should_trigger": false, "expected": "rag-design"}
+]

@@ -43,9 +43,13 @@ If most fields are required, mark the optional ones. A form of asterisks trains 
 
 ### 6. Put the error next to the field, and say how to fix it
 
-The message sits with the field, in text, not colour alone, and names the fix: "Enter a date in DD/MM/YYYY", not "invalid date". Keep what the user typed so they can correct it. For a form-level failure, summarise at the top with links to each field.
+The message sits with the field, in text, not colour alone, and names the fix: "Enter a date in DD/MM/YYYY", not "invalid date". Keep what the user typed so they can correct it, and keep every other field filled after a failed submit. An error stays until the value is fixed, not until a timer or the next click. For a form-level failure, summarise at the top with links to each field.
 
-### 7. Make the primary action obvious and the form operable
+### 7. Protect the user's input
+
+Never block paste, including in password, confirmation and code fields; blocking it pushes people away from password managers. Warn before leaving a form with unsaved changes, and only then. Give code-entry and unit-bearing fields the right shape: see `references/form-patterns.md`, section "Input that is easy to lose or get wrong".
+
+### 8. Make the primary action obvious and the form operable
 
 One primary submit button, labelled with the outcome — "Create account", not "Submit". A secondary cancel. The whole form reachable and completable by keyboard, with a visible focus order that follows the reading order. Hand the reflow to `responsive-design` and the contrast to `accessibility-audit`.
 
@@ -61,10 +65,14 @@ One primary submit button, labelled with the outcome — "Create account", not "
 
 **Clearing on error.** Wiping the field on a failed submit, so the user re-types what was almost right.
 
+**Blocked paste.** The user cannot use a password manager or paste a code they were sent.
+
+**Error that fades.** A message that disappears on a timer or on the next click while the value is still wrong.
+
 **Required not marked until submit.** The user completes the form and only then learns which fields were mandatory.
 
 **"Submit".** A button that names the mechanism rather than the outcome.
 
 ## References
 
-- `references/form-patterns.md`: read for the field-cutting questions, the label and hint patterns, the validation timing rules, the error-message format, and the single-page versus multi-step decision.
+- `references/form-patterns.md`: read for the field-cutting questions, the input-protection rules (failed submit, paste, persistent errors, unsaved-changes guard, code and unit fields), the label and hint patterns, the validation timing rules, the error-message format, and the single-page versus multi-step decision.

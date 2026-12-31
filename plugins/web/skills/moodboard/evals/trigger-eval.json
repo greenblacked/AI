@@ -1,0 +1,22 @@
+[
+  {"query": "we need a look and feel for our new fintech app but i can't describe what i want", "should_trigger": true},
+  {"query": "build me a moodboard for a neighbourhood coffee roaster", "should_trigger": true},
+  {"query": "which visual direction should this brand go in, give me a few options to choose between", "should_trigger": true},
+  {"query": "help me turn 'modern, clean, friendly' into something we can actually decide on", "should_trigger": true},
+  {"query": "collect references and say what we take from each before the designer starts", "should_trigger": true},
+  {"query": "show me two or three style directions with a sample headline, button and input in each", "should_trigger": true},
+  {"query": "pick the visual anchor for our brand: photography, illustration or type", "should_trigger": true},
+  {"query": "before we build anything, agree what the product should feel like and what it must not feel like", "should_trigger": true},
+  {"query": "i hate everything i have seen so far for our podcast brand, help me find the direction", "should_trigger": true},
+  {"query": "write a short direction record with attributes and the references behind them", "should_trigger": true},
+  {"query": "build the landing page for our new ceramics studio so it does not look generic", "should_trigger": false, "expected": "distinctive-page-design"},
+  {"query": "set up colour, spacing and type tokens and a button component", "should_trigger": false, "expected": "design-system"},
+  {"query": "the hierarchy on this settings screen is flat, fix the type scale", "should_trigger": false, "expected": "visual-design"},
+  {"query": "make a poster for our jazz night as a PNG", "should_trigger": false, "expected": "poster-design"},
+  {"query": "critique this finished dashboard design against usability heuristics", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "audit this page against WCAG 2.2 AA", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "make the page layout work on phones and tablets", "should_trigger": false, "expected": "responsive-design"},
+  {"query": "write the button and error message copy for checkout", "should_trigger": false, "expected": "content-design"},
+  {"query": "add a scroll animation to the hero section", "should_trigger": false, "expected": "motion-showcase"},
+  {"query": "write the HTML and CSS for this pricing page", "should_trigger": false, "expected": "code-scaffold"}
+]

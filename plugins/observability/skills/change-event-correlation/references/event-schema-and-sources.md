@@ -46,8 +46,10 @@ For a Grafana instance, with a service account token in `GRAFANA_TOKEN`:
 
 ```bash
 set -Eeuo pipefail
+: "${GRAFANA_TOKEN:?}"  # checked here: inside `<(...)` an unset token would not stop the script
+# Bash: the header comes from a file descriptor, so the token never shows in `ps`.
 curl -sS --fail-with-body -X POST "$GRAFANA_URL/api/annotations" \
-  -H "Authorization: Bearer $GRAFANA_TOKEN" \
+  -H @<(printf 'Authorization: Bearer %s\n' "$GRAFANA_TOKEN") \
   -H "Content-Type: application/json" \
   -d '{"time": 1772632692000, "tags": ["service:checkout", "kind:flag", "env:prod"], "text": "checkout-new-tax-engine to 50 percent"}'
 ```

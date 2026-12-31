@@ -395,6 +395,18 @@
         "email",
         "community"
       ]
+    },
+    {
+      "name": "web",
+      "source": "./plugins/web",
+      "category": "development",
+      "tags": [
+        "web",
+        "design",
+        "interface",
+        "motion",
+        "moodboard"
+      ]
     }
   ]
 }

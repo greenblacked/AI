@@ -1,0 +1,92 @@
+[
+ {
+  "query": "what is publicly reachable across our GCP org? board wants an answer by friday",
+  "should_trigger": true
+ },
+ {
+  "query": "audit every allUsers binding in our gcp projects and tell me which ones are intentional",
+  "should_trigger": true
+ },
+ {
+  "query": "someone says the exports bucket is private but I'm not sure. how do I prove it from the IAM side",
+  "should_trigger": true
+ },
+ {
+  "query": "list all external IPs and public load balancers in our google cloud folder and check them against what we meant to expose",
+  "should_trigger": true
+ },
+ {
+  "query": "security command center flagged an exposed service in prod, how do I find what else is exposed that it did not flag",
+  "should_trigger": true
+ },
+ {
+  "query": "can you check whether any cloud run services in the org allow unauthenticated invocations that should not",
+  "should_trigger": true
+ },
+ {
+  "query": "we need a standing check that fails when a new public bucket or allAuthenticatedUsers grant appears in gcp",
+  "should_trigger": true
+ },
+ {
+  "query": "find cloud sql instances with a public ip or 0.0.0.0/0 authorized network across all projects",
+  "should_trigger": true
+ },
+ {
+  "query": "before the audit I want an intended-public register for gcp and a diff against what is actually open",
+  "should_trigger": true
+ },
+ {
+  "query": "turned on public access prevention on a bucket, so are the old allUsers grants gone or do I still need to clean them up",
+  "should_trigger": true
+ },
+ {
+  "query": "review this terraform plan, it adds a google_storage_bucket_iam_member and I want to know if it is safe to apply",
+  "should_trigger": false,
+  "expected": "iac-review"
+ },
+ {
+  "query": "who has roles/owner across our gcp projects and should they still?",
+  "should_trigger": false,
+  "expected": "access-review"
+ },
+ {
+  "query": "check this PR diff for an SSRF or auth bypass in the new handler",
+  "should_trigger": false,
+  "expected": "security-review"
+ },
+ {
+  "query": "we released an elastic ip last month and an old A record still points at it, is that a takeover risk",
+  "should_trigger": false,
+  "expected": "dns-operations"
+ },
+ {
+  "query": "why is cloud cdn serving stale content after we purged the cache",
+  "should_trigger": false,
+  "expected": "cdn-configuration"
+ },
+ {
+  "query": "our gke pods should authenticate to gcs without service account keys, set up workload identity",
+  "should_trigger": false,
+  "expected": "workload-identity"
+ },
+ {
+  "query": "rotate the service account key that leaked in a public repo",
+  "should_trigger": false,
+  "expected": "secret-rotation"
+ },
+ {
+  "query": "harden the ssh and kernel settings on our debian vm image",
+  "should_trigger": false,
+  "expected": "host-hardening"
+ },
+ {
+  "query": "threat model the new file upload feature before we build it",
+  "should_trigger": false,
+  "expected": "threat-model"
+ },
+ {
+  "query": "scan the repo source for hardcoded credentials and injection bugs",
+  "should_trigger": false,
+  "expected": "security-audit"
+ }
+]
