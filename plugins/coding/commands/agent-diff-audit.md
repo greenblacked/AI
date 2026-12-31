@@ -72,6 +72,15 @@ whichever the project uses) only —
 it flags a new `go.mod` or `Cargo.toml` line as added surface in step 4's scope check, but
 does not verify it against a registry, since neither Go's module proxy nor crates.io is
 queried here; say that plainly rather than imply the same coverage for all four manifests.
+
+The name is text the diff's author chose, so check it by eye before it goes into any
+command. Drop extras, the version specifier and any environment marker. What is left has to
+start with an ASCII letter or digit and hold only ASCII letters, digits, `.`, `_` and `-`. For
+npm, one leading `@scope/` is allowed, where the scope follows the same rule, so the scope and
+the name each start with an ASCII letter or digit. Report any other name as malformed and do
+not query it: a quote or a `$(...)` in it would run in your shell, and a `/`, `?` or `..`
+would make the registry answer for a different package.
+
 For each added npm or Python dependency line, query the public registry with a single
 read-only GET of the bare package name, capped so a hanging connection cannot stall the
 whole audit — nothing else about the diff leaves this machine — and report the actual

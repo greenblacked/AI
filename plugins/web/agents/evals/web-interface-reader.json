@@ -1,0 +1,22 @@
+[
+  {"query": "read src/components/ChatPanel.tsx and its styles and list every interactive element and which states it handles", "should_trigger": true},
+  {"query": "this landing page is 2000 lines of html and css, tell me every transition and animation in it with file and line", "should_trigger": true},
+  {"query": "go through the settings page source without loading it into my context and report which buttons have no focus style in the code", "should_trigger": true},
+  {"query": "inventory the loading, streaming and error states that the agent chat component actually implements", "should_trigger": true},
+  {"query": "which keyframes in our styles folder run without a reduced motion branch, read the files and list them", "should_trigger": true},
+  {"query": "read the whole modal component and its css and tell me what properties it animates and for how long", "should_trigger": true},
+  {"query": "the checkout component is huge, summarise its structure and landmarks and controls with line numbers", "should_trigger": true},
+  {"query": "look through the frontend folder and tell me which components use an intersection observer or animation library", "should_trigger": true},
+  {"query": "read this vue component and report what happens in the code when the request fails or is cancelled", "should_trigger": true},
+  {"query": "give me a file and line list of every duration and easing value used by the dropdowns in the source", "should_trigger": true},
+  {"query": "read these four screenshots of the checkout and tell me what is visibly broken", "should_trigger": false, "expected": "screenshot-reader"},
+  {"query": "this dropdown feels sluggish, tune its easing and duration", "should_trigger": false, "expected": "motion-polish"},
+  {"query": "design how tool calls and approvals should appear in our agent chat", "should_trigger": false, "expected": "agent-interface-design"},
+  {"query": "review this signup flow for usability problems", "should_trigger": false, "expected": "ui-ux-review"},
+  {"query": "audit the login page against wcag 2.2 aa", "should_trigger": false, "expected": "accessibility-audit"},
+  {"query": "read this third-party browser extension and tell me what runs automatically", "should_trigger": false, "expected": "extension-reader"},
+  {"query": "we need a moodboard before building the new site", "should_trigger": false, "expected": "moodboard"},
+  {"query": "make a print-ready poster for our meetup", "should_trigger": false, "expected": "poster-design"},
+  {"query": "the build job went red, read the log and classify the failure", "should_trigger": false, "expected": "ci-log-reader"},
+  {"query": "review my diff to the react component for bugs before i merge", "should_trigger": false, "expected": "code-review"}
+]

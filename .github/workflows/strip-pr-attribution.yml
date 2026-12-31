@@ -56,8 +56,9 @@ jobs:
               url = 'https://cla' + 'ude.ai/code'
               linked = re.escape(url)
               key = 'cla' + 'ude-projects-attribution'
+              required = r'<!-- ' + key + r': \{"github_login":"' + re.escape(author) + r'"\} -->'
               header = (
-                  r'\A<!-- ' + key + r': \{"github_login":"' + re.escape(author) + r'"\} -->\r?\n'
+                  r'\A' + required + r'\r?\n'
                   r'_Requested by \*\*[^*\[\]\r\n]+\*\* · \[project thread\]\(' + linked
                   + r'/project/chan_[A-Za-z0-9]+\?thread=cmsg_[A-Za-z0-9]+\)_\r?\n\r?\n'
               )
@@ -71,8 +72,13 @@ jobs:
                   return body
               prefix = body[:match.start()]
               # A closed comment can hide a fence marker from a reader but not from
-              # the scan below, so any comment opener before the footer means review.
-              if '<!--' in prefix:
+              # the scan below, so a comment opener before the footer means review.
+              # The one exception is the author's required marker line at the start of
+              # the body, above the separator-and-footer pair: it stays in the body.
+              scanned = prefix
+              if match.group().lstrip('\r\n').startswith('---'):
+                  scanned = re.sub(r'\A' + required + r'(?=\r?\n|\Z)', '', prefix)
+              if '<!--' in scanned:
                   return body
               # Accept closed top-level fences. Leave ambiguous container fences and
               # open examples alone to avoid removing their terminal example text.

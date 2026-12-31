@@ -12,6 +12,7 @@
   {"query": "build me a landing page for my bakery", "should_trigger": false, "expected": "website-builder"},
   {"query": "set up colour, spacing and type tokens and a button component for our design system", "should_trigger": false, "expected": "design-system"},
   {"query": "the heading sizes and spacing on this settings screen feel off, fix the hierarchy and type scale", "should_trigger": false, "expected": "visual-design"},
+  {"query": "we cannot say what look we want yet, build a moodboard with a few visual directions first", "should_trigger": false, "expected": "moodboard"},
   {"query": "animate the hero so the cards stagger in as the page loads", "should_trigger": false, "expected": "motion-showcase"},
   {"query": "review the checkout flow for usability problems and confusing labels", "should_trigger": false, "expected": "ui-ux-review"},
   {"query": "audit the page against wcag for keyboard access, contrast and screen reader support", "should_trigger": false, "expected": "accessibility-audit"},
