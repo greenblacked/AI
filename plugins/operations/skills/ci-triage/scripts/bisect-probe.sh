@@ -27,6 +27,15 @@ readonly RUNNER="${BISECT_RUNNER-node_modules/.bin/jest}"
 
 log() { printf '%s bisect-probe: %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
 
+# The defaults above are an example. Left unadapted, the test path matches nothing, every
+# commit fails, and the bisect names a confident wrong commit, so abort it instead.
+case "$TEST_CMD" in
+  *path/to/suspect.test.ts*)
+    log "BISECT_TEST_CMD is still the placeholder; set it (and BISECT_RUNNER) to the failing test"
+    exit 128
+    ;;
+esac
+
 # A commit that cannot be built is untestable, not bad. Marking it bad moves the
 # bisect boundary to the wrong place and every later step inherits the error.
 if ! eval "$BUILD_CMD"; then

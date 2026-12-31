@@ -468,7 +468,8 @@ suppressions:
   # Opt-in project-kit hooks, and one bisect probe (by design). Each of the 30 hooks is a template the installer
   # copies on purpose; the skill never runs it and its allowed-tools grant is not widened. Each hook reads its JSON
   # payload, and the file it names where needed, with standard tools, and holds no network call, secret or eval. The
-  # probe, ci-triage's last entry in this group, is not a hook and its own reason states what it does.
+  # probe, ci-triage's last entry in this group, is not a hook and its own reason states what it does. For a hook the
+  # match is the python3 -I JSON fallback, never hook logic.
   - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
     skills: ["monthly-bookkeeping-close"]
     paths: ["assets/hooks/close-lock-date.sh"]
@@ -655,9 +656,11 @@ suppressions:
     skills: ["ci-triage"]
     paths: ["scripts/bisect-probe.sh"]
     reason: >-
-      The skill runs this probe through git bisect run; allowed-tools is Read, Grep and Glob only, so the permission
-      prompt is the guard. Its eval takes BISECT_BUILD_CMD and BISECT_TEST_CMD, and the default build, npm ci
-      --prefer-offline, can reach the package registry and runs install scripts of each bisected commit.
+      The skill runs this probe through git bisect run; allowed-tools is Read, Grep and Glob only, so the one approval
+      of git bisect run is the guard for the whole loop. Its eval takes operator-set BISECT_BUILD_CMD and
+      BISECT_TEST_CMD; the default npm ci --prefer-offline can reach the registry and runs each bisected commit's
+      install scripts, as its tests run its code. SKILL.md step 4 says to bisect only a range you would run locally,
+      and the probe aborts on an unadapted test command.
     expires: 2027-05-02
 
   # Python samples that start a process (false positive): argument lists, never a shell.
@@ -727,7 +730,9 @@ suppressions:
   - rule_id: BEHAVIOR_BASH_TAINT_FLOW
     skills: ["command--coding--agent-diff-audit"]
     paths: ["SKILL.md"]
-    reason: "The flagged variable is a mktemp path given to curl -o; the package name is checked before it is used."
+    reason: >-
+      The flagged variable is a mktemp path given to curl -o; the package name is checked by a shell test before it is
+      used.
     expires: 2027-05-02
 
   # A fixture whose type is guessed from its shape (false positive).

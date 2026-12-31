@@ -10,6 +10,9 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Security
 
+- `mutation-testing` pre-approves only `Read`, `Grep` and `Glob`, since it reads pull-request diffs and mutation reports other people wrote, and a planted instruction there could otherwise write test files unprompted.
+- `/agent-diff-audit` tests an npm package name against the allowed pattern in the shell before it reaches `curl`, instead of checking it by eye only.
+
 - Bound `unslop-ui` to a user-selected, read-only review and add contextual rendering,
   privacy and interaction checks informed by seven reviewed design resources. External
   installers, hooks and remote services are not shipped or invoked.
@@ -20,6 +23,11 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - Five skills run `tsc`, `playwright`, `memlab` or `stryker` with `npx --no-install`, which never downloads a package though it may still use a global or cached copy, instead of teaching an unpinned `npx` fetch.
 - The Grafana annotation and CrUX samples send their token or key in a header read from a file descriptor, so it appears in no argument list or URL, and the Grafana sample stops when its token is unset.
 - Cisco's scan adds its offline data-flow analysis, lists medium findings in the log and counts each severity on the summary page. CodeQL also covers the shipped JavaScript and the workflows.
+
+### Fixed
+
+- The `ci-triage` bisect probe aborts the bisect when `BISECT_TEST_CMD` is still the placeholder, which would otherwise fail every commit and name a confident wrong one. Step 4 now says that `git bisect run` executes each commit's install scripts, build and tests under one approval.
+- `build-cache-miss-hunt` no longer says its read-only grant covers editing.
 
 ### Added
 

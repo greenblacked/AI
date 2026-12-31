@@ -89,16 +89,21 @@ own exit code, so a 404 (does not exist) is never confused with a DNS failure or
 (unreachable):
 
 ```bash
-resp=$(mktemp)
-status=$(curl -sS -m 10 -o "$resp" -w '%{http_code}' https://registry.npmjs.org/"$pkg" 2>/dev/null) || status="000"
-case "$status" in
-  000) echo "UNREACHABLE" ;;
-  404) echo "NOT FOUND" ;;
-  2*)  jq -r '.name // "NOT FOUND"' "$resp" ;;
-  *)   echo "UNREACHABLE (HTTP $status)" ;;
-esac
-rm -f "$resp"
-# the same shape against https://pypi.org/pypi/"$pkg"/json for Python, reading .info.name
+if [[ ! $pkg =~ ^(@[A-Za-z0-9][A-Za-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  echo "MALFORMED"
+else
+  resp=$(mktemp)
+  status=$(curl -sS -m 10 -o "$resp" -w '%{http_code}' https://registry.npmjs.org/"$pkg" 2>/dev/null) || status="000"
+  case "$status" in
+    000) echo "UNREACHABLE" ;;
+    404) echo "NOT FOUND" ;;
+    2*)  jq -r '.name // "NOT FOUND"' "$resp" ;;
+    *)   echo "UNREACHABLE (HTTP $status)" ;;
+  esac
+  rm -f "$resp"
+fi
+# the same shape against https://pypi.org/pypi/"$pkg"/json for Python, reading .info.name,
+# with the same pattern minus the optional @scope/ group
 ```
 
 A registry 404 is the highest-severity finding this command raises — a package that does
