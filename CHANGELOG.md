@@ -10,6 +10,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Security
 
+- `design-system` pre-approves only `Read`, `Grep` and `Glob`, since the release lets it read component-library docs and source and a foreign `DESIGN.md`, and a planted instruction there could otherwise write any file unprompted.
 - Bound `unslop-ui` to a user-selected, read-only review and add contextual rendering,
   privacy and interaction checks informed by seven reviewed design resources. External
   installers, hooks and remote services are not shipped or invoked.
