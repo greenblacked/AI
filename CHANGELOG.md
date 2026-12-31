@@ -76,6 +76,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 
 ### Fixed
 - The `ci-triage` bisect probe aborts the bisect when `BISECT_TEST_CMD` is still the placeholder, which would otherwise fail every commit and name a confident wrong one. Step 4 now says that `git bisect run` executes each commit's install scripts, build and tests under one approval.
+- `build-cache-miss-hunt` no longer says its read-only grant covers editing.
 
 - Reject symlinked legal files during skill packaging and reject unsafe skill names before writing portable exports.
 - Bound nested rule-glob expansion during validation. Refresh reviewer benchmark fixtures to match the current code.
