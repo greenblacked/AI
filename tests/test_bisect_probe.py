@@ -31,6 +31,22 @@ def test_the_placeholder_test_command_aborts_the_bisect(tmp_path: Path) -> None:
     assert code == 128
 
 
+def test_the_shipped_default_aborts_before_the_build_runs(tmp_path: Path) -> None:
+    # With BISECT_TEST_CMD unset the shipped default is used; the guard has to fire
+    # before the build command, which here would leave a marker behind.
+    marker = tmp_path / "built"
+    env = {k: v for k, v in os.environ.items() if k != "BISECT_TEST_CMD"}
+    env["BISECT_BUILD_CMD"] = f"touch {marker}"
+    result = subprocess.run([BASH, str(PROBE)], cwd=tmp_path, env=env, capture_output=True)  # noqa: S603
+    assert result.returncode == 128
+    assert not marker.exists()
+
+
+def test_a_real_path_containing_path_to_is_not_the_placeholder(tmp_path: Path) -> None:
+    install_runner(tmp_path, 0)
+    assert run(tmp_path, BISECT_TEST_CMD="node_modules/.bin/jest src/classpath/to/foo.test.ts") == 0
+
+
 def install_runner(cwd: Path, exit_code: int) -> None:
     runner = cwd / "node_modules" / ".bin" / "jest"
     runner.parent.mkdir(parents=True)

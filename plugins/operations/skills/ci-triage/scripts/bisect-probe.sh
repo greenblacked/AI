@@ -30,7 +30,7 @@ log() { printf '%s bisect-probe: %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
 # The defaults above are an example. Left unadapted, the test path matches nothing, every
 # commit fails, and the bisect names a confident wrong commit, so abort it instead.
 case "$TEST_CMD" in
-  *path/to/*)
+  *path/to/suspect.test.ts*)
     log "BISECT_TEST_CMD is still the placeholder; set it (and BISECT_RUNNER) to the failing test"
     exit 128
     ;;
