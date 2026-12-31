@@ -9,6 +9,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 ## [Unreleased]
 
 ### Security
+- `mutation-testing` pre-approves only `Read`, `Grep` and `Glob`, since it reads pull-request diffs and mutation reports other people wrote, and a planted instruction there could otherwise write test files unprompted.
 
 - Bound `unslop-ui` to a user-selected, read-only review and add contextual rendering,
   privacy and interaction checks informed by seven reviewed design resources. External
