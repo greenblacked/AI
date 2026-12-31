@@ -74,6 +74,7 @@ version](docs/ci.md#releasing-a-version) for how one is cut.
 - Match accepted SkillSpector AE1 findings to their recorded evidence reasons and analysis phases. Reuse staging CI results only when the promotion checks can verify the matching tree and its successful runs.
 
 ### Fixed
+- The `ci-triage` bisect probe aborts the bisect when `BISECT_TEST_CMD` is still the placeholder, which would otherwise fail every commit and name a confident wrong one. Step 4 now says that `git bisect run` executes each commit's install scripts, build and tests under one approval.
 
 - Reject symlinked legal files during skill packaging and reject unsafe skill names before writing portable exports.
 - Bound nested rule-glob expansion during validation. Refresh reviewer benchmark fixtures to match the current code.

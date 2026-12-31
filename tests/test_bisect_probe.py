@@ -14,10 +14,21 @@ BASH = shutil.which("bash") or "/bin/bash"
 
 
 def run(cwd: Path, **env: str) -> int:
-    full = {**os.environ, "BISECT_BUILD_CMD": "true", **env}
+    # The shipped default test command is a placeholder the probe refuses to run, so the
+    # cases that exercise the runner start from an adapted one.
+    adapted = {"BISECT_TEST_CMD": "node_modules/.bin/jest tests/suspect.test.ts"}
+    full = {**os.environ, "BISECT_BUILD_CMD": "true", **adapted, **env}
     # A fixed argv: the shipped probe and an absolute bash, nothing taken from input.
     result = subprocess.run([BASH, str(PROBE)], cwd=cwd, env=full, capture_output=True)  # noqa: S603
     return result.returncode
+
+
+def test_the_placeholder_test_command_aborts_the_bisect(tmp_path: Path) -> None:
+    # Unadapted, the path matches nothing and every commit would fail: abort (128+) rather
+    # than let the bisect name a confident wrong commit.
+    install_runner(tmp_path, 1)
+    code = run(tmp_path, BISECT_TEST_CMD="node_modules/.bin/jest path/to/suspect.test.ts")
+    assert code == 128
 
 
 def install_runner(cwd: Path, exit_code: int) -> None:
@@ -48,8 +59,8 @@ def test_a_build_failure_is_skipped(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "command",
     [
-        "env FOO=bar node_modules/.bin/jest path/to/suspect.test.ts",
-        "NODE_OPTIONS=--max-old-space-size=4096 node_modules/.bin/jest path/to/suspect.test.ts",
+        "env FOO=bar node_modules/.bin/jest tests/suspect.test.ts",
+        "NODE_OPTIONS=--max-old-space-size=4096 node_modules/.bin/jest tests/suspect.test.ts",
     ],
 )
 def test_a_wrapped_runner_that_is_missing_is_skipped(tmp_path: Path, command: str) -> None:
