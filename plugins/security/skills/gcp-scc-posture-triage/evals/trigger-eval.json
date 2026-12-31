@@ -1,0 +1,22 @@
+[
+  {"query": "we have 3000 SCC findings and no idea where to start", "should_trigger": true},
+  {"query": "can we mute this security command center finding for a quarter", "should_trigger": true},
+  {"query": "the SCC finding is still active two days after we fixed the firewall rule", "should_trigger": true},
+  {"query": "should we sort scc findings by attack exposure score or severity", "should_trigger": true},
+  {"query": "how do dynamic mute rules differ from static ones in security command center", "should_trigger": true},
+  {"query": "our scc findings backlog is huge and nobody reads it", "should_trigger": true},
+  {"query": "someone muted the whole open firewall category in scc, how do we undo it", "should_trigger": true},
+  {"query": "who should be allowed to mute findings in security command center", "should_trigger": true},
+  {"query": "is this scc finding a false positive or a real misconfiguration", "should_trigger": true},
+  {"query": "how do we stop scc mute rules from hiding findings forever", "should_trigger": true},
+  {"query": "npm audit shows 40 vulnerabilities, where do I start", "should_trigger": false, "expected": "dependency-triage"},
+  {"query": "review this terraform plan before I apply it", "should_trigger": false, "expected": "iac-review"},
+  {"query": "write a sigma rule for suspicious service account key creation", "should_trigger": false, "expected": "detection-engineering"},
+  {"query": "who has owner on our gcp projects and do they still need it", "should_trigger": false, "expected": "access-review"},
+  {"query": "collect scanner output as evidence for our soc 2 audit", "should_trigger": false, "expected": "control-evidence"},
+  {"query": "an attacker created a service account key in prod, what now", "should_trigger": false, "expected": "cloud-account-takeover-response"},
+  {"query": "a gcp service account key leaked in a public repo", "should_trigger": false, "expected": "secret-rotation"},
+  {"query": "our container image scan fails on the base layer", "should_trigger": false, "expected": "image-hardening"},
+  {"query": "my terraform state is drifted after a console change", "should_trigger": false, "expected": "terraform-state"},
+  {"query": "do a threat model of our new payments service", "should_trigger": false, "expected": "threat-model"}
+]

@@ -67,6 +67,8 @@ at the exact capture.
 Trim the matrix only by decision: a page with no dark theme drops that axis, and the
 report says it did. Do not trim it because it is slow.
 
+Before reading any result, check that every capture is usable: the file exists and is not empty, its pixel size matches the viewport and device scale requested, it is not a single flat colour, and it shows the intended page rather than a login wall, consent banner or error page. A capture that fails is recaptured or listed under "Not reviewed", and nothing is judged from it.
+
 ### 3. Pixel-diff against the baseline
 
 Compare each capture with its baseline, cell by cell. A size mismatch is itself a finding
@@ -139,6 +141,10 @@ Not reviewed
 
 State a severity and the smallest fix for each verified finding. An unverified finding
 carries the check that would confirm it and does not get a severity until it is.
+
+### 7. Re-review against earlier findings
+
+When a previous report exists, rerun the same matrix and give every earlier finding a status (fixed, partly fixed, not fixed, no longer applicable or regressed) backed by the new measurement and cell, before listing new findings. Rerun the same checks with the same thresholds, so a change in result comes from the page and not from the method. Report new findings separately and mark any that a fix introduced.
 
 ## Anti-patterns
 

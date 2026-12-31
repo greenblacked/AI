@@ -7,7 +7,8 @@
 # of the same rule in the same file is hidden too until the entry expires. Every entry
 # expires on 2027-05-02 and has to be re-read against the flagged lines then, not renewed
 # by changing the date. README.md beside this file holds the triage rule.
-# Triage basis: the flagged lines on dev at a9df037a, read by hand.
+# Triage basis: the flagged lines on dev at a9df037a, and in the
+# 2026-12-27 review on ci/skill-scan-gap-review, read by hand.
 policy_name: skills-repo
 policy_version: "1.0"
 
@@ -87,6 +88,16 @@ suppressions:
 
   # Project-kit hook scripts under a skill's assets/hooks/, shipped as opt-in templates (docs/writing-skills.md, Project
   # kit)
+  - rule_id: ALLOWED_TOOLS_BASH_VIOLATION
+    skills: ["motion-polish"]
+    paths: ["SKILL.md"]
+    reason: >-
+      The skill's opt-in Project kit ships assets/hooks/flag-transition-all.sh, which the scanner reads as bash the
+      skill runs. It is a template the installer copies on purpose: the hook reads a written stylesheet and reports a
+      transition of all properties, changes nothing and makes no network call. The skill itself does not run it, and
+      the skill's allowed-tools grant is not widened.
+    expires: 2027-05-02
+
   - rule_id: ALLOWED_TOOLS_BASH_VIOLATION
     skills: ["mutation-testing"]
     paths: ["SKILL.md"]
@@ -452,4 +463,276 @@ suppressions:
       Upstream c1c8a8c tests spawn process.execPath (and mkfifo once) with fixed argv, no shell option, on temp files
       they create; no attacker-controlled input reaches the command. Whole-file scope because the schema has no line
       selector; re-read on any upstream bump.
+    expires: 2027-05-02
+
+  # Opt-in project-kit hooks, and one bisect probe (by design). Each of the 30 hooks is a template the installer
+  # copies on purpose; the skill never runs it and its allowed-tools grant is not widened. Each hook reads its JSON
+  # payload, and the file it names where needed, with standard tools, and holds no network call, secret or eval. The
+  # probe, ci-triage's last entry in this group, is not a hook and its own reason states what it does.
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["monthly-bookkeeping-close"]
+    paths: ["assets/hooks/close-lock-date.sh"]
+    reason: >-
+      Opt-in hook template; it reports a "Period locked: yes" line with no calendar date in a month-close note.
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["deliverability-triage"]
+    paths: ["assets/hooks/email-template-unsubscribe.sh"]
+    reason: "Opt-in hook template; it refuses a marketing email template with no unsubscribe reference."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["connection-exhaustion-hunt"]
+    paths: ["assets/hooks/connection-ceilings.sh"]
+    reason: "Opt-in hook template; it reports a sysctl file that sets a removed or unexplained network ceiling."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["mutation-testing"]
+    paths: ["assets/hooks/require-suppression-reason.sh"]
+    reason: "Opt-in hook template; it refuses a mutation-testing suppression written without a reason."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["game-builder"]
+    paths: ["assets/hooks/game-data-json.sh"]
+    reason: "Opt-in hook template; it reports a JSON file in a data directory that does not parse."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["slurm-job-failure-triage"]
+    paths: ["assets/hooks/require-memory-request.sh"]
+    reason: "Opt-in hook template; it reports a Slurm batch script that asks for no memory."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["pipeline-hardening"]
+    paths: ["assets/hooks/flag-untrusted-field-in-run.sh"]
+    reason: "Opt-in hook template; it reports a workflow whose run block expands a field an outsider controls."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["otel-collector-pipeline-review"]
+    paths: ["assets/hooks/collector-memory-limiter.sh"]
+    reason: "Opt-in hook template; it reports a collector pipeline with processors but no memory_limiter."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["distinctive-page-design"]
+    paths: ["assets/hooks/flag-viewport-width-css.sh"]
+    reason: "Opt-in hook template; it reports a stylesheet that sets a width to a bare 100vw."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["ota-update-safety"]
+    paths: ["assets/hooks/block-whole-device-erase.sh"]
+    reason: "Opt-in hook template; it refuses a debug-probe command that erases a whole device."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["timeout-and-retry-budget"]
+    paths: ["assets/hooks/retry-without-deadline.sh"]
+    reason: "Opt-in hook template; it refuses a source write that sets a retry and no deadline."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["structured-output"]
+    paths: ["assets/hooks/require-closed-object-schema.sh"]
+    reason: "Opt-in hook template; it reports an object schema without additionalProperties set to false."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["docs-drift-detection"]
+    paths: ["assets/hooks/drift-map-ignore-reason.sh"]
+    reason: "Opt-in hook template; it reports a drift-map.yaml ignore entry with no reason."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["job-search"]
+    paths: ["assets/hooks/placeholder-list.sh"]
+    reason: "Opt-in hook template; it requires a placeholder list in an application file that has [TK: ...] markers."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["decision-record"]
+    paths: ["assets/hooks/require-considered-options.sh"]
+    reason: "Opt-in hook template; it reports a decision record that lists fewer than two options."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["metric-reconciliation"]
+    paths: ["assets/hooks/block-destructive-warehouse-ddl.sh"]
+    reason: "Opt-in hook template; it refuses a command that drops or truncates a warehouse object."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["rust-unsafe-review"]
+    paths: ["assets/hooks/require-safety-comment.sh"]
+    reason: "Opt-in hook template; it reports a Rust file that opens unsafe code with no safety contract."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["gitlab-ci-pipelines"]
+    paths: ["assets/hooks/refuse-gitlab-only-except.sh"]
+    reason: "Opt-in hook template; it refuses a write that puts an only: or except: key in a GitLab CI file."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["weekly-review"]
+    paths: ["assets/hooks/weekly-review-shape.sh"]
+    reason: "Opt-in hook template; it reports a weekly review that breaks the 3 to 5 commitments shape."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["family-workflow"]
+    paths: ["assets/hooks/slice-waiver-placement.sh"]
+    reason: "Opt-in hook template; it reports a waiver heading in a slice stage file that may not be waived."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["runbook"]
+    paths: ["assets/hooks/runbook-stamp.sh"]
+    reason: "Opt-in hook template; it reports a runbook with no usable owner or last-verified date."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["churn-analysis"]
+    paths: ["assets/hooks/require-churn-evidence.sh"]
+    reason: "Opt-in hook template; it requires quoted evidence on each coded row of a churn coding sheet."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["lock-queue-triage"]
+    paths: ["assets/hooks/block-set-based-backend-kill.sh"]
+    reason: "Opt-in hook template; it refuses a PostgreSQL backend kill whose pid is not a literal."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["iac-apply-pipeline"]
+    paths: ["assets/hooks/refuse-unsaved-terraform-apply.sh"]
+    reason: "Opt-in hook template; it refuses an apply without a saved plan, or an auto-approved destroy."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["tacit-knowledge-elicitation"]
+    paths: ["assets/hooks/decision-rule-because.sh"]
+    reason: "Opt-in hook template; it reports a decision rule that gives no reason."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["test-design"]
+    paths: ["assets/hooks/no-fixed-sleep-in-tests.sh"]
+    reason: "Opt-in hook template; it reports a test file that waits with a fixed sleep."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["crash-triage"]
+    paths: ["assets/hooks/keep-shipped-symbols.sh"]
+    reason: "Opt-in hook template; it refuses a command that deletes shipped crash symbols."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["slow-build-profile"]
+    paths: ["assets/hooks/generated-stamp-guard.sh"]
+    reason: "Opt-in hook template; it refuses a timestamp or git SHA written into a generated file."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["security-review"]
+    paths: ["assets/hooks/tls-verification-off.sh"]
+    reason: "Opt-in hook template; it reports a config file that turns TLS verification off."
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["motion-polish"]
+    paths: ["assets/hooks/flag-transition-all.sh"]
+    reason: >-
+      Opt-in hook template; it reports a stylesheet that transitions all properties. Accepted in the 2026-12-27 review.
+    expires: 2027-05-02
+
+  - rule_id: CORRELATED_MANIFEST_CAPABILITY_MISMATCH
+    skills: ["ci-triage"]
+    paths: ["scripts/bisect-probe.sh"]
+    reason: >-
+      The skill runs this probe through git bisect run; allowed-tools is Read, Grep and Glob only, so the permission
+      prompt is the guard. Its eval takes BISECT_BUILD_CMD and BISECT_TEST_CMD, and the default build, npm ci
+      --prefer-offline, can reach the package registry and runs install scripts of each bisected commit.
+    expires: 2027-05-02
+
+  # Python samples that start a process (false positive): argument lists, never a shell.
+  - rule_id: MDBLOCK_PYTHON_SUBPROCESS
+    skills: ["sweep-campaign-management"]
+    paths: ["references/campaign-recipes.md"]
+    reason: "The sample runs `git rev-parse HEAD` as a fixed argument list to record the commit of a sweep."
+    expires: 2027-05-02
+
+  - rule_id: MDBLOCK_PYTHON_SUBPROCESS
+    skills: ["reproducible-analysis-environment"]
+    paths: ["references/manifest-and-seeds.md"]
+    reason: "The sample runs git as an argument list with literal arguments to record the commit and check the tree."
+    expires: 2027-05-02
+
+  - rule_id: MDBLOCK_PYTHON_SUBPROCESS
+    skills: ["code-sample-testing"]
+    paths: ["references/include-and-assert.md"]
+    reason: "The sample runs the project's own documentation samples as an argument list with a timeout."
+    expires: 2027-05-02
+
+  - rule_id: MDBLOCK_PYTHON_SUBPROCESS
+    skills: ["cli-reference"]
+    paths: ["references/generators.md"]
+    reason: "The sample test runs the project's own CLI with fixed arguments to compare its help text."
+    expires: 2027-05-02
+
+  - rule_id: MDBLOCK_PYTHON_SUBPROCESS
+    skills: ["change-discipline"]
+    paths: ["references/gate-tools.md"]
+    reason: "The sample runs read-only git commands as an argument list to find changed lines."
+    expires: 2027-05-02
+
+  # Generic matches on ordinary text (false positive).
+  - rule_id: YARA_autonomy_abuse_generic
+    skills: ["battery-drain-diagnosis"]
+    paths: ["SKILL.md"]
+    reason: >-
+      Four matches: "retry forever" is named as a fault, and the rest are "test" or "Testing" in plain prose.
+    expires: 2027-05-02
+
+  - rule_id: YARA_indirect_prompt_injection_generic
+    skills: ["responsive-design"]
+    paths: ["SKILL.md"]
+    reason: "\"Let the content decide\" is about where a layout needs a breakpoint, not about obeying a document."
+    expires: 2027-05-02
+
+  - rule_id: ASSET_PROMPT_INJECTION
+    skills: ["error-catalogue"]
+    paths: ["evals/trigger-eval.json"]
+    reason: "\"From now on\" is part of an eval query about numbering errors, not an instruction."
+    expires: 2027-05-02
+
+  # Bash samples (false positive): the variable the scanner follows into curl is not untrusted input.
+  - rule_id: BEHAVIOR_BASH_TAINT_FLOW
+    skills: ["code-scaffold"]
+    paths: ["references/bash.md"]
+    reason: "The sample passes an API token to curl from a file descriptor, which keeps it out of the argument list."
+    expires: 2027-05-02
+
+  - rule_id: BEHAVIOR_BASH_TAINT_FLOW
+    skills: ["deep-link-routing"]
+    paths: ["SKILL.md"]
+    reason: "The variables are a mktemp directory and two literal file names, quoted, in a fetch the user approves."
+    expires: 2027-05-02
+
+  - rule_id: BEHAVIOR_BASH_TAINT_FLOW
+    skills: ["command--coding--agent-diff-audit"]
+    paths: ["SKILL.md"]
+    reason: "The flagged variable is a mktemp path given to curl -o; the package name is checked before it is used."
+    expires: 2027-05-02
+
+  # A fixture whose type is guessed from its shape (false positive).
+  - rule_id: FILE_MAGIC_MISMATCH
+    skills: ["game-narrative-graph-check"]
+    paths: ["fixtures/expected.txt"]
+    reason: "Expected checker output in \"node: finding\" lines, which looks like YAML; it is plain text and never run."
     expires: 2027-05-02

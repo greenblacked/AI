@@ -1,4 +1,4 @@
-"""Behaviour tests for the thirty kit hooks under `plugins/*/skills/*/assets/hooks/`.
+"""Behaviour tests for the thirty-one kit hooks under `plugins/*/skills/*/assets/hooks/`.
 
 `tests/test_plugin_shape.py` checks what a hook is allowed to look like; this file runs
 each one. The cases live in `tests/fixtures/kit_hooks.json` as data: a hook, a payload,
@@ -18,6 +18,7 @@ only its own case.
 """
 
 import json
+import os
 import resource
 import shutil
 import subprocess
@@ -59,6 +60,7 @@ HOOK_FILES = {
     "wkrev": "weekly-review-shape",
     "tlsoff": "tls-verification-off",
     "glci": "refuse-gitlab-only-except",
+    "tall": "flag-transition-all",
 }
 
 # Everything a hook may call besides its parser. A tool a hook starts using that is not here
@@ -607,6 +609,18 @@ SCRATCH_FILES = {
     "css/bleed.css": ".band{width:100vw;margin-left:calc(50% - 50vw)}\n",
     "css/notes.txt": ".a{width:100vw}\n",
     "css/dir.css/keep.txt": "x\n",
+    # tall: flag-transition-all
+    "tall/bad.css": ".a {\n  transition: all 0.3s ease;\n}\n",
+    "tall/bad-property.scss": ".a{transition-property:all}\n",
+    "tall/bad-prefixed.css": ".a{-webkit-transition: all .2s}\n",
+    "tall/bad-list.css": ".a{transition: opacity .2s, ALL .3s}\r\n",
+    "tall/ok.css": (
+        ".a{transition: opacity 150ms ease-out}\n.b{view-transition-name:all}\n"
+        ".c{transition-behavior:allow-discrete}\n.d{transition:opacity 1s allow-discrete}\n"
+    ),
+    "tall/notes.txt": ".a{transition: all 1s}\n",
+    "tall/nl\nbad.css": ".a{transition: all 1s}\n",
+    "tall/token.css": ".a{transition: all 1s} /* FAKE-TOKEN-0000 */\n",
     # slice: slice-waiver-placement
     "docs/slices/w-bad/plan.md": (
         "First question: which step can be shown working first?\n\n# Plan: w\n"
@@ -1017,6 +1031,45 @@ def test_hook_verdict(case, mode, bins, scratch):
             or b"placeholder" in done.stderr.lower()
             or b"invalid JSON" in done.stderr
         )
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_tall_prints_a_control_character_path_sanitised(mode, bins, scratch):
+    stdin = json.dumps({"tool_input": {"file_path": "tall/nl\nbad.css"}}).encode("utf-8")
+    done = run_hook("tall", stdin, mode, bins, scratch, timeout=30)
+    assert done.returncode == 2
+    assert b"tall/nl?bad.css" in done.stderr
+    assert b"nl\nbad" not in done.stderr
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_tall_lets_other_files_through_without_tr(mode, bins, scratch, tmp_path):
+    if mode not in bins:
+        pytest.skip(f"the {mode} parser mode needs {' and '.join(MODES[mode])} on PATH")
+    for tool in bins[mode]["tall"].iterdir():
+        if tool.name != "tr":
+            (tmp_path / tool.name).symlink_to(tool.resolve())
+    stdin = json.dumps({"tool_input": {"file_path": "tall/notes.txt"}}).encode("utf-8")
+    done = run_hook("tall", stdin, mode, {mode: {"tall": tmp_path}}, scratch, timeout=30)
+    assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "geteuid") or os.geteuid() == 0, reason="needs a user that chmod can stop"
+)
+@pytest.mark.parametrize("mode", MODES)
+def test_tall_keeps_an_unreadable_path_sanitised(mode, bins, scratch):
+    target = scratch / "tall" / "nl\nbad.css"
+    before = target.stat().st_mode
+    target.chmod(0)
+    try:
+        stdin = json.dumps({"tool_input": {"file_path": "tall/nl\nbad.css"}}).encode("utf-8")
+        done = run_hook("tall", stdin, mode, bins, scratch, timeout=30)
+    finally:
+        target.chmod(before)
+    assert done.returncode == 2
+    assert b"tall/nl?bad.css" in done.stderr
+    assert b"nl\nbad" not in done.stderr
 
 
 def _wild_cpu(scratch, mode, bins, repeats):
@@ -2144,6 +2197,20 @@ BIG = {
             },
         ),
     ],
+    "tall": [
+        (
+            "transition-after-long-clean-prefix",
+            lambda: {"file_path": "tall/big-late.css"},
+            2,
+            {"tall/big-late.css": ".a{color:red}\n" * 45000 + ".b{transition:all 1s}\n"},
+        ),
+        (
+            "many-near-misses-one-line",
+            lambda: {"file_path": "tall/big-near.css"},
+            0,
+            {"tall/big-near.css": "transition:color 1s;" * 45000 + "\n"},
+        ),
+    ],
     "slice": [
         (
             "waiver-at-end-of-large-file",
@@ -2542,6 +2609,7 @@ FILE_ONLY = {
     "rbk",
     "wkrev",
     "tlsoff",
+    "tall",
 }
 
 
