@@ -54,8 +54,10 @@ The PR API has no documented atomic body update, so avoid simultaneous manual ed
 | --- | --- |
 | `strip` | Read the PR and its comments, then remove the exact terminal footer from issue comments and inline review comments, without checkout. |
 
-A `pull_request_target` run sweeps every issue comment and inline review comment on that
-PR when it is opened, reopened, edited or pushed to. An `issue_comment` run handles a
+After CI completes, a `workflow_run` event triggers a sweep of issue and inline review
+comments for a single same-repository PR. Runs with missing or ambiguous PR metadata
+are skipped. The script checks the live PR and base branch before editing. It never
+downloads artifacts or runs code from the triggering branch. An `issue_comment` run handles a
 comment created or edited later. GitHub runs both triggers only from the default branch's
 copy of this file, so the workflow is live after promotion to `main`.
 `pull_request_review_comment` is deliberately absent: it would run the PR's own

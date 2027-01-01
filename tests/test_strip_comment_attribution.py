@@ -22,16 +22,18 @@ REVIEW = "repos/octo/demo/pulls/comments"
 
 
 def test_workflow_boundary():
-    assert re.search(
-        r"^  pull_request_target:  # zizmor: ignore\[dangerous-triggers\]$", WORKFLOW, re.M
-    )
+    assert re.search(r"^  workflow_run:  # zizmor: ignore\[dangerous-triggers\]$", WORKFLOW, re.M)
     assert re.findall(r"^    types: (.*)$", WORKFLOW, re.M) == [
-        "[opened, reopened, synchronize, edited]",
+        "[completed]",
         "[created, edited]",
     ]
-    assert re.findall(r"^    branches: (.*)$", WORKFLOW, re.M) == ["[dev, stage, main]"]
+    assert "    workflows: [CI]" in WORKFLOW
+    assert "pull_request_target" not in WORKFLOW
+    assert "github.event.workflow_run.event == 'pull_request'" in WORKFLOW
+    assert "github.event.workflow_run.pull_requests[0].number != null" in WORKFLOW
+    assert "github.event.workflow_run.pull_requests[1].number == null" in WORKFLOW
     assert re.findall(r"^  ([a-z_]+):", WORKFLOW.split("permissions:", 1)[0], re.M) == [
-        "pull_request_target",
+        "workflow_run",
         "issue_comment",
     ]
     assert "pull_request_review_comment" not in WORKFLOW.replace("`", "")
@@ -40,12 +42,12 @@ def test_workflow_boundary():
     assert re.findall(r"^    permissions:\n((?:      .*\n)+)", WORKFLOW, re.M) == [
         "      pull-requests: write\n      issues: write\n"
     ]
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in WORKFLOW
+    assert "github.event.workflow_run.head_repository.full_name == github.repository" in WORKFLOW
     assert "github.actor" not in WORKFLOW
     condition = WORKFLOW.split("    if: >-\n", 1)[1].split("    runs-on", 1)[0]
     assert "github.event.issue.pull_request &&" in condition
     assert "contains(github.event.comment.body, 'Generated ')" in condition
-    assert condition.index("pull_request_target") < condition.index("contains(")
+    assert condition.index("workflow_run") < condition.index("contains(")
     assert "comment.body" not in WORKFLOW.split("run: |", 1)[1]
     assert "cancel-in-progress: false" in WORKFLOW
     assert "timeout-minutes: 5" in WORKFLOW
@@ -59,7 +61,10 @@ def test_workflow_boundary():
     ) == [
         ("GH_TOKEN", "${{ github.token }}"),
         ("GH_REPO", "${{ github.repository }}"),
-        ("PR_NUMBER", "${{ github.event.pull_request.number || github.event.issue.number }}"),
+        (
+            "PR_NUMBER",
+            "${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number }}",
+        ),
     ]
     run = _extract_run_block(WORKFLOW, STEP)
     assert "${{" not in run
